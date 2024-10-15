@@ -21,6 +21,7 @@ import coil3.compose.AsyncImage
 import org.helios.quizlegrandconcours.component.*
 import org.jetbrains.compose.ui.tooling.preview.Preview
 
+const val RATIO_TO_1080 = 1.33f
 @Composable
 @Preview
 fun App(
@@ -77,8 +78,8 @@ fun App(
             }
 
             Column {
-                Box(Modifier.weight(25f))
-                Row(Modifier.weight(75f)) {
+                Box(Modifier.weight(22f))
+                Row(Modifier.weight(78f)) {
                     Box(Modifier.weight(1/2f))
                     repeat(6) {
                         Desk(
@@ -98,8 +99,8 @@ fun App(
             }
 
             Column {
-                Box(Modifier.weight(50f))
-                Row(Modifier.weight(50f)) {
+                Box(Modifier.weight(44f))
+                Row(Modifier.weight(56f)) {
                     Box(Modifier.weight(1f))
                     repeat(5) {
                         Desk(
@@ -166,28 +167,39 @@ fun App(
                                                 modifier = answerModifier.weight(1f),
                                                 question = currentQuestion,
                                                 answer = AnswerEnum.A,
-                                                idPosition = AnswerIdPositionEnum.RIGHT
+                                                idPosition = AnswerIdPositionEnum.RIGHT,
+                                                correctAnswer = correctAnswer.value,
+                                                state = state.value
                                             ) { onAnswerRevealed(it) }
                                             Answer(
                                                 modifier = answerModifier.weight(1f),
                                                 question = currentQuestion,
                                                 answer = AnswerEnum.B,
-                                                idPosition = AnswerIdPositionEnum.LEFT
-                                            ) { onAnswerRevealed(it) }
+                                                idPosition = AnswerIdPositionEnum.LEFT,
+                                                correctAnswer.value,
+                                                state.value,
+                                                { onAnswerRevealed(it) }
+                                            )
                                         }
                                         Row(rawAnswerModifier.weight(1f)) {
                                             Answer(
                                                 modifier = answerModifier.weight(1f),
                                                 question = currentQuestion,
                                                 answer = AnswerEnum.C,
-                                                idPosition = AnswerIdPositionEnum.RIGHT
-                                            ) { onAnswerRevealed(it) }
+                                                idPosition = AnswerIdPositionEnum.RIGHT,
+                                                correctAnswer.value,
+                                                state.value,
+                                                { onAnswerRevealed(it) }
+                                            )
                                             Answer(
                                                 modifier = answerModifier.weight(1f),
                                                 question = currentQuestion,
                                                 answer = AnswerEnum.D,
-                                                idPosition = AnswerIdPositionEnum.LEFT
-                                            ) { onAnswerRevealed(it) }
+                                                idPosition = AnswerIdPositionEnum.LEFT,
+                                                correctAnswer.value,
+                                                state.value,
+                                                { onAnswerRevealed(it) }
+                                            )
                                         }
                                     }
                                 }

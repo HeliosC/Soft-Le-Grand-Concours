@@ -2,6 +2,8 @@ package org.helios.quizlegrandconcours
 
 import androidx.compose.runtime.*
 import androidx.compose.ui.input.key.*
+import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.*
 import io.ktor.client.*
 import io.ktor.client.call.*
@@ -15,6 +17,7 @@ import io.ktor.serialization.kotlinx.json.*
 import korlibs.audio.sound.playAndWait
 import korlibs.audio.sound.readAudioStream
 import korlibs.io.file.std.toVfs
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -191,7 +194,11 @@ fun main() = application {
     Window(
         onCloseRequest = ::exitApplication,
         title = "QuizLeGrandConcours",
-        state = WindowState(placement = WindowPlacement.Maximized),
+        state = WindowState(
+            //placement = WindowPlacement.Maximized,
+            size = DpSize(1920.dp, 1080.dp)
+        ),
+        resizable = false,
         onKeyEvent = {
             if (it.type == KeyEventType.KeyDown) {
                 when(it.key) {
