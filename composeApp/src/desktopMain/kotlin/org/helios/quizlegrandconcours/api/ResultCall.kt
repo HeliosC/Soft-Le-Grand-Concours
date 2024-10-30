@@ -1,4 +1,4 @@
-package org.helios.quizlegrandconcours.util
+package org.helios.quizlegrandconcours.api
 
 import io.ktor.client.call.*
 import io.ktor.client.statement.*

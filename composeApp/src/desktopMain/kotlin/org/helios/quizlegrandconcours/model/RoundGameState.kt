@@ -1,0 +1,8 @@
+package org.helios.quizlegrandconcours.model
+
+enum class RoundGameState(val title: String) {
+    M1("Manche 1"),
+    M2("Manche 2"),
+    M3("Manche 3"),
+    FINAL("FINALE")
+}

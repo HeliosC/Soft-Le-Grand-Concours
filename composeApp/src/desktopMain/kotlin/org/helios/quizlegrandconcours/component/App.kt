@@ -1,4 +1,4 @@
-package org.helios.quizlegrandconcours
+package org.helios.quizlegrandconcours.component
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.slideInVertically
@@ -18,7 +18,14 @@ import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
-import org.helios.quizlegrandconcours.component.*
+import org.helios.quizlegrandconcours.IAdminAction
+import org.helios.quizlegrandconcours.IChangeUserName
+import org.helios.quizlegrandconcours.api.PlayerInfoAPI
+import org.helios.quizlegrandconcours.model.QuestionGameData
+import org.helios.quizlegrandconcours.model.QuizQuestionState
+import org.helios.quizlegrandconcours.model.RoundGameState
+import org.helios.quizlegrandconcours.util.repeatElementHorizontally
+import org.helios.quizlegrandconcours.util.verticalPercentageOffset
 import org.jetbrains.compose.ui.tooling.preview.Preview
 
 const val RATIO_TO_1080 = 1.33f
@@ -29,28 +36,21 @@ fun App(
     state: MutableState<QuizQuestionState>,
     answers: List<Char?>,
     correctAnswer: MutableState<Char>,
-    scores: SnapshotStateList<Int>,
-    players: List<PlayerInfoAPI>
+    scores: List<Int>, //Inter only getScore
+    scoresM2: List<Int>,
+    players: List<PlayerInfoAPI>,
+    adminAction: IAdminAction,
+    desksState: SnapshotStateList<DeskState>,
+    roundState: RoundGameState,
+    iChangeUsername: IChangeUserName
 ) {
-
-    println("players ${players.toList()}")
-
-    //var isQuestionLoading = remember { mutableStateOf(state.value == QuizQuestionState.QUESTION_CD)}
-
-    val onScoreChange = object : OnScoreChange {
+    val onScoreChangeOnDesk = object : OnScoreChangeOnDesk {
         override fun onScoreDecrease(id: Int) {
-            scores[id] = scores[id] - 1
+            adminAction.decreasePlayerScore(id)
         }
 
         override fun onScoreIncrease(id: Int) {
-            scores[id] = scores[id] + 1
-        }
-    }
-
-    val onAnswerRevealed: (Char) -> Unit = {
-        if (state.value == QuizQuestionState.ANSWER_DISPLAYED || state.value == QuizQuestionState.CORRECT_ANSWERS_DISPLAYED) {
-            state.value = QuizQuestionState.CORRECT_ANSWERS_DISPLAYED
-            correctAnswer.value = it
+            adminAction.increasePlayerScore(id)
         }
     }
 
@@ -58,64 +58,42 @@ fun App(
         Box(Modifier.fillMaxSize().background(Color.Cyan).padding(horizontal = 16.dp)) {
             var nDesk = 0
 
-            Column {
-                Row(Modifier.weight(9f)) {
-                    repeat(7) {
+            val getDesk: @Composable RowScope.() -> Unit = {
+                Desk(
+                    modifier = deskModifier.weight(1f),
+                    id = nDesk,
+                    score = scores[nDesk] + (if (roundState == RoundGameState.M2) scoresM2[nDesk] else 0),
+                    answer = answers.getOrNull(nDesk),
+                    onScoreChangedOnDesk = onScoreChangeOnDesk,
+                    correctAnswer = correctAnswer.value,
+                    gameState = state.value,
+                    player = players.getOrNull(nDesk),
+                    deskState =
+                    if (roundState == RoundGameState.M1 && desksState[nDesk] == DeskState.ELIMINATED)
+                        DeskState.IDLE
+                    else
+                        desksState[nDesk],
+                    iChangeUsername = iChangeUsername
+                )
 
-                        Desk(
-                            modifier = deskModifier.weight(1f),
-                            id = nDesk,
-                            score = scores[nDesk],
-                            state = state.value,
-                            answer = answers.getOrNull(nDesk),
-                            correctAnswer = correctAnswer.value,
-                            player = players.getOrNull(nDesk),
-                            onScoreChanged = onScoreChange
-                        )
-                        nDesk++
-                    }
+                nDesk++
+            }
+
+            verticalPercentageOffset(0f) {
+                repeatElementHorizontally(7, 7) {
+                    getDesk()
                 }
             }
 
-            Column {
-                Box(Modifier.weight(22f))
-                Row(Modifier.weight(78f)) {
-                    Box(Modifier.weight(1/2f))
-                    repeat(6) {
-                        Desk(
-                            modifier = deskModifier.weight(1f),
-                            id = nDesk,
-                            score = scores[nDesk],
-                            answer = answers.getOrNull(nDesk),
-                            onScoreChanged = onScoreChange,
-                            correctAnswer = correctAnswer.value,
-                            state = state.value,
-                            player = players.getOrNull(nDesk)
-                        )
-                        nDesk++
-                    }
-                    Box(Modifier.weight(1/2f))
+            verticalPercentageOffset(0.22f) {
+                repeatElementHorizontally(6, 7) {
+                    getDesk()
                 }
             }
 
-            Column {
-                Box(Modifier.weight(44f))
-                Row(Modifier.weight(56f)) {
-                    Box(Modifier.weight(1f))
-                    repeat(5) {
-                        Desk(
-                            modifier = deskModifier.weight(1f),
-                            id = nDesk,
-                            score = scores[nDesk],
-                            answer = answers.getOrNull(nDesk),
-                            onScoreChanged = onScoreChange,
-                            correctAnswer = correctAnswer.value,
-                            state = state.value,
-                            player = players.getOrNull(nDesk)
-                        )
-                        nDesk++
-                    }
-                    Box(Modifier.weight(1f))
+            verticalPercentageOffset(0.44f) {
+                repeatElementHorizontally(5, 7) {
+                    getDesk()
                 }
             }
 
@@ -127,15 +105,12 @@ fun App(
             ) {
                 if (currentQuestion != null) {
                     Column {
-                        Box(Modifier.weight(75f))
-                        Row(Modifier.weight(25f)) {
+                        verticalPercentageOffset(0.75f) {
                             Box(Modifier.weight(1f))
                             Column(Modifier.weight(5f)) {
-
-                                println("App ${state.value}")
                                 QuestionProgressBar(
                                     modifier = Modifier.padding(horizontal = 16.dp),
-                                    state.value == QuizQuestionState.QUESTION_CD || state.value == QuizQuestionState.ANSWER_DISPLAYED || state.value == QuizQuestionState.CORRECT_ANSWERS_DISPLAYED
+                                    state.value == QuizQuestionState.QUESTION_CD || state.value == QuizQuestionState.ANSWER_CD_END || state.value == QuizQuestionState.ANSWER_DISPLAYED || state.value == QuizQuestionState.CORRECT_ANSWERS_DISPLAYED
                                 )
                                 Row {
                                     //Image
@@ -154,7 +129,8 @@ fun App(
                                         Text(
                                             modifier = Modifier
                                                 .fillMaxSize()
-                                                .padding(16.dp)
+                                                .padding(8.dp)
+                                                //.padding(16.dp)
                                                 .weight(2f)
                                                 .background(Color.Blue, CircleShape)
                                                 .wrapContentHeight(align = Alignment.CenterVertically),
@@ -169,8 +145,9 @@ fun App(
                                                 answer = AnswerEnum.A,
                                                 idPosition = AnswerIdPositionEnum.RIGHT,
                                                 correctAnswer = correctAnswer.value,
-                                                state = state.value
-                                            ) { onAnswerRevealed(it) }
+                                                state = state.value,
+                                                adminAction::onAnswerRevealed
+                                            )
                                             Answer(
                                                 modifier = answerModifier.weight(1f),
                                                 question = currentQuestion,
@@ -178,7 +155,7 @@ fun App(
                                                 idPosition = AnswerIdPositionEnum.LEFT,
                                                 correctAnswer.value,
                                                 state.value,
-                                                { onAnswerRevealed(it) }
+                                                adminAction::onAnswerRevealed
                                             )
                                         }
                                         Row(rawAnswerModifier.weight(1f)) {
@@ -189,7 +166,7 @@ fun App(
                                                 idPosition = AnswerIdPositionEnum.RIGHT,
                                                 correctAnswer.value,
                                                 state.value,
-                                                { onAnswerRevealed(it) }
+                                                adminAction::onAnswerRevealed
                                             )
                                             Answer(
                                                 modifier = answerModifier.weight(1f),
@@ -198,7 +175,7 @@ fun App(
                                                 idPosition = AnswerIdPositionEnum.LEFT,
                                                 correctAnswer.value,
                                                 state.value,
-                                                { onAnswerRevealed(it) }
+                                                adminAction::onAnswerRevealed
                                             )
                                         }
                                     }

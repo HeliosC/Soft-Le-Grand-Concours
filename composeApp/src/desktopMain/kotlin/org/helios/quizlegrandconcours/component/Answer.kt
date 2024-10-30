@@ -4,10 +4,7 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.Button
 import androidx.compose.material.ButtonDefaults
@@ -21,8 +18,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import org.helios.quizlegrandconcours.QuestionGameData
-import org.helios.quizlegrandconcours.QuizQuestionState
+import org.helios.quizlegrandconcours.model.QuestionGameData
+import org.helios.quizlegrandconcours.model.QuizQuestionState
 
 @Composable
 fun Answer(
@@ -52,10 +49,12 @@ fun Answer(
     CompositionLocalProvider(LocalRippleTheme provides NoRippleTheme) {
         Button(
             modifier = modifier
-                .padding(16.dp)
+                //.padding(16.dp)
+                .padding(8.dp)
                 //.drawBehind { drawRect(answerState.color) },
                 .background(animatedAnswerColor, CircleShape),
             colors = ButtonDefaults.textButtonColors(Color.Transparent),
+            contentPadding = PaddingValues(16.dp, 0.dp),
             elevation = null,
             onClick = { onAnswerRevealed(answer.answer) }
         ) {
@@ -68,6 +67,7 @@ fun Answer(
                     .fillMaxHeight()
                     .weight(1f)
                     .wrapContentHeight(align = Alignment.CenterVertically),
+                //fontSize = TextUnit(55f, TextUnitType.Sp),
                 text = answer.getAnswerFromData.invoke(question),
                 textAlign = TextAlign.Center,
                 color = Color.White
