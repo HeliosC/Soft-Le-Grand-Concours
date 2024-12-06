@@ -29,6 +29,8 @@ import org.helios.quizlegrandconcours.IChangeUserName
 import org.helios.quizlegrandconcours.api.PlayerInfoAPI
 import org.helios.quizlegrandconcours.model.QuizQuestionState
 import org.helios.quizlegrandconcours.model.TimerStateM3
+import org.helios.quizlegrandconcours.util.repeatElementHorizontally
+import org.helios.quizlegrandconcours.util.verticalGrid2Layers
 import org.jetbrains.compose.ui.tooling.preview.Preview
 import kotlin.time.Duration.Companion.seconds
 
@@ -70,7 +72,8 @@ fun AppM3(
     }
 
     MaterialTheme {
-        Box(Modifier.fillMaxSize().background(Color.Cyan).padding(horizontal = 16.dp)) {
+        Box(Modifier.fillMaxSize().background(Color.Transparent).padding(horizontal = 16.dp)) {
+            if (false)
             Column {
                 Row(Modifier.weight(22f).wrapContentHeight(Alignment.CenterVertically)) {
                     Box(Modifier.weight(2f))
@@ -110,15 +113,21 @@ fun AppM3(
                 Box(Modifier.weight(78f))
             }
 
+            if (false)
             Row {
                 Box(Modifier.weight(2f).fillMaxSize().align(Alignment.CenterVertically)) {
-                    Text(
+                    /*Text(
                         modifier = Modifier.align(Alignment.Center),
                         text = timer.toString(),
                         textAlign = TextAlign.Center,
                         style = TextStyle(
                             fontSize = TextUnit(100f, TextUnitType.Sp)
                         )
+                    )*/
+                    CircularCountdown(
+                        //startLoading = timerState == TimerStateM3.START,
+                        timerState,
+                        totalTime = 90
                     )
                 }
                 Box(Modifier.weight(3f))
@@ -134,40 +143,15 @@ fun AppM3(
                 }
             }
 
-            var nDesk = 0
-            Column {
-                Box(Modifier.weight(22f))
-                Row(Modifier.weight(78f)) {
-                    Box(Modifier.weight(2f))
-                    repeat(3) {
-                        if (players.size > nDesk) {
-                            Desk(
-                                modifier = deskModifier.weight(1f),
-                                id = players[nDesk].first,
-                                score = scores[players[nDesk].first] ?: 0,
-                                answer = null,
-                                onScoreChangedOnDesk = onScoreChangeOnDesk,
-                                correctAnswer = 'X',
-                                gameState = QuizQuestionState.SCORES,
-                                player = players[nDesk].second,
-                                deskState = desksState[players[nDesk].first],
-                                iChangeUsername = iChangeUsername
-                            )
-                            nDesk++
-                        }
-                    }
-                    Box(Modifier.weight(2f))
-                }
-            }
 
-            Column {
-                Box(Modifier.weight(44f))
-                Row(Modifier.weight(56f)) {
-                    Box(Modifier.weight(2.5f))
-                    repeat(2) {
-                        if (players.size > nDesk) {
+            Column(Modifier.fillMaxSize()) {
+                Box(Modifier.weight(1f))
+                Box(Modifier.weight(4f).fillMaxSize()) {
+
+                    val getDesk: @Composable RowScope.(nDesk: Int) -> Unit = { nDesk ->
+                        if (nDesk <= players.lastIndex) {
                             Desk(
-                                modifier = deskModifier.weight(1f),
+                                modifier = deskModifier.weight(1f).wrapContentHeight(),
                                 id = players[nDesk].first,
                                 score = scores[players[nDesk].first] ?: 0,
                                 answer = null,
@@ -178,10 +162,24 @@ fun AppM3(
                                 deskState = desksState[players[nDesk].first],
                                 iChangeUsername = iChangeUsername
                             )
-                            nDesk++
                         }
                     }
-                    Box(Modifier.weight(2.5f))
+
+                    val deskOnLine1 = 3
+                    val deskOnLine2 = 2
+                    val maxDeskOnLine = 7
+
+                    verticalGrid2Layers(0) {
+                        repeatElementHorizontally(deskOnLine1, maxDeskOnLine) { index ->
+                            getDesk(index)
+                        }
+                    }
+
+                    verticalGrid2Layers(1) {
+                        repeatElementHorizontally(deskOnLine2, maxDeskOnLine) { index ->
+                            getDesk(index + deskOnLine1)
+                        }
+                    }
                 }
             }
         }

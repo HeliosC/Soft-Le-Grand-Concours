@@ -1,13 +1,20 @@
 package org.helios.quizlegrandconcours
 
 import org.helios.quizlegrandconcours.api.PlayerInfoAPI
+import org.helios.quizlegrandconcours.model.RoundGameState
 
 interface IAdminAction {
     //Generic
     fun saveDataToServer()
     fun retrieveDataFromServer()
 
+    //Buzzer
+    fun nextBuzzer()
+    fun previousBuzzer()
+    fun clearBuzzers()
+
     //M1
+    fun displayNextQuestion()
     fun displayQuestion()
     fun sendQuestionToDiscordAndStartCountdown()
     fun displayAnswers()
@@ -35,4 +42,6 @@ interface IAdminAction {
     fun setPlayersFINAL(players: List<Pair<Int, PlayerInfoAPI>>)
     fun increasePlayerScoreFINAL(id: Int, points: Int)
     fun decreasePlayerScoreFINAL(id: Int, points: Int)
+
+    fun changeRound(round: RoundGameState)
 }

@@ -44,6 +44,9 @@ kotlin {
             implementation(compose.desktop.currentOs)
             implementation(libs.kotlinx.coroutines.swing)
             //implementation(libs.ktor.client.darwin)
+
+            implementation("com.squareup.okhttp3:okhttp:4.9.1") // pour les requêtes HTTP
+
         }
     }
 }

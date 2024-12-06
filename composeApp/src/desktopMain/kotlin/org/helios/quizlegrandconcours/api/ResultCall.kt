@@ -3,7 +3,6 @@ package org.helios.quizlegrandconcours.api
 import io.ktor.client.call.*
 import io.ktor.client.statement.*
 
-
 sealed class ResultCall<out T> {
     data class Success<out T>(val data: T, val status: Int): ResultCall<T>()
     data class Error<out T>(val exception: Exception): ResultCall<T>()

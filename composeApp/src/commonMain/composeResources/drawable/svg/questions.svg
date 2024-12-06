@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg id="Calque_1" data-name="Calque 1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1207.88 529.51">
+  <g>
+    <rect x="69.48" y="284.26" width="458.47" height="94.97" rx="15.19" ry="15.19" fill="#000" stroke-width="0"/>
+    <rect x="56.19" y="271.49" width="458.47" height="94.97" rx="14.94" ry="14.94" fill="#b70009" stroke-width="0"/>
+  </g>
+  <g>
+    <rect x="691.77" y="284.26" width="458.47" height="94.97" rx="15.42" ry="15.42" fill="#000" stroke-width="0"/>
+    <rect x="678.48" y="271.49" width="458.47" height="94.97" rx="14.9" ry="14.9" fill="#b70009" stroke-width="0"/>
+  </g>
+  <g>
+    <rect x="69.48" y="434.54" width="458.47" height="94.97" rx="15.23" ry="15.23" fill="#000" stroke-width="0"/>
+    <rect x="56.19" y="421.77" width="458.47" height="94.97" rx="15.16" ry="15.16" fill="#22b573" stroke-width="0"/>
+  </g>
+  <g>
+    <rect x="691.77" y="434.54" width="458.47" height="94.97" rx="15.2" ry="15.2" fill="#000" stroke-width="0"/>
+    <rect x="678.48" y="421.77" width="458.47" height="94.97" rx="15.13" ry="15.13" fill="#fff" stroke-width="0"/>
+  </g>
+  <rect x="12.33" y="14.33" width="1195.54" height="182.77" rx="16.49" ry="16.49" fill="#000" stroke-width="0"/>
+  <rect width="1195.54" height="182.77" rx="15.66" ry="15.66" fill="#ffd200" stroke-width="0"/>
+</svg>

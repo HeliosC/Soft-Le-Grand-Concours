@@ -15,26 +15,27 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.scale
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.*
-import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.input.pointer.PointerButton
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.*
 import coil3.compose.AsyncImage
 import org.helios.quizlegrandconcours.IChangeUserName
 import org.helios.quizlegrandconcours.api.PlayerInfoAPI
+import org.helios.quizlegrandconcours.icons.getPupitreSvg
 import org.helios.quizlegrandconcours.model.QuizQuestionState
+import org.jetbrains.compose.resources.InternalResourceApi
+import quizlegrandconcours.composeapp.generated.resources.BD_Cartoon_Shout
+import quizlegrandconcours.composeapp.generated.resources.Raleway_Bold
 import quizlegrandconcours.composeapp.generated.resources.Res
-import quizlegrandconcours.composeapp.generated.resources.one_person_crop
 import kotlin.math.pow
 
 interface OnScoreChangeOnDesk {
@@ -42,7 +43,7 @@ interface OnScoreChangeOnDesk {
     fun onScoreDecrease(id: Int)
 }
 
-@OptIn(ExperimentalFoundationApi::class, ExperimentalMaterialApi::class)
+@OptIn(ExperimentalFoundationApi::class, ExperimentalMaterialApi::class, InternalResourceApi::class)
 @Composable
 @Preview
 fun Desk(
@@ -55,8 +56,17 @@ fun Desk(
     gameState: QuizQuestionState,
     player: PlayerInfoAPI?,
     deskState: DeskState,
-    iChangeUsername: IChangeUserName
+    visibleBuzzRemaining: Int = 0,
+    iChangeUsername: IChangeUserName,
 ) {
+    val fontName = FontFamily(org.jetbrains.compose.resources.Font(Res.font.Raleway_Bold))
+    val fontScore = FontFamily(org.jetbrains.compose.resources.Font(Res.font.BD_Cartoon_Shout))
+
+    if (player?.nickname == "Helios1") {
+        println("DESK HELIOS $deskState")
+    }
+    //val painter = rememberVectorPainter(PupitreSvg)
+
     //var deskState by remember { mutableStateOf(DeskState.IDLE) } //Todo: handle higher?
 
     /*deskState = if (gameState == QuizQuestionState.CORRECT_ANSWERS_DISPLAYED) {
@@ -67,13 +77,14 @@ fun Desk(
 
     val animatedDeskColor by animateColorAsState(
         deskState.color,
-        animationSpec = tween(1000, easing = LinearEasing),
+        animationSpec = tween(if (deskState == DeskState.BUZZED) 0 else 1000, easing = LinearEasing),
         label = "color"
     )
 
 
-    Column(modifier) {
+    Column(modifier.fillMaxSize().background(Color.Transparent)) {
         Column(Modifier.height(IntrinsicSize.Min)) {
+
 
             Box(Modifier
                 .padding(bottom = 0.dp)
@@ -82,7 +93,7 @@ fun Desk(
                 .border(color = Color.Transparent, width = 1.dp)/*.weight(0.33f)*/) {
                 //Box(Modifier/*.border(width = 5.dp, color = Color.LightGray)*/.fillMaxSize(1f))
 
-                Image(
+                /*Image(
                     modifier = Modifier
                         .border(color = Color.Transparent, width = 1.dp)
                         .fillMaxWidth().wrapContentWidth(Alignment.CenterHorizontally)
@@ -90,9 +101,9 @@ fun Desk(
                     painter = org.jetbrains.compose.resources.painterResource(Res.drawable.one_person_crop),
                     contentDescription = "Player avatar placeholder",
                     alignment = Alignment.BottomCenter
-                )
+                )*/
 
-                AsyncImage(
+                /*AsyncImage(
                     modifier = Modifier.border(color = Color.Transparent, width = 1.dp)
                         //.padding(2.dp)
                         .scale(1.1f)
@@ -108,16 +119,38 @@ fun Desk(
                     model = player?.avatarURL,
                     contentDescription = "Player avatar",
                     filterQuality = FilterQuality.High
-                )
+                )*/
             }
 
             Box(
-                Modifier.border(color = Color.Transparent, width = 1.dp).aspectRatio(0.65f).weight(1f).border(color = Color.Transparent, width = 1.dp).height(IntrinsicSize.Min)
+                //Modifier.border(color = Color.Transparent, width = 1.dp).aspectRatio(0.65f).weight(1f).border(color = Color.Transparent, width = 1.dp).height(IntrinsicSize.Min)
             ) {
 
-                Canvas(
+                Image(
+                    modifier = Modifier
+                        .fillMaxSize(),
+                        //.size(250.dp)
+                        //.padding(16.dp),
+                    imageVector = getPupitreSvg(animatedDeskColor),
+                    //colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.onSurface),
+                    contentDescription = null
+                )
+
+                /*Canvas(
                     Modifier.fillMaxSize()
                 ) {
+                    with(painter) {
+                        //draw(painter.intrinsicSize)
+                        return@Canvas
+
+                        draw(painter.intrinsicSize.let {
+                            Size(it.width/2, it.height/2)
+                        })
+                    }
+
+
+                    return@Canvas
+
                     drawIntoCanvas { canvas ->
                         canvas.drawDeskLayer(size, 1f, animatedDeskColor)
                         canvas.drawDeskLayer(size, 0.995f, Color.White)
@@ -136,7 +169,7 @@ fun Desk(
                             }
                         )
                     }
-                }
+                }*/
 
                 Column(Modifier.align(Alignment.TopCenter)) {
                     //Box(Modifier.weight(1/30f))
@@ -158,10 +191,42 @@ fun Desk(
                         //println("playerName $playerName")
 
 
+                        Box(Modifier.weight(1.5f)) {  }
+                        Row(Modifier.weight(161.6f).fillMaxSize()
+                            .aspectRatio(1f, matchHeightConstraintsFirst = true)
+                                .border(color = Color.Transparent, width = 1.dp)) {
 
+                            //Box(Modifier.weight(93.79f))
+
+                            Box(Modifier.weight(80.8f * 2).fillMaxSize().border(color = Color.Transparent, width = 1.dp)) {
+                                AsyncImage(
+                                    modifier = Modifier.border(color = Color.Transparent, width = 1.dp)
+                                        //.padding(2.dp)
+                                        //.scale(1.1f)
+                                        //.offset(x = 1.dp, y = (14.5).dp)
+                                        //.fillMaxHeight()
+                                        .wrapContentHeight(Alignment.CenterVertically)
+                                        //.height(if (player?.avatarURL == null) IntrinsicSize.Min else IntrinsicSize.Max)
+                                        .clip(CircleShape),
+                                    //.weight(2f),
+                                    //.fillMaxSize(),
+                                    //clipToBounds = true,
+                                    contentScale = ContentScale.Crop,
+                                    model = player?.avatarURL,
+                                    contentDescription = "Player avatar",
+                                    filterQuality = FilterQuality.High
+                                )
+                            }
+
+                            //Box(Modifier.weight(100.91f))
+                        }
+
+                        Box(Modifier.weight(43.38f-10))
+
+                        //Box(Modifier.weight(206.48f-5)) {  }
 
                         BasicTextField(
-                            modifier = Modifier.weight(15f).wrapContentHeight(Alignment.CenterVertically),
+                            modifier = Modifier.weight(36.39f+20).background(Color.Transparent).wrapContentHeight(align = Alignment.CenterVertically),
                             value = player?.nickname ?: "", //playerName,
                             /*colors = TextFieldDefaults.textFieldColors(
                                 backgroundColor = Color.Transparent,
@@ -170,9 +235,10 @@ fun Desk(
                             ),*/
                             maxLines = 1,
                             textStyle = TextStyle(
-                                fontSize = TextUnit(25f / RATIO_TO_1080, TextUnitType.Sp),
+                                fontFamily = fontName,
+                                fontSize = TextUnit(16f, TextUnitType.Sp),
                                 textAlign = TextAlign.Center,
-                                fontWeight = FontWeight.SemiBold,
+                                //fontWeight = FontWeight.SemiBold
                             ),
                             onValueChange = { nickname: String ->
                                 iChangeUsername.newUsername(id, nickname)
@@ -184,9 +250,23 @@ fun Desk(
                             }
                         )
 
+                        Box(Modifier.weight(68.96f-10)) {
+                            Row(Modifier.align(Alignment.BottomCenter)) {
+                                Box(Modifier.weight(3f))
+
+                                if (visibleBuzzRemaining == 2)
+                                Box(Modifier.weight(1f).aspectRatio(1f).background(Color.Green, CircleShape))
+                                Box(Modifier.weight(4f))
+
+                                if (visibleBuzzRemaining > 0)
+                                Box(Modifier.weight(1f).aspectRatio(1f).background(Color.Green, CircleShape))
+                                Box(Modifier.weight(3f))
+                            }
+                        }
+
                         Button(
                             modifier = Modifier
-                                .weight(50f)
+                                .weight(165.36f)
                                 .background(color = Color.Transparent)
                                 .onClick(
                                     matcher = PointerMatcher.mouse(PointerButton.Secondary),
@@ -200,18 +280,28 @@ fun Desk(
                                 onScoreChangedOnDesk.onScoreIncrease(id)
                             }
                         ) {
-                            Text(
-                                text = (if (gameState == QuizQuestionState.ANSWER_DISPLAYED || gameState == QuizQuestionState.CORRECT_ANSWERS_DISPLAYED) {
-                                    answer ?: ""
-                                } else {
-                                    score
-                               }).toString(),
-                                color = Color.Black,
-                                fontSize = (80/ RATIO_TO_1080).sp
-                            )
+
+                            Column {
+                                Box(Modifier.weight(0.15f))
+
+                                Text(
+                                    modifier = Modifier.weight(0.85f).background(color = Color.Transparent),
+                                    text = (if (gameState == QuizQuestionState.PLAYER_ANSWERS_DISPLAYED || gameState == QuizQuestionState.CORRECT_ANSWER_DISPLAYED) {
+                                        answer ?: ""
+                                    } else {
+                                        score
+                                    }).toString(),
+                                    color = Color.Black,
+                                    fontSize = TextUnit(45f, TextUnitType.Sp),
+                                    fontFamily = fontScore,
+                                    textAlign = TextAlign.Center
+                                )
+
+                            }
+
                         }
 
-                        Box(Modifier.weight(35f)) {  }
+                        Box(Modifier.weight(108.36f)) {  }
                     }
                 }
             }
@@ -248,10 +338,12 @@ fun Canvas.drawDeskLayer(size: Size, xRatio: Float, color: Color) {
 }
 
 enum class DeskState(val color: Color) {
-    IDLE(Color.Blue),
-    ELIMINATED(Color.Gray),
-    CORRECT_ANSWER(Color.Green),
-    WRONG_ANSWER(Color.Red)
+    IDLE(Color(0xFFFFD200)),
+    ELIMINATED(Color.DarkGray),
+    CORRECT_ANSWER(Color(0xFF00CE7A)),
+    WRONG_ANSWER(Color(0xFFB70009)),
+    BUZZED(Color.Magenta),
+    BUZZ_USED(Color.Gray)
 }
 
 val deskModifier = Modifier.height(IntrinsicSize.Min).padding(16.dp)

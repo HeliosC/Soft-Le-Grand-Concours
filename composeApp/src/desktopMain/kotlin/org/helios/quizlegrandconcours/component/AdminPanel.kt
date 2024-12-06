@@ -1,6 +1,7 @@
 package org.helios.quizlegrandconcours.component
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -18,6 +19,7 @@ import org.helios.quizlegrandconcours.api.PlayerInfoAPI
 import org.helios.quizlegrandconcours.model.QuestionGameData
 import org.helios.quizlegrandconcours.model.QuizQuestionState
 import org.helios.quizlegrandconcours.model.RoundGameState
+import org.helios.quizlegrandconcours.model.TimerStateM3
 
 val adminButtonStyle = Modifier.padding(2.dp)
 
@@ -26,15 +28,20 @@ val adminButtonStyle = Modifier.padding(2.dp)
 fun AdminPanel(
     iAdminPanel: IAdminAction,
     players: List<PlayerInfoAPI>,
-    state: QuizQuestionState,
+    stateM1: QuizQuestionState,
     currentQuestion: QuestionGameData?,
     roundState: MutableState<RoundGameState>,
     desksState: SnapshotStateList<DeskState>,
     themes: List<Pair<String, Boolean>>,
     playersM3: List<Pair<Int, PlayerInfoAPI>>,
-    playersFINAL: List<Pair<Int, PlayerInfoAPI>>
+    playersFINAL: List<Pair<Int, PlayerInfoAPI>>,
+    playerBuzzerCurrent: Int,
+    playerBuzzerOrder: SnapshotStateList<Int>,
+    timerStateM3: TimerStateM3,
+    isPreviousQuestionDisplayed: Boolean
 ) {
     var showEliminated by remember { mutableStateOf(false) }
+    var showBuzzer by remember { mutableStateOf(true) }
 
     Column(Modifier) {
         Row {
@@ -57,7 +64,23 @@ fun AdminPanel(
             for (round in RoundGameState.entries) {
                 SmallButton(
                     modifier = adminButtonStyle.weight(1f),
-                    onClick = { roundState.value = round },
+                    onClick = {
+                        when (stateM1) {
+                            QuizQuestionState.SCORES,
+                            QuizQuestionState.PLAYER_ANSWERS_DISPLAYED,
+                            QuizQuestionState.QUESTION_DISPLAYED -> {
+                                if (timerStateM3 == TimerStateM3.IDLE) {
+                                    iAdminPanel.changeRound(round)
+                                }
+                            }
+
+                            QuizQuestionState.QUESTION_CD,
+                            QuizQuestionState.ANSWER_CD_END,
+                            QuizQuestionState.CORRECT_ANSWER_DISPLAYED -> {}
+                        }
+
+                        //round.value = round
+                    },
                     colors = ButtonDefaults.buttonColors(
                         backgroundColor = if (roundState.value == round) Color.Green else Color.Blue,
                         contentColor = Color.White
@@ -110,20 +133,20 @@ fun AdminPanel(
             Row {
                 SmallButton(
                     modifier = adminButtonStyle.weight(1f),
-                    onClick = iAdminPanel::displayQuestion,
+                    onClick = iAdminPanel::displayNextQuestion,
                     colors = ButtonDefaults.buttonColors(
-                        backgroundColor = if (state == QuizQuestionState.SCORES) Color.Green else Color.Blue,
+                        backgroundColor = if (stateM1 == QuizQuestionState.SCORES && !isPreviousQuestionDisplayed) Color.Green else Color.Blue,
                         contentColor = Color.White
                     )
                 ) {
-                    Text("Display (${(currentQuestion?.n?.toInt() ?: 0) + 1})")
+                    Text("Next (${(currentQuestion?.n?.toInt() ?: 0) + 1})")
                 }
 
                 SmallButton(
                     modifier = adminButtonStyle.weight(1f),
                     onClick = iAdminPanel::sendQuestionToDiscordAndStartCountdown,
                     colors = ButtonDefaults.buttonColors(
-                        backgroundColor = if (state == QuizQuestionState.QUESTION_DISPLAYED) Color.Green else Color.Blue,
+                        backgroundColor = if (stateM1 == QuizQuestionState.QUESTION_DISPLAYED) Color.Green else Color.Blue,
                         contentColor = Color.White
                     )
                 ) {
@@ -134,7 +157,7 @@ fun AdminPanel(
                     modifier = adminButtonStyle.weight(1f),
                     onClick = iAdminPanel::displayAnswers,
                     colors = ButtonDefaults.buttonColors(
-                        backgroundColor = if (state == QuizQuestionState.ANSWER_CD_END) Color.Green else Color.Blue,
+                        backgroundColor = if (stateM1 == QuizQuestionState.CORRECT_ANSWER_DISPLAYED) Color.Green else Color.Blue,
                         contentColor = Color.White
                     )
                 ) {
@@ -145,11 +168,22 @@ fun AdminPanel(
                     modifier = adminButtonStyle.weight(1f),
                     onClick = iAdminPanel::closeQuestion,
                     colors = ButtonDefaults.buttonColors(
-                        backgroundColor = if (state == QuizQuestionState.CORRECT_ANSWERS_DISPLAYED) Color.Green else Color.Blue,
+                        backgroundColor = if (stateM1 == QuizQuestionState.PLAYER_ANSWERS_DISPLAYED && !isPreviousQuestionDisplayed) Color.Green else Color.Blue,
                         contentColor = Color.White
                     )
                 ) {
                     Text("Close")
+                }
+
+                SmallButton(
+                    modifier = adminButtonStyle.weight(1f),
+                    onClick = iAdminPanel::displayQuestion,
+                    colors = ButtonDefaults.buttonColors(
+                        backgroundColor = if (stateM1 == QuizQuestionState.SCORES || stateM1 == QuizQuestionState.PLAYER_ANSWERS_DISPLAYED || isPreviousQuestionDisplayed) Color.Green else Color.Blue,
+                        contentColor = Color.White
+                    )
+                ) {
+                    Text("Display (${(currentQuestion?.n?.toInt() ?: 0)})")
                 }
             }
 
@@ -159,7 +193,7 @@ fun AdminPanel(
                         modifier = adminButtonStyle.weight(1f),
                         onClick = { iAdminPanel.onAnswerRevealed(answer.answer) },
                         colors = ButtonDefaults.buttonColors(
-                            backgroundColor = if (state == QuizQuestionState.ANSWER_DISPLAYED) Color.Green else Color.Blue,
+                            backgroundColor = if (stateM1 == QuizQuestionState.ANSWER_CD_END || stateM1 == QuizQuestionState.CORRECT_ANSWER_DISPLAYED) Color.Green else Color.Blue,
                             contentColor = Color.White
                         )
                     ) {
@@ -223,13 +257,24 @@ fun AdminPanel(
                 }
             }
 
-            SmallButton(
-                modifier = adminButtonStyle,
-                onClick = {
-                    showEliminated = !showEliminated
+            Row {
+                SmallButton(
+                    modifier = adminButtonStyle,
+                    onClick = {
+                        showEliminated = !showEliminated
+                    }
+                ) {
+                    Text((if(showEliminated) "Hide" else "Show") + " eliminated")
                 }
-            ) {
-                Text((if(showEliminated) "Hide" else "Show") + " eliminated")
+
+                SmallButton(
+                    modifier = adminButtonStyle,
+                    onClick = {
+                        showBuzzer = !showBuzzer
+                    }
+                ) {
+                    Text((if(showBuzzer) "Hide" else "Show") + " buzzes")
+                }
             }
         }
 
@@ -280,6 +325,45 @@ fun AdminPanel(
             }
         }
 
+        if (roundState.value == RoundGameState.M2 || roundState.value == RoundGameState.FINAL) {
+            Row {
+                Button(
+                    modifier = adminButtonStyle,
+                    onClick = iAdminPanel::nextBuzzer
+                ) {
+                    Text("NEXT")
+                }
+
+                Text(playerBuzzerCurrent.toString())
+
+                Button(
+                    modifier = adminButtonStyle,
+                    onClick = iAdminPanel::previousBuzzer
+                ) {
+                    Text("PREVIOUS")
+                }
+
+                Button(
+                    modifier = adminButtonStyle,
+                    onClick = iAdminPanel::clearBuzzers
+                ) {
+                    Text("CLEAR")
+                }
+            }
+
+            Column {
+                playerBuzzerOrder.forEach { id ->
+                    if (showBuzzer || playerBuzzerOrder.getOrNull(playerBuzzerCurrent) == id) {
+                        Row(
+                            Modifier.border(1.dp, if (playerBuzzerOrder.getOrNull(playerBuzzerCurrent) == id) Color.Green else Color.Transparent)
+                        ) {
+                            Text(players[id].nickname)
+                        }
+                    }
+                }
+            }
+        }
+
         LazyColumn(
             modifier = Modifier.padding(top = 20.dp)
         ) {
@@ -288,6 +372,7 @@ fun AdminPanel(
 
 
             val playersToShow = when(roundState.value) {
+                RoundGameState.Home -> emptyList()
                 RoundGameState.M1 -> playersWithId
                 RoundGameState.M2 -> {
                     if (showEliminated) {
@@ -309,6 +394,7 @@ fun AdminPanel(
                             text = player.nickname,
                             maxLines = 1,
                             modifier = Modifier.weight(weight1).fillMaxHeight().align(Alignment.CenterVertically),
+                            color = if(playerBuzzerOrder.getOrNull(playerBuzzerCurrent) == id) Color.Green else Color.Black,
                             textAlign = TextAlign.Center
                         )
                     }
@@ -328,28 +414,30 @@ fun AdminPanel(
                             modifier = adminButtonStyle.weight(1f),
                             onClick = {
                                 when (roundState.value) {
-                                    RoundGameState.M1, RoundGameState.M2 -> iAdminPanel.increasePlayerScore(id)
+                                    RoundGameState.Home -> {}
+                                    RoundGameState.M1 -> if (stateM1 == QuizQuestionState.SCORES && !isPreviousQuestionDisplayed) iAdminPanel.increasePlayerScore(id, 1)
+                                    RoundGameState.M2 -> iAdminPanel.increasePlayerScore(id)
                                     RoundGameState.M3 -> iAdminPanel.increasePlayerScoreM3(id)
                                     RoundGameState.FINAL -> iAdminPanel.increasePlayerScoreFINAL(id, 1)
                                 }
                             }
                         ) {
-                           Text("+1")
+                           Text("+${if (roundState.value == RoundGameState.M2) iAdminPanel.getPointsToAdd() else 1}")
                         }
 
                         SmallButton(
                             modifier = adminButtonStyle.weight(1f),
                             onClick = {
                                 when (roundState.value) {
-                                    RoundGameState.M1, RoundGameState.M2 -> iAdminPanel.decreasePlayerScore(id)
+                                    RoundGameState.Home -> {}
+                                    RoundGameState.M1 -> if (stateM1 == QuizQuestionState.SCORES && !isPreviousQuestionDisplayed) iAdminPanel.decreasePlayerScore(id, 1)
+                                    RoundGameState.M2 -> iAdminPanel.decreasePlayerScore(id)
                                     RoundGameState.M3 -> iAdminPanel.decreasePlayerScoreM3(id)
                                     RoundGameState.FINAL -> iAdminPanel.decreasePlayerScoreFINAL(id, 1)
                                 }
                             }
                         ) {
-                            Text(
-                                text = "-1"
-                            )
+                            Text("-${if (roundState.value == RoundGameState.M2) iAdminPanel.getPointsToAdd() else 1}")
                         }
 
                         if (roundState.value == RoundGameState.FINAL) {

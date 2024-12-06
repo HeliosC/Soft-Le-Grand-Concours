@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg id="Calque_1" data-name="Calque 1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 358.1 586.45">
+  <circle cx="176.19" cy="82.3" r="80.8" fill="#fff" stroke-width="0"/>
+  <polygon points="358.1 205 348.26 205 350.19 194.45 13.93 194.45 17.09 205 6.01 205 9.69 260.58 25.12 260.58 26.76 273.14 49.95 273.14 92 553.25 46.37 553.25 49.2 586.45 315.09 586.45 317.75 553.25 272.63 553.25 314.16 273.14 336.98 273.14 338.97 260.58 354.66 260.58 358.1 205" fill="#000" stroke-width="0"/>
+  <polygon points="343.68 199.51 12.96 199.51 9.51 184.06 345.78 184.06 343.68 199.51" fill="#fff" stroke="#000" stroke-miterlimit="10" stroke-width="3"/>
+  <polygon points="332.57 266.73 22.35 266.73 20.59 253.28 334.7 253.28 332.57 266.73" fill="#fff" stroke="#000" stroke-miterlimit="10" stroke-width="3"/>
+  <polygon points="350.24 254.17 5.28 254.17 1.6 198.59 353.69 198.59 350.24 254.17" fill="#ffd200" stroke="#000" stroke-miterlimit="10" stroke-width="3"/>
+  <polygon points="268.1 547.64 87.7 547.64 45.41 265.83 309.88 265.83 268.1 547.64" fill="#ffd200" stroke="#000" stroke-miterlimit="10" stroke-width="3"/>
+  <polygon points="236.28 485.17 130.14 485.17 105.02 317.82 261.09 317.82 236.28 485.17" fill="#000" stroke-width="0"/>
+  <g>
+    <polygon points="125.09 478.48 100.27 313.13 255.02 313.13 230.5 478.48 125.09 478.48" fill="#fff" stroke-width="0"/>
+    <path d="M253.86,314.13l-24.22,163.36h-103.69l-24.52-163.36h152.43M256.18,312.13H99.11l25.12,167.36h107.13l24.82-167.36h0Z" fill="#000" stroke-width="0"/>
+  </g>
+  <text transform="translate(136.26 428.01)" fill="#000" font-family="BDCartoonShout, &apos;BD Cartoon Shout&apos;" font-size="80.99"><tspan x="0" y="0">10</tspan></text>
+  <polygon points="310.68 580.04 44.79 580.04 41.95 546.84 313.34 546.84 310.68 580.04" fill="#fff" stroke="#000" stroke-miterlimit="10" stroke-width="3"/>
+  <polygon points="340.12 247.37 17.5 245.37 15.15 211.74 342.71 213.74 340.12 247.37" fill="#000" stroke-width="0"/>
+  <g>
+    <polygon points="16 241.87 13.83 207.48 338.19 207.48 335.8 241.87 16 241.87" fill="#fff" stroke-width="0"/>
+    <path d="M336.58,208.98l-2.17,31.38H17.41l-1.98-31.38h321.15M339.79,205.98H12.23l2.36,37.38h322.61l2.59-37.38h0Z" fill="#000" stroke-width="0"/>
+  </g>
+  <text transform="translate(127.14 235.46)" fill="#000" font-family="Raleway-Bold, Raleway" font-size="30" font-weight="700"><tspan x="0" y="0">HELI</tspan><tspan x="66.48" y="0" letter-spacing="0em">O</tspan><tspan x="89.07" y="0">S</tspan></text>
+  <g>
+    <circle cx="176.19" cy="82.3" r="80.8" fill="#6d2144"/>
+    <circle cx="176.19" cy="82.3" r="80.8" fill="none" stroke="#fff" stroke-miterlimit="10" stroke-width="3"/>
+  </g>
+</svg>

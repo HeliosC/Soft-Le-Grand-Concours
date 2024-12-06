@@ -1,0 +1,289 @@
+<?xml version="1.0" encoding="utf-8"?>
+<svg data-name="Calque 1" id="Calque_1" viewBox="0 0 287.16 281.8" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<defs>
+
+<pattern data-name="Nouveau motif 3" height="105" id="Nouveau_motif_3" patternTransform="translate(-842.93 -470.74)" patternUnits="userSpaceOnUse" viewBox="0 0 221 105" width="221" x="0" y="0">
+<g>
+<rect class="cls-3" height="105" style="stroke-width: 0px; fill: none;" width="221"/>
+<rect class="cls-4" height="22.5" style="stroke-width: 0px; fill: #00ce7a;" width="221.5" x="220.5" y="104"/>
+<rect class="cls-4" height="22.5" style="stroke-width: 0px; fill: #00ce7a;" width="221.5" x="-.5" y="104"/>
+<g>
+<rect class="cls-4" height="22.5" style="stroke-width: 0px; fill: #00ce7a;" width="221.5" x="220.5" y="83"/>
+<circle class="cls-2" cx="221.5" cy="89.5" r="2.5" style="stroke-width: 0px; fill: #c1272d;"/>
+</g>
+<g>
+<rect class="cls-4" height="22.5" style="stroke-width: 0px; fill: #00ce7a;" width="221.5" x="-.5" y="83"/>
+<circle class="cls-5" cx="5.5" cy="99.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="15.5" cy="99.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="25.5" cy="99.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="35.5" cy="99.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="45.5" cy="99.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="55.5" cy="99.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="65.5" cy="99.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="75.5" cy="99.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="85.5" cy="99.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="95.5" cy="99.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="105.5" cy="99.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="115.5" cy="99.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="125.5" cy="99.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="135.5" cy="99.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="145.5" cy="99.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="155.5" cy="99.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="165.5" cy="99.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="175.5" cy="99.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="185.5" cy="99.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="195.5" cy="99.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="205.5" cy="99.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="215.5" cy="99.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-2" cx=".5" cy="89.5" r="2.5" style="stroke-width: 0px; fill: #c1272d;"/>
+<circle class="cls-5" cx="10.5" cy="89.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="20.5" cy="89.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="30.5" cy="89.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="40.5" cy="89.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="50.5" cy="89.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="60.5" cy="89.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="70.5" cy="89.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="80.5" cy="89.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="90.5" cy="89.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="100.5" cy="89.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="110.5" cy="89.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="120.5" cy="89.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="130.5" cy="89.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="140.5" cy="89.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="150.5" cy="89.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="160.5" cy="89.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="170.5" cy="89.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="180.5" cy="89.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="190.5" cy="89.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="200.5" cy="89.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="210.5" cy="89.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="221.5" cy="89.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+</g>
+<circle class="cls-5" cx=".5" cy="89.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<g>
+<rect class="cls-4" height="22.5" style="stroke-width: 0px; fill: #00ce7a;" width="221.5" x="220.5" y="62"/>
+<circle class="cls-2" cx="221.5" cy="68.5" r="2.5" style="stroke-width: 0px; fill: #c1272d;"/>
+</g>
+<g>
+<rect class="cls-4" height="22.5" style="stroke-width: 0px; fill: #00ce7a;" width="221.5" x="-.5" y="62"/>
+<circle class="cls-5" cx="5.5" cy="78.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="15.5" cy="78.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="25.5" cy="78.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="35.5" cy="78.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="45.5" cy="78.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="55.5" cy="78.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="65.5" cy="78.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="75.5" cy="78.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="85.5" cy="78.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="95.5" cy="78.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="105.5" cy="78.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="115.5" cy="78.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="125.5" cy="78.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="135.5" cy="78.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="145.5" cy="78.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="155.5" cy="78.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="165.5" cy="78.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="175.5" cy="78.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="185.5" cy="78.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="195.5" cy="78.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="205.5" cy="78.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="215.5" cy="78.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-2" cx=".5" cy="68.5" r="2.5" style="stroke-width: 0px; fill: #c1272d;"/>
+<circle class="cls-5" cx="10.5" cy="68.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="20.5" cy="68.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="30.5" cy="68.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="40.5" cy="68.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="50.5" cy="68.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="60.5" cy="68.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="70.5" cy="68.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="80.5" cy="68.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="90.5" cy="68.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="100.5" cy="68.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="110.5" cy="68.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="120.5" cy="68.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="130.5" cy="68.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="140.5" cy="68.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="150.5" cy="68.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="160.5" cy="68.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="170.5" cy="68.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="180.5" cy="68.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="190.5" cy="68.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="200.5" cy="68.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="210.5" cy="68.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="221.5" cy="68.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+</g>
+<circle class="cls-5" cx=".5" cy="68.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<g>
+<rect class="cls-4" height="22.5" style="stroke-width: 0px; fill: #00ce7a;" width="221.5" x="220.5" y="41"/>
+<circle class="cls-2" cx="221.5" cy="47.5" r="2.5" style="stroke-width: 0px; fill: #c1272d;"/>
+</g>
+<g>
+<rect class="cls-4" height="22.5" style="stroke-width: 0px; fill: #00ce7a;" width="221.5" x="-.5" y="41"/>
+<circle class="cls-5" cx="5.5" cy="57.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="15.5" cy="57.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="25.5" cy="57.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="35.5" cy="57.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="45.5" cy="57.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="55.5" cy="57.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="65.5" cy="57.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="75.5" cy="57.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="85.5" cy="57.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="95.5" cy="57.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="105.5" cy="57.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="115.5" cy="57.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="125.5" cy="57.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="135.5" cy="57.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="145.5" cy="57.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="155.5" cy="57.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="165.5" cy="57.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="175.5" cy="57.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="185.5" cy="57.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="195.5" cy="57.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="205.5" cy="57.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="215.5" cy="57.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-2" cx=".5" cy="47.5" r="2.5" style="stroke-width: 0px; fill: #c1272d;"/>
+<circle class="cls-5" cx="10.5" cy="47.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="20.5" cy="47.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="30.5" cy="47.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="40.5" cy="47.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="50.5" cy="47.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="60.5" cy="47.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="70.5" cy="47.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="80.5" cy="47.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="90.5" cy="47.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="100.5" cy="47.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="110.5" cy="47.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="120.5" cy="47.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="130.5" cy="47.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="140.5" cy="47.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="150.5" cy="47.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="160.5" cy="47.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="170.5" cy="47.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="180.5" cy="47.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="190.5" cy="47.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="200.5" cy="47.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="210.5" cy="47.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="221.5" cy="47.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+</g>
+<circle class="cls-5" cx=".5" cy="47.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<g>
+<rect class="cls-4" height="22.5" style="stroke-width: 0px; fill: #00ce7a;" width="221.5" x="220.5" y="20"/>
+<circle class="cls-2" cx="221.5" cy="26.5" r="2.5" style="stroke-width: 0px; fill: #c1272d;"/>
+</g>
+<g>
+<rect class="cls-4" height="22.5" style="stroke-width: 0px; fill: #00ce7a;" width="221.5" x="-.5" y="20"/>
+<circle class="cls-5" cx="5.5" cy="36.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="15.5" cy="36.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="25.5" cy="36.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="35.5" cy="36.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="45.5" cy="36.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="55.5" cy="36.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="65.5" cy="36.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="75.5" cy="36.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="85.5" cy="36.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="95.5" cy="36.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="105.5" cy="36.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="115.5" cy="36.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="125.5" cy="36.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="135.5" cy="36.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="145.5" cy="36.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="155.5" cy="36.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="165.5" cy="36.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="175.5" cy="36.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="185.5" cy="36.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="195.5" cy="36.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="205.5" cy="36.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="215.5" cy="36.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-2" cx=".5" cy="26.5" r="2.5" style="stroke-width: 0px; fill: #c1272d;"/>
+<circle class="cls-5" cx="10.5" cy="26.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="20.5" cy="26.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="30.5" cy="26.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="40.5" cy="26.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="50.5" cy="26.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="60.5" cy="26.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="70.5" cy="26.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="80.5" cy="26.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="90.5" cy="26.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="100.5" cy="26.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="110.5" cy="26.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="120.5" cy="26.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="130.5" cy="26.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="140.5" cy="26.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="150.5" cy="26.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="160.5" cy="26.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="170.5" cy="26.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="180.5" cy="26.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="190.5" cy="26.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="200.5" cy="26.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="210.5" cy="26.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="221.5" cy="26.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+</g>
+<circle class="cls-5" cx=".5" cy="26.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<g>
+<rect class="cls-4" height="22.5" style="stroke-width: 0px; fill: #00ce7a;" width="221.5" x="220.5" y="-1"/>
+<circle class="cls-2" cx="221.5" cy="5.5" r="2.5" style="stroke-width: 0px; fill: #c1272d;"/>
+</g>
+<g>
+<rect class="cls-4" height="22.5" style="stroke-width: 0px; fill: #00ce7a;" width="221.5" x="-.5" y="-1"/>
+<circle class="cls-5" cx="5.5" cy="15.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="15.5" cy="15.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="25.5" cy="15.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="35.5" cy="15.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="45.5" cy="15.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="55.5" cy="15.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="65.5" cy="15.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="75.5" cy="15.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="85.5" cy="15.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="95.5" cy="15.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="105.5" cy="15.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="115.5" cy="15.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="125.5" cy="15.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="135.5" cy="15.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="145.5" cy="15.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="155.5" cy="15.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="165.5" cy="15.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="175.5" cy="15.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="185.5" cy="15.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="195.5" cy="15.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="205.5" cy="15.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="215.5" cy="15.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-2" cx=".5" cy="5.5" r="2.5" style="stroke-width: 0px; fill: #c1272d;"/>
+<circle class="cls-5" cx="10.5" cy="5.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="20.5" cy="5.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="30.5" cy="5.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="40.5" cy="5.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="50.5" cy="5.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="60.5" cy="5.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="70.5" cy="5.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="80.5" cy="5.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="90.5" cy="5.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="100.5" cy="5.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="110.5" cy="5.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="120.5" cy="5.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="130.5" cy="5.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="140.5" cy="5.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="150.5" cy="5.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="160.5" cy="5.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="170.5" cy="5.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="180.5" cy="5.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="190.5" cy="5.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="200.5" cy="5.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="210.5" cy="5.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<circle class="cls-5" cx="221.5" cy="5.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+</g>
+<circle class="cls-5" cx=".5" cy="5.5" r="2.5" style="stroke-width: 0px; fill: #22b573;"/>
+<rect class="cls-4" height="22.5" style="stroke-width: 0px; fill: #00ce7a;" width="221.5" x="220.5" y="-22"/>
+<rect class="cls-4" height="22.5" style="stroke-width: 0px; fill: #00ce7a;" width="221.5" x="-.5" y="-22"/>
+</g>
+</pattern>
+</defs>
+<g>
+<polygon class="cls-7" points="42.73 281.3 .58 .5 263.9 .5 222.26 281.3 42.73 281.3" style="stroke-width: 0px; fill: url(#Nouveau_motif_3);"/>
+<path class="cls-1" d="M263.32,1l-41.49,279.8H43.16L1.16,1h262.16M264.48,0H0l42.3,281.8h180.4L264.48,0h0Z" style="fill: #000; stroke-width: 0px;"/>
+</g>
+<polygon class="cls-1" points="190.87 219.34 84.74 219.34 59.62 51.98 215.69 51.98 190.87 219.34" style="fill: #000; stroke-width: 0px;"/>
+<g>
+<polygon class="cls-6" points="79.69 212.65 54.87 47.29 209.62 47.29 185.1 212.65 79.69 212.65" style="stroke-width: 0px; fill: #fff;"/>
+<path class="cls-1" d="M208.46,48.29l-24.22,163.36h-103.69L56.03,48.29h152.43M210.77,46.29H53.71l25.12,167.36h107.13l24.82-167.36h0Z" style="fill: #000; stroke-width: 0px;"/>
+</g>
+</svg>
