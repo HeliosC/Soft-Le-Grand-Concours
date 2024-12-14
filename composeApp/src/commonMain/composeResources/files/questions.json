@@ -5,7 +5,8 @@
     "b": "Celeste",
     "c": "Théo",
     "d": "Oshiro",
-    "url": "https://img.itch.zone/aW1nLzEwMjQyNTgucG5n/original/kDcm5O.png"
+    "url": "https://upload.wikimedia.org/wikipedia/commons/0/0f/Celeste_box_art_full.png",
+    "imageType": "VERTICAL"
   },
   {
     "question": "Comment s'appelle le personnage principal du meilleur jeu de tous les temps ?",
@@ -13,14 +14,14 @@
     "b": "Celeste",
     "c": "Théo",
     "d": "Oshiro",
-    "url": "https://img.itch.zone/aW1nLzEwMjQyNTgucG5n/original/kDcm5O.png"
+    "url": "https://img.itch.zone/aW1nLzEwMjQyNTgucG5n/original/kDcm5O.png",
+    "imageType": "HORIZONTAL"
   },
   {
     "question": "Comment s'appelle le personnage principal du meilleur jeu de tous les temps ?",
     "a": "MadelineC",
     "b": "Celeste",
     "c": "Théo",
-    "d": "Oshiro",
-    "url": "https://img.itch.zone/aW1nLzEwMjQyNTgucG5n/original/kDcm5O.png"
+    "d": "Oshiro"
   }
 ]

@@ -98,7 +98,7 @@ sealed interface IBuzzData
 data class NewBuzzData (
     val name: String,
     val room: String,
-    val user: String
+    val user: String?
 ): IBuzzData
 
 @Serializable

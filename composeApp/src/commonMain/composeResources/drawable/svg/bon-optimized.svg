@@ -1,0 +1,264 @@
+<svg id="Calque_1" data-name="Calque 1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 287.16 281.8">
+    <defs>
+        <pattern id="Nouveau_motif_3" data-name="Nouveau motif 3" x="0" y="0" width="221" height="105" patternTransform="translate(-842.93 -470.74)" patternUnits="userSpaceOnUse">
+            <path style="fill:none;stroke-width:0" d="M0 0h221v105H0z"/>
+            <path class="cls-4" d="M220.5 104H442v22.5H220.5z"/>
+            <path class="cls-4" d="M-.5 104H221v22.5H-.5z"/>
+            <path class="cls-4" d="M220.5 83H442v22.5H220.5z"/>
+            <circle class="cls-2" cx="221.5" cy="89.5" r="2.5"/>
+            <path class="cls-4" d="M-.5 83H221v22.5H-.5z"/>
+            <circle class="cls-5" cx="5.5" cy="99.5" r="2.5"/>
+            <circle class="cls-5" cx="15.5" cy="99.5" r="2.5"/>
+            <circle class="cls-5" cx="25.5" cy="99.5" r="2.5"/>
+            <circle class="cls-5" cx="35.5" cy="99.5" r="2.5"/>
+            <circle class="cls-5" cx="45.5" cy="99.5" r="2.5"/>
+            <circle class="cls-5" cx="55.5" cy="99.5" r="2.5"/>
+            <circle class="cls-5" cx="65.5" cy="99.5" r="2.5"/>
+            <circle class="cls-5" cx="75.5" cy="99.5" r="2.5"/>
+            <circle class="cls-5" cx="85.5" cy="99.5" r="2.5"/>
+            <circle class="cls-5" cx="95.5" cy="99.5" r="2.5"/>
+            <circle class="cls-5" cx="105.5" cy="99.5" r="2.5"/>
+            <circle class="cls-5" cx="115.5" cy="99.5" r="2.5"/>
+            <circle class="cls-5" cx="125.5" cy="99.5" r="2.5"/>
+            <circle class="cls-5" cx="135.5" cy="99.5" r="2.5"/>
+            <circle class="cls-5" cx="145.5" cy="99.5" r="2.5"/>
+            <circle class="cls-5" cx="155.5" cy="99.5" r="2.5"/>
+            <circle class="cls-5" cx="165.5" cy="99.5" r="2.5"/>
+            <circle class="cls-5" cx="175.5" cy="99.5" r="2.5"/>
+            <circle class="cls-5" cx="185.5" cy="99.5" r="2.5"/>
+            <circle class="cls-5" cx="195.5" cy="99.5" r="2.5"/>
+            <circle class="cls-5" cx="205.5" cy="99.5" r="2.5"/>
+            <circle class="cls-5" cx="215.5" cy="99.5" r="2.5"/>
+            <circle class="cls-2" cx=".5" cy="89.5" r="2.5"/>
+            <circle class="cls-5" cx="10.5" cy="89.5" r="2.5"/>
+            <circle class="cls-5" cx="20.5" cy="89.5" r="2.5"/>
+            <circle class="cls-5" cx="30.5" cy="89.5" r="2.5"/>
+            <circle class="cls-5" cx="40.5" cy="89.5" r="2.5"/>
+            <circle class="cls-5" cx="50.5" cy="89.5" r="2.5"/>
+            <circle class="cls-5" cx="60.5" cy="89.5" r="2.5"/>
+            <circle class="cls-5" cx="70.5" cy="89.5" r="2.5"/>
+            <circle class="cls-5" cx="80.5" cy="89.5" r="2.5"/>
+            <circle class="cls-5" cx="90.5" cy="89.5" r="2.5"/>
+            <circle class="cls-5" cx="100.5" cy="89.5" r="2.5"/>
+            <circle class="cls-5" cx="110.5" cy="89.5" r="2.5"/>
+            <circle class="cls-5" cx="120.5" cy="89.5" r="2.5"/>
+            <circle class="cls-5" cx="130.5" cy="89.5" r="2.5"/>
+            <circle class="cls-5" cx="140.5" cy="89.5" r="2.5"/>
+            <circle class="cls-5" cx="150.5" cy="89.5" r="2.5"/>
+            <circle class="cls-5" cx="160.5" cy="89.5" r="2.5"/>
+            <circle class="cls-5" cx="170.5" cy="89.5" r="2.5"/>
+            <circle class="cls-5" cx="180.5" cy="89.5" r="2.5"/>
+            <circle class="cls-5" cx="190.5" cy="89.5" r="2.5"/>
+            <circle class="cls-5" cx="200.5" cy="89.5" r="2.5"/>
+            <circle class="cls-5" cx="210.5" cy="89.5" r="2.5"/>
+            <circle class="cls-5" cx="221.5" cy="89.5" r="2.5"/>
+            <circle class="cls-5" cx=".5" cy="89.5" r="2.5"/>
+            <path class="cls-4" d="M220.5 62H442v22.5H220.5z"/>
+            <circle class="cls-2" cx="221.5" cy="68.5" r="2.5"/>
+            <path class="cls-4" d="M-.5 62H221v22.5H-.5z"/>
+            <circle class="cls-5" cx="5.5" cy="78.5" r="2.5"/>
+            <circle class="cls-5" cx="15.5" cy="78.5" r="2.5"/>
+            <circle class="cls-5" cx="25.5" cy="78.5" r="2.5"/>
+            <circle class="cls-5" cx="35.5" cy="78.5" r="2.5"/>
+            <circle class="cls-5" cx="45.5" cy="78.5" r="2.5"/>
+            <circle class="cls-5" cx="55.5" cy="78.5" r="2.5"/>
+            <circle class="cls-5" cx="65.5" cy="78.5" r="2.5"/>
+            <circle class="cls-5" cx="75.5" cy="78.5" r="2.5"/>
+            <circle class="cls-5" cx="85.5" cy="78.5" r="2.5"/>
+            <circle class="cls-5" cx="95.5" cy="78.5" r="2.5"/>
+            <circle class="cls-5" cx="105.5" cy="78.5" r="2.5"/>
+            <circle class="cls-5" cx="115.5" cy="78.5" r="2.5"/>
+            <circle class="cls-5" cx="125.5" cy="78.5" r="2.5"/>
+            <circle class="cls-5" cx="135.5" cy="78.5" r="2.5"/>
+            <circle class="cls-5" cx="145.5" cy="78.5" r="2.5"/>
+            <circle class="cls-5" cx="155.5" cy="78.5" r="2.5"/>
+            <circle class="cls-5" cx="165.5" cy="78.5" r="2.5"/>
+            <circle class="cls-5" cx="175.5" cy="78.5" r="2.5"/>
+            <circle class="cls-5" cx="185.5" cy="78.5" r="2.5"/>
+            <circle class="cls-5" cx="195.5" cy="78.5" r="2.5"/>
+            <circle class="cls-5" cx="205.5" cy="78.5" r="2.5"/>
+            <circle class="cls-5" cx="215.5" cy="78.5" r="2.5"/>
+            <circle class="cls-2" cx=".5" cy="68.5" r="2.5"/>
+            <circle class="cls-5" cx="10.5" cy="68.5" r="2.5"/>
+            <circle class="cls-5" cx="20.5" cy="68.5" r="2.5"/>
+            <circle class="cls-5" cx="30.5" cy="68.5" r="2.5"/>
+            <circle class="cls-5" cx="40.5" cy="68.5" r="2.5"/>
+            <circle class="cls-5" cx="50.5" cy="68.5" r="2.5"/>
+            <circle class="cls-5" cx="60.5" cy="68.5" r="2.5"/>
+            <circle class="cls-5" cx="70.5" cy="68.5" r="2.5"/>
+            <circle class="cls-5" cx="80.5" cy="68.5" r="2.5"/>
+            <circle class="cls-5" cx="90.5" cy="68.5" r="2.5"/>
+            <circle class="cls-5" cx="100.5" cy="68.5" r="2.5"/>
+            <circle class="cls-5" cx="110.5" cy="68.5" r="2.5"/>
+            <circle class="cls-5" cx="120.5" cy="68.5" r="2.5"/>
+            <circle class="cls-5" cx="130.5" cy="68.5" r="2.5"/>
+            <circle class="cls-5" cx="140.5" cy="68.5" r="2.5"/>
+            <circle class="cls-5" cx="150.5" cy="68.5" r="2.5"/>
+            <circle class="cls-5" cx="160.5" cy="68.5" r="2.5"/>
+            <circle class="cls-5" cx="170.5" cy="68.5" r="2.5"/>
+            <circle class="cls-5" cx="180.5" cy="68.5" r="2.5"/>
+            <circle class="cls-5" cx="190.5" cy="68.5" r="2.5"/>
+            <circle class="cls-5" cx="200.5" cy="68.5" r="2.5"/>
+            <circle class="cls-5" cx="210.5" cy="68.5" r="2.5"/>
+            <circle class="cls-5" cx="221.5" cy="68.5" r="2.5"/>
+            <circle class="cls-5" cx=".5" cy="68.5" r="2.5"/>
+            <path class="cls-4" d="M220.5 41H442v22.5H220.5z"/>
+            <circle class="cls-2" cx="221.5" cy="47.5" r="2.5"/>
+            <path class="cls-4" d="M-.5 41H221v22.5H-.5z"/>
+            <circle class="cls-5" cx="5.5" cy="57.5" r="2.5"/>
+            <circle class="cls-5" cx="15.5" cy="57.5" r="2.5"/>
+            <circle class="cls-5" cx="25.5" cy="57.5" r="2.5"/>
+            <circle class="cls-5" cx="35.5" cy="57.5" r="2.5"/>
+            <circle class="cls-5" cx="45.5" cy="57.5" r="2.5"/>
+            <circle class="cls-5" cx="55.5" cy="57.5" r="2.5"/>
+            <circle class="cls-5" cx="65.5" cy="57.5" r="2.5"/>
+            <circle class="cls-5" cx="75.5" cy="57.5" r="2.5"/>
+            <circle class="cls-5" cx="85.5" cy="57.5" r="2.5"/>
+            <circle class="cls-5" cx="95.5" cy="57.5" r="2.5"/>
+            <circle class="cls-5" cx="105.5" cy="57.5" r="2.5"/>
+            <circle class="cls-5" cx="115.5" cy="57.5" r="2.5"/>
+            <circle class="cls-5" cx="125.5" cy="57.5" r="2.5"/>
+            <circle class="cls-5" cx="135.5" cy="57.5" r="2.5"/>
+            <circle class="cls-5" cx="145.5" cy="57.5" r="2.5"/>
+            <circle class="cls-5" cx="155.5" cy="57.5" r="2.5"/>
+            <circle class="cls-5" cx="165.5" cy="57.5" r="2.5"/>
+            <circle class="cls-5" cx="175.5" cy="57.5" r="2.5"/>
+            <circle class="cls-5" cx="185.5" cy="57.5" r="2.5"/>
+            <circle class="cls-5" cx="195.5" cy="57.5" r="2.5"/>
+            <circle class="cls-5" cx="205.5" cy="57.5" r="2.5"/>
+            <circle class="cls-5" cx="215.5" cy="57.5" r="2.5"/>
+            <circle class="cls-2" cx=".5" cy="47.5" r="2.5"/>
+            <circle class="cls-5" cx="10.5" cy="47.5" r="2.5"/>
+            <circle class="cls-5" cx="20.5" cy="47.5" r="2.5"/>
+            <circle class="cls-5" cx="30.5" cy="47.5" r="2.5"/>
+            <circle class="cls-5" cx="40.5" cy="47.5" r="2.5"/>
+            <circle class="cls-5" cx="50.5" cy="47.5" r="2.5"/>
+            <circle class="cls-5" cx="60.5" cy="47.5" r="2.5"/>
+            <circle class="cls-5" cx="70.5" cy="47.5" r="2.5"/>
+            <circle class="cls-5" cx="80.5" cy="47.5" r="2.5"/>
+            <circle class="cls-5" cx="90.5" cy="47.5" r="2.5"/>
+            <circle class="cls-5" cx="100.5" cy="47.5" r="2.5"/>
+            <circle class="cls-5" cx="110.5" cy="47.5" r="2.5"/>
+            <circle class="cls-5" cx="120.5" cy="47.5" r="2.5"/>
+            <circle class="cls-5" cx="130.5" cy="47.5" r="2.5"/>
+            <circle class="cls-5" cx="140.5" cy="47.5" r="2.5"/>
+            <circle class="cls-5" cx="150.5" cy="47.5" r="2.5"/>
+            <circle class="cls-5" cx="160.5" cy="47.5" r="2.5"/>
+            <circle class="cls-5" cx="170.5" cy="47.5" r="2.5"/>
+            <circle class="cls-5" cx="180.5" cy="47.5" r="2.5"/>
+            <circle class="cls-5" cx="190.5" cy="47.5" r="2.5"/>
+            <circle class="cls-5" cx="200.5" cy="47.5" r="2.5"/>
+            <circle class="cls-5" cx="210.5" cy="47.5" r="2.5"/>
+            <circle class="cls-5" cx="221.5" cy="47.5" r="2.5"/>
+            <circle class="cls-5" cx=".5" cy="47.5" r="2.5"/>
+            <path class="cls-4" d="M220.5 20H442v22.5H220.5z"/>
+            <circle class="cls-2" cx="221.5" cy="26.5" r="2.5"/>
+            <path class="cls-4" d="M-.5 20H221v22.5H-.5z"/>
+            <circle class="cls-5" cx="5.5" cy="36.5" r="2.5"/>
+            <circle class="cls-5" cx="15.5" cy="36.5" r="2.5"/>
+            <circle class="cls-5" cx="25.5" cy="36.5" r="2.5"/>
+            <circle class="cls-5" cx="35.5" cy="36.5" r="2.5"/>
+            <circle class="cls-5" cx="45.5" cy="36.5" r="2.5"/>
+            <circle class="cls-5" cx="55.5" cy="36.5" r="2.5"/>
+            <circle class="cls-5" cx="65.5" cy="36.5" r="2.5"/>
+            <circle class="cls-5" cx="75.5" cy="36.5" r="2.5"/>
+            <circle class="cls-5" cx="85.5" cy="36.5" r="2.5"/>
+            <circle class="cls-5" cx="95.5" cy="36.5" r="2.5"/>
+            <circle class="cls-5" cx="105.5" cy="36.5" r="2.5"/>
+            <circle class="cls-5" cx="115.5" cy="36.5" r="2.5"/>
+            <circle class="cls-5" cx="125.5" cy="36.5" r="2.5"/>
+            <circle class="cls-5" cx="135.5" cy="36.5" r="2.5"/>
+            <circle class="cls-5" cx="145.5" cy="36.5" r="2.5"/>
+            <circle class="cls-5" cx="155.5" cy="36.5" r="2.5"/>
+            <circle class="cls-5" cx="165.5" cy="36.5" r="2.5"/>
+            <circle class="cls-5" cx="175.5" cy="36.5" r="2.5"/>
+            <circle class="cls-5" cx="185.5" cy="36.5" r="2.5"/>
+            <circle class="cls-5" cx="195.5" cy="36.5" r="2.5"/>
+            <circle class="cls-5" cx="205.5" cy="36.5" r="2.5"/>
+            <circle class="cls-5" cx="215.5" cy="36.5" r="2.5"/>
+            <circle class="cls-2" cx=".5" cy="26.5" r="2.5"/>
+            <circle class="cls-5" cx="10.5" cy="26.5" r="2.5"/>
+            <circle class="cls-5" cx="20.5" cy="26.5" r="2.5"/>
+            <circle class="cls-5" cx="30.5" cy="26.5" r="2.5"/>
+            <circle class="cls-5" cx="40.5" cy="26.5" r="2.5"/>
+            <circle class="cls-5" cx="50.5" cy="26.5" r="2.5"/>
+            <circle class="cls-5" cx="60.5" cy="26.5" r="2.5"/>
+            <circle class="cls-5" cx="70.5" cy="26.5" r="2.5"/>
+            <circle class="cls-5" cx="80.5" cy="26.5" r="2.5"/>
+            <circle class="cls-5" cx="90.5" cy="26.5" r="2.5"/>
+            <circle class="cls-5" cx="100.5" cy="26.5" r="2.5"/>
+            <circle class="cls-5" cx="110.5" cy="26.5" r="2.5"/>
+            <circle class="cls-5" cx="120.5" cy="26.5" r="2.5"/>
+            <circle class="cls-5" cx="130.5" cy="26.5" r="2.5"/>
+            <circle class="cls-5" cx="140.5" cy="26.5" r="2.5"/>
+            <circle class="cls-5" cx="150.5" cy="26.5" r="2.5"/>
+            <circle class="cls-5" cx="160.5" cy="26.5" r="2.5"/>
+            <circle class="cls-5" cx="170.5" cy="26.5" r="2.5"/>
+            <circle class="cls-5" cx="180.5" cy="26.5" r="2.5"/>
+            <circle class="cls-5" cx="190.5" cy="26.5" r="2.5"/>
+            <circle class="cls-5" cx="200.5" cy="26.5" r="2.5"/>
+            <circle class="cls-5" cx="210.5" cy="26.5" r="2.5"/>
+            <circle class="cls-5" cx="221.5" cy="26.5" r="2.5"/>
+            <circle class="cls-5" cx=".5" cy="26.5" r="2.5"/>
+            <path class="cls-4" d="M220.5-1H442v22.5H220.5z"/>
+            <circle class="cls-2" cx="221.5" cy="5.5" r="2.5"/>
+            <path class="cls-4" d="M-.5-1H221v22.5H-.5z"/>
+            <circle class="cls-5" cx="5.5" cy="15.5" r="2.5"/>
+            <circle class="cls-5" cx="15.5" cy="15.5" r="2.5"/>
+            <circle class="cls-5" cx="25.5" cy="15.5" r="2.5"/>
+            <circle class="cls-5" cx="35.5" cy="15.5" r="2.5"/>
+            <circle class="cls-5" cx="45.5" cy="15.5" r="2.5"/>
+            <circle class="cls-5" cx="55.5" cy="15.5" r="2.5"/>
+            <circle class="cls-5" cx="65.5" cy="15.5" r="2.5"/>
+            <circle class="cls-5" cx="75.5" cy="15.5" r="2.5"/>
+            <circle class="cls-5" cx="85.5" cy="15.5" r="2.5"/>
+            <circle class="cls-5" cx="95.5" cy="15.5" r="2.5"/>
+            <circle class="cls-5" cx="105.5" cy="15.5" r="2.5"/>
+            <circle class="cls-5" cx="115.5" cy="15.5" r="2.5"/>
+            <circle class="cls-5" cx="125.5" cy="15.5" r="2.5"/>
+            <circle class="cls-5" cx="135.5" cy="15.5" r="2.5"/>
+            <circle class="cls-5" cx="145.5" cy="15.5" r="2.5"/>
+            <circle class="cls-5" cx="155.5" cy="15.5" r="2.5"/>
+            <circle class="cls-5" cx="165.5" cy="15.5" r="2.5"/>
+            <circle class="cls-5" cx="175.5" cy="15.5" r="2.5"/>
+            <circle class="cls-5" cx="185.5" cy="15.5" r="2.5"/>
+            <circle class="cls-5" cx="195.5" cy="15.5" r="2.5"/>
+            <circle class="cls-5" cx="205.5" cy="15.5" r="2.5"/>
+            <circle class="cls-5" cx="215.5" cy="15.5" r="2.5"/>
+            <circle class="cls-2" cx=".5" cy="5.5" r="2.5"/>
+            <circle class="cls-5" cx="10.5" cy="5.5" r="2.5"/>
+            <circle class="cls-5" cx="20.5" cy="5.5" r="2.5"/>
+            <circle class="cls-5" cx="30.5" cy="5.5" r="2.5"/>
+            <circle class="cls-5" cx="40.5" cy="5.5" r="2.5"/>
+            <circle class="cls-5" cx="50.5" cy="5.5" r="2.5"/>
+            <circle class="cls-5" cx="60.5" cy="5.5" r="2.5"/>
+            <circle class="cls-5" cx="70.5" cy="5.5" r="2.5"/>
+            <circle class="cls-5" cx="80.5" cy="5.5" r="2.5"/>
+            <circle class="cls-5" cx="90.5" cy="5.5" r="2.5"/>
+            <circle class="cls-5" cx="100.5" cy="5.5" r="2.5"/>
+            <circle class="cls-5" cx="110.5" cy="5.5" r="2.5"/>
+            <circle class="cls-5" cx="120.5" cy="5.5" r="2.5"/>
+            <circle class="cls-5" cx="130.5" cy="5.5" r="2.5"/>
+            <circle class="cls-5" cx="140.5" cy="5.5" r="2.5"/>
+            <circle class="cls-5" cx="150.5" cy="5.5" r="2.5"/>
+            <circle class="cls-5" cx="160.5" cy="5.5" r="2.5"/>
+            <circle class="cls-5" cx="170.5" cy="5.5" r="2.5"/>
+            <circle class="cls-5" cx="180.5" cy="5.5" r="2.5"/>
+            <circle class="cls-5" cx="190.5" cy="5.5" r="2.5"/>
+            <circle class="cls-5" cx="200.5" cy="5.5" r="2.5"/>
+            <circle class="cls-5" cx="210.5" cy="5.5" r="2.5"/>
+            <circle class="cls-5" cx="221.5" cy="5.5" r="2.5"/>
+            <circle class="cls-5" cx=".5" cy="5.5" r="2.5"/>
+            <path class="cls-4" d="M220.5-22H442V.5H220.5z"/>
+            <path class="cls-4" d="M-.5-22H221V.5H-.5z"/>
+        </pattern>
+        <style>
+            .cls-1{fill:#000}.cls-1,.cls-2,.cls-4,.cls-5{stroke-width:0}.cls-2{fill:#c1272d}.cls-4{fill:#00ce7a}.cls-5{fill:#22b573}
+        </style>
+    </defs>
+    <path style="fill:url(#Nouveau_motif_3);stroke-width:0" d="M42.73 281.3.58.5H263.9l-41.64 280.8H42.73z"/>
+    <path class="cls-1" d="m263.32 1-41.49 279.8H43.16L1.16 1h262.16m1.16-1H0l42.3 281.8h180.4L264.48 0Z"/>
+    <path class="cls-1" d="M190.87 219.34H84.74L59.62 51.98h156.07l-24.82 167.36z"/>
+    <path style="fill:#fff;stroke-width:0" d="M79.69 212.65 54.87 47.29h154.75L185.1 212.65H79.69z"/>
+    <path class="cls-1" d="m208.46 48.29-24.22 163.36H80.55L56.03 48.29h152.43m2.31-2H53.71l25.12 167.36h107.13l24.82-167.36Z"/>
+</svg>

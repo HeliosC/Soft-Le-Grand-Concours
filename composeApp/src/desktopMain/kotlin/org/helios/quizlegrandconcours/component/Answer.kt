@@ -107,7 +107,7 @@ fun Answer(
                 //.drawBehind { drawRect(answerState.color) },
                 .background(animatedAnswerColor, CircleShape),
             colors = ButtonDefaults.textButtonColors(Color.Transparent),
-            contentPadding = PaddingValues(16.dp, 0.dp),
+            //contentPadding = PaddingValues(320.dp, 0.dp),
             elevation = null,
             onClick = { onAnswerRevealed(answer.answer) }
         ) {
@@ -145,7 +145,7 @@ fun AnswerId(answer: AnswerEnum) {
 @Composable
 fun AnswerId2(answer: AnswerEnum, answerTextStyle: TextStyle) {
     Text(
-        modifier = Modifier.fillMaxHeight().wrapContentHeight(align = Alignment.CenterVertically).background(color = Color.Transparent),
+        modifier = Modifier.fillMaxHeight().wrapContentHeight(align = Alignment.CenterVertically).padding(start = 8.dp).background(color = Color.Transparent),
         text = answer.answer.toString() + ") ",
         style = answerTextStyle
     )

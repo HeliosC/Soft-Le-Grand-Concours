@@ -15,12 +15,14 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.input.pointer.PointerButton
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
@@ -30,8 +32,11 @@ import androidx.compose.ui.unit.*
 import coil3.compose.AsyncImage
 import org.helios.quizlegrandconcours.IChangeUserName
 import org.helios.quizlegrandconcours.api.PlayerInfoAPI
+import org.helios.quizlegrandconcours.icons.getPupitreBuzzerSvg
 import org.helios.quizlegrandconcours.icons.getPupitreSvg
 import org.helios.quizlegrandconcours.model.QuizQuestionState
+import org.helios.quizlegrandconcours.model.RoundGameState
+import org.helios.quizlegrandconcours.util.ColorUtil
 import org.jetbrains.compose.resources.InternalResourceApi
 import quizlegrandconcours.composeapp.generated.resources.BD_Cartoon_Shout
 import quizlegrandconcours.composeapp.generated.resources.Raleway_Bold
@@ -56,8 +61,13 @@ fun Desk(
     gameState: QuizQuestionState,
     player: PlayerInfoAPI?,
     deskState: DeskState,
-    visibleBuzzRemaining: Int = 0,
+    //visibleBuzzRemaining: Int = 0,
     iChangeUsername: IChangeUserName,
+    deskButtonHeight: MutableState<Int> = mutableStateOf(0),
+    deskHeightUpdate: Boolean = false,
+    withBuzzer: Boolean = false,
+    isOnePlayerBuzzing: Boolean = false,
+    hasBuzzersRemaining: Boolean = true
 ) {
     val fontName = FontFamily(org.jetbrains.compose.resources.Font(Res.font.Raleway_Bold))
     val fontScore = FontFamily(org.jetbrains.compose.resources.Font(Res.font.BD_Cartoon_Shout))
@@ -75,14 +85,45 @@ fun Desk(
         DeskState.IDLE //todo: HANDLE ELIMINATED
     }*/
 
+    /*val getDeskColor: () -> Color = {
+         if (!deskState.blackTint) deskState.color else ColorUtil.applyBlackFilter(deskState.color, 0.2f)
+    }*/
+
+    /*val getBuzzerColor: () -> Color = {
+        if (!deskState.blackTintBuzzer) deskState.buzzedColor else ColorUtil.applyBlackFilter(deskState.buzzedColor, 0.2f)
+    }*/
+
+    val getColorWithFilter = {
+        if (isOnePlayerBuzzing && !deskState.isBuzzing() && hasBuzzersRemaining) {
+            ColorUtil.applyBlackFilter(deskState.color, 0.2f)
+        } else {
+            deskState.colorWithFilter
+        }
+    }
+
     val animatedDeskColor by animateColorAsState(
-        deskState.color,
-        animationSpec = tween(if (deskState == DeskState.BUZZED) 0 else 1000, easing = LinearEasing),
+        targetValue = getColorWithFilter(),
+        animationSpec = tween(
+            if (deskHeightUpdate)
+                0
+            else {
+                if (withBuzzer && deskState != DeskState.ELIMINATED) {
+                    0
+                } else {
+                    1000
+                }
+            }
+            ,
+            easing = LinearEasing
+        ),
         label = "color"
     )
 
+    val buzzerHeightDiff = if (withBuzzer) 637.15f - 586.45f + 27f else 0f // empiric
+    val buzzerUserRadiusDiff = 0f// if (withBuzzer) 78.8f-80.8f else 0f
+    val buzzerScale = if (withBuzzer) 1.12f else 1f //356.5f / 340.61f
 
-    Column(modifier.fillMaxSize().background(Color.Transparent)) {
+    Column(modifier.fillMaxSize().scale(buzzerScale).background(Color.Transparent)) {
         Column(Modifier.height(IntrinsicSize.Min)) {
 
 
@@ -129,9 +170,17 @@ fun Desk(
                 Image(
                     modifier = Modifier
                         .fillMaxSize(),
+                        //.scale(1.01f),
                         //.size(250.dp)
                         //.padding(16.dp),
-                    imageVector = getPupitreSvg(animatedDeskColor),
+                    imageVector = if (withBuzzer)
+                        getPupitreBuzzerSvg(
+                            if(deskHeightUpdate) getColorWithFilter() else animatedDeskColor,
+                            deskState.buzzColorWithFilter,
+                            deskState
+                        )
+                    else
+                        getPupitreSvg(if(deskHeightUpdate) getColorWithFilter() else animatedDeskColor, deskState),
                     //colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.onSurface),
                     contentDescription = null
                 )
@@ -192,7 +241,7 @@ fun Desk(
 
 
                         Box(Modifier.weight(1.5f)) {  }
-                        Row(Modifier.weight(161.6f).fillMaxSize()
+                        Row(Modifier.weight(161.6f + buzzerUserRadiusDiff*2).fillMaxSize()
                             .aspectRatio(1f, matchHeightConstraintsFirst = true)
                                 .border(color = Color.Transparent, width = 1.dp)) {
 
@@ -214,14 +263,15 @@ fun Desk(
                                     contentScale = ContentScale.Crop,
                                     model = player?.avatarURL,
                                     contentDescription = "Player avatar",
-                                    filterQuality = FilterQuality.High
+                                    filterQuality = FilterQuality.High,
+                                    colorFilter = ColorFilter.tint(Color.Black.copy(alpha = deskState.blackTint), BlendMode.Multiply)
                                 )
                             }
 
                             //Box(Modifier.weight(100.91f))
                         }
 
-                        Box(Modifier.weight(43.38f-10))
+                        Box(Modifier.weight(43.38f-10f + buzzerHeightDiff))
 
                         //Box(Modifier.weight(206.48f-5)) {  }
 
@@ -236,7 +286,7 @@ fun Desk(
                             maxLines = 1,
                             textStyle = TextStyle(
                                 fontFamily = fontName,
-                                fontSize = TextUnit(16f, TextUnitType.Sp),
+                                fontSize = TextUnit(16f * deskButtonHeight.value / 69, TextUnitType.Sp),
                                 textAlign = TextAlign.Center,
                                 //fontWeight = FontWeight.SemiBold
                             ),
@@ -250,8 +300,8 @@ fun Desk(
                             }
                         )
 
-                        Box(Modifier.weight(68.96f-10)) {
-                            Row(Modifier.align(Alignment.BottomCenter)) {
+                        Box(Modifier.weight(68.96f-10f)) {
+                            /*Row(Modifier.align(Alignment.BottomCenter)) {
                                 Box(Modifier.weight(3f))
 
                                 if (visibleBuzzRemaining == 2)
@@ -261,12 +311,12 @@ fun Desk(
                                 if (visibleBuzzRemaining > 0)
                                 Box(Modifier.weight(1f).aspectRatio(1f).background(Color.Green, CircleShape))
                                 Box(Modifier.weight(3f))
-                            }
+                            }*/
                         }
 
                         Button(
                             modifier = Modifier
-                                .weight(165.36f)
+                                .weight(/*if (withBuzzer) 157.89f else */165.36f) //533.95-376.06 //buzz = 157.89 // no =  165,36
                                 .background(color = Color.Transparent)
                                 .onClick(
                                     matcher = PointerMatcher.mouse(PointerButton.Secondary),
@@ -280,25 +330,25 @@ fun Desk(
                                 onScoreChangedOnDesk.onScoreIncrease(id)
                             }
                         ) {
-
-                            Column {
+                            Column(Modifier.onGloballyPositioned {
+                                if (deskHeightUpdate)
+                                    deskButtonHeight.value = it.size.height
+                            }) {
                                 Box(Modifier.weight(0.15f))
 
                                 Text(
-                                    modifier = Modifier.weight(0.85f).background(color = Color.Transparent),
+                                    modifier = Modifier.weight(0.85f).background(color = Color.Transparent), //.scale(buttonHeight / 69f),
                                     text = (if (gameState == QuizQuestionState.PLAYER_ANSWERS_DISPLAYED || gameState == QuizQuestionState.CORRECT_ANSWER_DISPLAYED) {
                                         answer ?: ""
                                     } else {
                                         score
                                     }).toString(),
                                     color = Color.Black,
-                                    fontSize = TextUnit(45f, TextUnitType.Sp),
+                                    fontSize = TextUnit(45f * deskButtonHeight.value / 69, TextUnitType.Sp), //69 = calibration for 1080p in M1
                                     fontFamily = fontScore,
                                     textAlign = TextAlign.Center
                                 )
-
                             }
-
                         }
 
                         Box(Modifier.weight(108.36f)) {  }
@@ -337,13 +387,43 @@ fun Canvas.drawDeskLayer(size: Size, xRatio: Float, color: Color) {
     )
 }
 
-enum class DeskState(val color: Color) {
-    IDLE(Color(0xFFFFD200)),
-    ELIMINATED(Color.DarkGray),
+enum class DeskState(
+    val color: Color,
+    buzzedColor: Color = color,
+    val blackTint: Float = 0f,
+    blackTintBuzzer: Float = 0f) //useless
+{
+    IDLE(Color(0xFFFFD200), Color.White),
     CORRECT_ANSWER(Color(0xFF00CE7A)),
     WRONG_ANSWER(Color(0xFFB70009)),
-    BUZZED(Color.Magenta),
-    BUZZ_USED(Color.Gray)
+
+    ELIMINATED(IDLE.color, WRONG_ANSWER.color, blackTint = 0.6f),
+
+    FIRST_BUZZING(IDLE.color, CORRECT_ANSWER.color),
+    FIRST_BUZZ_USED(IDLE.color, Color(0xFFFF9700)),
+    SECOND_BUZZING(IDLE.color, Color(0xFFFFBE57)),
+    ALL_BUZZ_USED(IDLE.color, WRONG_ANSWER.color, blackTint = 0.2f);
+
+    val colorWithFilter = ColorUtil.applyBlackFilter(color, blackTint)
+    val buzzColorWithFilter = ColorUtil.applyBlackFilter(buzzedColor, blackTintBuzzer)
+
+    fun isBuzzing() = when(this) {
+        FIRST_BUZZING, SECOND_BUZZING -> true
+        IDLE, CORRECT_ANSWER, WRONG_ANSWER, ELIMINATED, FIRST_BUZZ_USED, ALL_BUZZ_USED -> false
+    }
+
+    fun isLastBuzzing(state: RoundGameState) =
+        state == RoundGameState.M2 && this == FIRST_BUZZING ||
+                state == RoundGameState.FINAL && this == SECOND_BUZZING
+
+    fun hasBuzzersRemaining(state: RoundGameState) =
+        state == RoundGameState.M2 && this in listOf(IDLE) ||
+                state == RoundGameState.FINAL && this in listOf(IDLE, FIRST_BUZZING, FIRST_BUZZ_USED)
+
+    fun isInABuzzingOrientedState() = when(this) {
+        FIRST_BUZZING, SECOND_BUZZING, FIRST_BUZZ_USED, ALL_BUZZ_USED -> true
+        IDLE, CORRECT_ANSWER, WRONG_ANSWER, ELIMINATED -> false
+    }
 }
 
 val deskModifier = Modifier.height(IntrinsicSize.Min).padding(16.dp)

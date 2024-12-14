@@ -1,4 +1,4 @@
-package org.helios.quizlegrandconcours.component
+package org.helios.quizlegrandconcours.rounds
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Box

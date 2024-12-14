@@ -9,5 +9,6 @@ data class QuestionJsonData(
     val b: String,
     val c: String,
     val d: String,
-    val url: String? = null
+    val url: String? = null,
+    val imageType: QuestionImageType? = null
 )

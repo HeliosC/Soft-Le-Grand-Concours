@@ -1,14 +1,17 @@
 package org.helios.quizlegrandconcours.util
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
 
 @Composable
 fun RowScope.repeatElementHorizontally(elementsToDisplay: Int, totalElement: Int = elementsToDisplay, element: @Composable RowScope.(index: Int) -> Unit) {
@@ -38,18 +41,24 @@ fun verticalPercentageOffset(offset: Float, element: @Composable RowScope.() -> 
 }
 
 @Composable
-fun verticalGrid3Layers(position: Int, element: @Composable RowScope.() -> Unit) {
+fun verticalGrid3Layers(position: Int, withBuzzer: Boolean = false, element: @Composable RowScope.() -> Unit) {
     Box(Modifier.fillMaxSize()) {
         Column {
+            val withBuzzerOffset = if (withBuzzer) 0.02f else 0f
+            
             if (position > 0)
-                Box(Modifier.weight(if(position == 1) 0.3f else 0.60f))
+                Box(Modifier.weight(if(position == 1) 0.3f else 0.60f - withBuzzerOffset))
+            else if (withBuzzer)
+                Box(Modifier.weight(withBuzzerOffset))
 
-            Row(Modifier.weight(0.40f).background(Color.Transparent)) {
+            Row(Modifier.weight(0.40f).border(1.dp, Color.Transparent)) {
                 element.invoke(this)
             }
 
             if (position < 2)
-                Box(Modifier.weight(if(position == 1) 0.3f else 0.60f))
+                Box(Modifier.weight(if(position == 1) 0.3f else 0.60f - withBuzzerOffset))
+            else if (withBuzzer)
+                Box(Modifier.weight(withBuzzerOffset))
         }
     }
 }
@@ -72,17 +81,20 @@ fun verticalGrid2Layers(position: Int, element: @Composable RowScope.() -> Unit)
 }
 
 @Composable
-fun verticalGrid1Layer(element: @Composable RowScope.() -> Unit) {
-    Box(Modifier.fillMaxSize()) {
+fun verticalGrid1Layer(modifier: Modifier = Modifier, element: @Composable RowScope.() -> Unit) {
+    Box(modifier.fillMaxSize()) {
         val elementWeight = 0.5f
         Column {
-            Box(Modifier.weight((1-elementWeight)/2))
+            //Box(Modifier.weight((1-elementWeight)/2))
+            Box(Modifier.weight(25f))
 
-            Row(Modifier.weight(elementWeight).background(Color.Transparent)) {
+            //Row(Modifier.weight(elementWeight).background(Color.Transparent)) {
+            Row(Modifier.weight(65f).background(Color.Transparent)) {
                 element.invoke(this)
             }
 
-            Box(Modifier.weight((1-elementWeight)/2))
+            //Box(Modifier.weight((1-elementWeight)/2))
+            Box(Modifier.weight(10f))
         }
     }
 }

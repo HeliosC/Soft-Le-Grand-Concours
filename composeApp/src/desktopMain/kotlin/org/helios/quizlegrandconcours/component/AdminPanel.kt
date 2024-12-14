@@ -1,5 +1,6 @@
 package org.helios.quizlegrandconcours.component
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
@@ -14,6 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import org.helios.quizlegrandconcours.IAdminAction
 import org.helios.quizlegrandconcours.api.PlayerInfoAPI
 import org.helios.quizlegrandconcours.model.QuestionGameData
@@ -32,16 +34,23 @@ fun AdminPanel(
     currentQuestion: QuestionGameData?,
     roundState: MutableState<RoundGameState>,
     desksState: SnapshotStateList<DeskState>,
-    themes: List<Pair<String, Boolean>>,
+    themes: List<Pair<String, ThemeStatus>>,
     playersM3: List<Pair<Int, PlayerInfoAPI>>,
     playersFINAL: List<Pair<Int, PlayerInfoAPI>>,
     playerBuzzerCurrent: Int,
     playerBuzzerOrder: SnapshotStateList<Int>,
     timerStateM3: TimerStateM3,
-    isPreviousQuestionDisplayed: Boolean
+    isPreviousQuestionDisplayed: Boolean,
+    _answers: List<Char?>,
+    correctAnswer: Char
 ) {
     var showEliminated by remember { mutableStateOf(false) }
     var showBuzzer by remember { mutableStateOf(true) }
+
+    var answers by remember { mutableStateOf(listOf<Char?>()) }
+    if (_answers.isNotEmpty() || stateM1 == QuizQuestionState.QUESTION_DISPLAYED) {
+        answers = _answers.toMutableList()
+    }
 
     Column(Modifier) {
         Row {
@@ -57,6 +66,13 @@ fun AdminPanel(
                 onClick = iAdminPanel::retrieveDataFromServer
             ) {
                 Text("Retrieve")
+            }
+
+            SmallButton(
+                modifier = adminButtonStyle.weight(1f),
+                onClick = iAdminPanel::resetWS
+            ) {
+                Text("Reset WS")
             }
         }
 
@@ -117,9 +133,9 @@ fun AdminPanel(
                 for (theme in themes) {
                     SmallButton(
                         modifier = adminButtonStyle.weight(1f),
-                        onClick = { iAdminPanel.selectTheme(themes.indexOf(theme), !theme.second) },
+                        onClick = { iAdminPanel.selectTheme(themes.indexOf(theme)) },
                         colors = ButtonDefaults.buttonColors(
-                            backgroundColor = if (theme.second) Color.Gray else Color.Blue,
+                            backgroundColor = if (theme.second == ThemeStatus.DISABLED) Color.Gray else Color.Blue,
                             contentColor = Color.White
                         )
                     ) {
@@ -130,6 +146,15 @@ fun AdminPanel(
         }
 
         if (roundState.value == RoundGameState.M1) {
+            Row(Modifier) {
+                Text(
+                    text = currentQuestion?.question ?: "Question",
+                    modifier = Modifier.weight(1f).padding(2.dp).background(Color.Blue).padding(5.dp),
+                    textAlign = TextAlign.Center,
+                    color = Color.White,
+                    fontSize = 18.sp
+                )
+            }
             Row {
                 SmallButton(
                     modifier = adminButtonStyle.weight(1f),
@@ -192,12 +217,15 @@ fun AdminPanel(
                     SmallButton(
                         modifier = adminButtonStyle.weight(1f),
                         onClick = { iAdminPanel.onAnswerRevealed(answer.answer) },
+                        border = BorderStroke(5.dp, if (stateM1 == QuizQuestionState.ANSWER_CD_END || stateM1 == QuizQuestionState.CORRECT_ANSWER_DISPLAYED) Color.Green else Color.Blue),
                         colors = ButtonDefaults.buttonColors(
-                            backgroundColor = if (stateM1 == QuizQuestionState.ANSWER_CD_END || stateM1 == QuizQuestionState.CORRECT_ANSWER_DISPLAYED) Color.Green else Color.Blue,
+                            backgroundColor = Color.Blue,
                             contentColor = Color.White
                         )
                     ) {
-                        Text(answer.answer.toString())
+                        Text(
+                            """${answer.answer} (${answers.count { it == answer.answer }})${currentQuestion?.let { " - " + answer.getAnswerFromData(it) } ?: ""}"""
+                        )
                     }
                 }
             }
@@ -391,17 +419,21 @@ fun AdminPanel(
                 Row(Modifier.background(if (index % 2 == 1) Color.White else Color.LightGray)) {
                     AdminPlayerTableCell(weight1, modifier = Modifier.wrapContentHeight()) {
                         Text(
-                            text = player.nickname,
+                            text = player.nickname + if (roundState.value == RoundGameState.M1) answers.getOrNull(id)?.let { " ($it)" } ?: "" else "",
                             maxLines = 1,
                             modifier = Modifier.weight(weight1).fillMaxHeight().align(Alignment.CenterVertically),
-                            color = if(playerBuzzerOrder.getOrNull(playerBuzzerCurrent) == id) Color.Green else Color.Black,
+                            color = if(playerBuzzerOrder.getOrNull(playerBuzzerCurrent) == id ||
+                                (roundState.value == RoundGameState.M1 && answers.getOrNull(id) == correctAnswer))
+                                Color.Green
+                            else
+                                Color.Black,
                             textAlign = TextAlign.Center
                         )
                     }
                     AdminPlayerTableCell(weight2) {
                         if (roundState.value == RoundGameState.FINAL) {
                             SmallButton(
-                                modifier = adminButtonStyle.weight(1f),
+                                modifier = adminButtonStyle.weight(1f).border(5.dp, if (desksState[id] == DeskState.FIRST_BUZZING) Color.Green else Color.Transparent),
                                 onClick = {
                                     iAdminPanel.increasePlayerScoreFINAL(id, 2)
                                 }
@@ -411,7 +443,7 @@ fun AdminPanel(
                         }
 
                         SmallButton(
-                            modifier = adminButtonStyle.weight(1f),
+                            modifier = adminButtonStyle.weight(1f).border(5.dp, if (desksState[id].isLastBuzzing(roundState.value)) Color.Green else Color.Transparent),
                             onClick = {
                                 when (roundState.value) {
                                     RoundGameState.Home -> {}
@@ -462,6 +494,29 @@ fun AdminPanel(
                                     onCheckedChange = { isChecked ->
                                         //checked = isChecked
                                         iAdminPanel.eliminatePlayer(id, !isChecked)
+                                    }
+                                )
+                            }
+                        }
+
+                        if (roundState.value == RoundGameState.M3) {
+                            SmallButton(
+                                modifier = adminButtonStyle.weight(1f),
+                                onClick = {
+                                    iAdminPanel.switchStateM3(id)
+                                }
+                            ) {
+                                Text("GO")
+                            }
+
+                            CompositionLocalProvider(
+                                LocalMinimumInteractiveComponentEnforcement provides false,
+                            ) {
+                                Checkbox(
+                                    modifier = Modifier.fillMaxHeight().align(Alignment.CenterVertically).weight(1f),
+                                    checked = desksState[id] == DeskState.ALL_BUZZ_USED,
+                                    onCheckedChange = { _ ->
+                                        iAdminPanel.playerPlayedM3(id)
                                     }
                                 )
                             }

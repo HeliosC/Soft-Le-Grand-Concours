@@ -10,7 +10,8 @@ data class QuestionGameData(
     val b: String,
     val c: String,
     val d: String,
-    val url: String? = null
+    val url: String? = null,
+    val imageType: QuestionImageType
 ) {
     constructor(data: QuestionJsonData, nQuestion: Int): this(
         nQuestion.toString(),
@@ -20,5 +21,6 @@ data class QuestionGameData(
         data.c,
         data.d,
         data.url,
+        data.imageType ?: QuestionImageType.NONE
     )
 }

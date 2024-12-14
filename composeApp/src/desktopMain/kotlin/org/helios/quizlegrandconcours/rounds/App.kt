@@ -1,4 +1,4 @@
-package org.helios.quizlegrandconcours.component
+package org.helios.quizlegrandconcours.rounds
 
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloatAsState
@@ -22,19 +22,33 @@ import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.ClipOp
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.TextUnitType
 import androidx.compose.ui.unit.dp
+import coil3.compose.AsyncImage
 import org.helios.quizlegrandconcours.IAdminAction
 import org.helios.quizlegrandconcours.IChangeUserName
 import org.helios.quizlegrandconcours.api.PlayerInfoAPI
+import org.helios.quizlegrandconcours.component.Answer2
+import org.helios.quizlegrandconcours.component.AnswerEnum
+import org.helios.quizlegrandconcours.component.AnswerIdPositionEnum
+import org.helios.quizlegrandconcours.component.CircularCountdown
+import org.helios.quizlegrandconcours.component.Desk
+import org.helios.quizlegrandconcours.component.DeskState
+import org.helios.quizlegrandconcours.component.OnScoreChangeOnDesk
+import org.helios.quizlegrandconcours.component.ThemeStatus
+import org.helios.quizlegrandconcours.component.answerModifier
+import org.helios.quizlegrandconcours.component.deskModifier
 import org.helios.quizlegrandconcours.icons.getQuestion
 import org.helios.quizlegrandconcours.model.QuestionGameData
+import org.helios.quizlegrandconcours.model.QuestionImageType
 import org.helios.quizlegrandconcours.model.QuizQuestionState
 import org.helios.quizlegrandconcours.model.RoundGameState
 import org.helios.quizlegrandconcours.model.TimerStateM3
@@ -60,7 +74,9 @@ fun App(
     desksState: SnapshotStateList<DeskState>,
     roundState: RoundGameState,
     iChangeUsername: IChangeUserName,
-    isPreviousQuestionDisplayed: Boolean
+    isPreviousQuestionDisplayed: Boolean,
+    deskButtonHeight: MutableState<Int>,
+    deskHeightUpdate: Boolean
 ) {
     var isTransitioning by remember { mutableStateOf(false) }
     isTransitioning = state.value != QuizQuestionState.SCORES && state.value != QuizQuestionState.PLAYER_ANSWERS_DISPLAYED || isPreviousQuestionDisplayed
@@ -165,7 +181,12 @@ fun App(
                                         DeskState.IDLE
                                     else
                                         desksState[nDesk],
-                                    iChangeUsername = iChangeUsername
+                                    iChangeUsername = iChangeUsername,
+                                    deskButtonHeight = deskButtonHeight,
+                                    deskHeightUpdate = deskHeightUpdate,
+                                    withBuzzer = roundState == RoundGameState.M2,
+                                    isOnePlayerBuzzing = desksState.any { it.isBuzzing() },
+                                    hasBuzzersRemaining = desksState[nDesk].hasBuzzersRemaining(roundState)
                                 )
                             }
                         }
@@ -175,19 +196,19 @@ fun App(
                         val deskOnLine3 = 5
                         val maxDeskOnLine = deskOnLine1
 
-                        verticalGrid3Layers(0) {
+                        verticalGrid3Layers(0, roundState == RoundGameState.M2) {
                             repeatElementHorizontally(deskOnLine1, maxDeskOnLine) { index ->
                                 getDesk(index)
                             }
                         }
 
-                        verticalGrid3Layers(1) {
+                        verticalGrid3Layers(1, roundState == RoundGameState.M2) {
                             repeatElementHorizontally(deskOnLine2, maxDeskOnLine) { index ->
                                 getDesk(index + deskOnLine1)
                             }
                         }
 
-                        verticalGrid3Layers(2) {
+                        verticalGrid3Layers(2, roundState == RoundGameState.M2) {
                             repeatElementHorizontally(deskOnLine3, maxDeskOnLine) { index ->
                                 getDesk(index + deskOnLine1 + deskOnLine2)
                             }
@@ -288,6 +309,8 @@ fun App(
         }
 
         //QUESTION
+            //val questionType = QuestionImageType.NONE
+
         if (roundState == RoundGameState.M1 && currentQuestion != null) {
             Box(Modifier.fillMaxSize()
                 .drawWithCache {
@@ -313,7 +336,213 @@ fun App(
                     contentDescription = ""
                 )
 
+                /** If horizontal image */
+                val verticalOffset = when (currentQuestion.imageType) {
+                    QuestionImageType.HORIZONTAL -> 0.07f
+                    QuestionImageType.VERTICAL,
+                    QuestionImageType.NONE -> 0f
+                }
+
+                /** If vertical image */
+                val horizontalOffset = when (currentQuestion.imageType) {
+                    QuestionImageType.VERTICAL -> 0.16f
+                    QuestionImageType.HORIZONTAL,
+                    QuestionImageType.NONE -> 0f
+                }
+
+                //CD
                 Column {
+                    Row(Modifier.weight(0.40f + verticalOffset)) {
+                        when (currentQuestion.imageType) {
+                            QuestionImageType.NONE -> null
+                            QuestionImageType.VERTICAL -> 0.19f + horizontalOffset
+                            QuestionImageType.HORIZONTAL -> 0.70f
+                        }?.let {
+                            Box(Modifier.weight(it))
+                        }
+
+                        Box(Modifier.weight(
+                            when (currentQuestion.imageType) {
+                                QuestionImageType.NONE -> 1f
+                                QuestionImageType.VERTICAL -> 0.62f
+                                QuestionImageType.HORIZONTAL -> 0.3f
+                            }
+                        ).fillMaxSize().border(1.dp, Color.Transparent)) {
+                            CircularCountdown(
+                                when (state.value) {
+                                    QuizQuestionState.QUESTION_CD -> TimerStateM3.START
+
+                                    QuizQuestionState.ANSWER_CD_END,
+                                    QuizQuestionState.PLAYER_ANSWERS_DISPLAYED,
+                                    QuizQuestionState.CORRECT_ANSWER_DISPLAYED,
+                                    QuizQuestionState.SCORES-> TimerStateM3.END
+
+                                    QuizQuestionState.QUESTION_DISPLAYED -> TimerStateM3.IDLE
+                                }
+                                //state.value == QuizQuestionState.QUESTION_CD || state.value == QuizQuestionState.ANSWER_CD_END || state.value == QuizQuestionState.PLAYER_ANSWERS_DISPLAYED || state.value == QuizQuestionState.CORRECT_ANSWER_DISPLAYED
+                            )
+                        }
+
+                        when (currentQuestion.imageType) {
+                            QuestionImageType.NONE -> null
+                            QuestionImageType.VERTICAL -> 0.19f - horizontalOffset
+                            QuestionImageType.HORIZONTAL -> null
+                        }?.let {
+                            Box(Modifier.weight(it))
+                        }
+
+                    }
+                    Box(Modifier.weight(0.60f - verticalOffset))
+
+                }
+
+                val imageComponent: @Composable (modifier: Modifier) -> Unit = @Composable { modifier ->
+                    AsyncImage(
+                        modifier = modifier,
+                        model = currentQuestion.url,
+                        contentDescription = "Question illustration",
+                        filterQuality = FilterQuality.High
+                    )
+                }
+
+                Row(Modifier.fillMaxSize().padding(16.dp)) {
+                    //Image vertical
+                    Box(Modifier.weight(0.19f + horizontalOffset).fillMaxSize().border(1.dp, Color.Transparent)) {
+                        if (currentQuestion.imageType == QuestionImageType.VERTICAL) {
+                            imageComponent.invoke(Modifier.fillMaxSize().wrapContentHeight(Alignment.CenterVertically).align(Alignment.Center).padding(64.dp).border(1.dp, Color.Transparent))
+                        }
+                    }
+
+                    Column(Modifier.weight(0.62f)) {
+                        Column(Modifier.weight(0.40f + verticalOffset).border(1.dp, Color.Transparent)) {
+                            Box(Modifier.weight(0.1f))
+
+                            //Image horizontal
+                            Box(Modifier.weight(0.8f).fillMaxSize().border(1.dp, Color.Transparent)) {
+                                if (currentQuestion.imageType == QuestionImageType.HORIZONTAL) {
+                                    imageComponent.invoke(Modifier.fillMaxSize().wrapContentWidth(Alignment.CenterHorizontally).align(Alignment.Center).border(1.dp, Color.Transparent))
+                                }
+                            }
+
+                            Box(Modifier.weight(0.1f))
+                        }
+
+                        Box(Modifier.weight(0.50f)) {
+                            Image(
+                                modifier = Modifier.fillMaxSize(),
+                                imageVector = getQuestion(
+                                    correctAnswer.value.takeIf {
+                                        state.value == QuizQuestionState.CORRECT_ANSWER_DISPLAYED
+                                                || state.value == QuizQuestionState.PLAYER_ANSWERS_DISPLAYED
+                                                || state.value == QuizQuestionState.SCORES
+                                    },
+                                    state.value
+                                ),
+                                contentDescription = null
+                            )
+
+                            //Question svg
+                            Column(Modifier.fillMaxSize().aspectRatio(1207.9f/529.5f).border(color = Color.Transparent, width = 1.dp)) {
+                                //Question
+                                Row(Modifier.weight(182.77f).fillMaxSize().border(color = Color.Transparent, width = 1.dp)) {
+                                    val fontQuestion = FontFamily(org.jetbrains.compose.resources.Font(Res.font.Raleway_Bold))
+
+                                    Box(Modifier.weight(0.1f))
+                                    Text(
+                                        modifier = Modifier
+                                            .fillMaxSize()
+                                            .wrapContentHeight(Alignment.CenterVertically)
+                                            //.padding(8.dp)
+                                            //.padding(16.dp)
+                                            .weight(0.8f),
+                                        //.background(Color.Blue, CircleShape)
+                                        //.wrapContentHeight(align = Alignment.CenterVertically),
+                                        color = Color.Black,
+                                        text = "${currentQuestion.n}) ${currentQuestion.question}",
+                                        textAlign = TextAlign.Center,
+                                        fontFamily = fontQuestion,
+                                        fontWeight = FontWeight.Normal,
+                                        fontSize = TextUnit(35f, TextUnitType.Sp),
+                                        lineHeight = TextUnit(50f, TextUnitType.Sp)
+                                    )
+                                    Box(Modifier.weight(0.1f))
+
+                                }
+                                Box(Modifier.weight(271.49f - 182.77f))
+                                Row(Modifier.weight(94.97f).fillMaxSize().border(color = Color.Transparent, width = 1.dp)) {
+                                    Box(Modifier.weight(56.19f))
+                                    //A
+                                    Box(Modifier.weight(458.47f).fillMaxSize().border(color = Color.Transparent, width = 1.dp)) {
+                                        Answer2(
+                                            modifier = answerModifier,
+                                            question = currentQuestion,
+                                            answer = AnswerEnum.A,
+                                            idPosition = AnswerIdPositionEnum.RIGHT,
+                                            correctAnswer = correctAnswer.value,
+                                            state = state.value,
+                                            adminAction::onAnswerRevealed
+                                        )
+                                    }
+                                    Box(Modifier.weight(678.48f - 56.19f - 458.47f))
+                                    //B
+                                    Box(Modifier.weight(458.47f).fillMaxSize().border(color = Color.Transparent, width = 1.dp)) {
+                                        Answer2(
+                                            modifier = answerModifier,
+                                            question = currentQuestion,
+                                            answer = AnswerEnum.B,
+                                            idPosition = AnswerIdPositionEnum.RIGHT,
+                                            correctAnswer = correctAnswer.value,
+                                            state = state.value,
+                                            adminAction::onAnswerRevealed
+                                        )
+                                    }
+                                    Box(Modifier.weight(1207.9f - 678.48f - 458.47f))
+                                }
+                                Box(Modifier.weight(421.77f - 271.49f - 94.97f))
+                                Row(Modifier.weight(94.97f).fillMaxSize().border(color = Color.Transparent, width = 1.dp)) {
+                                    Box(Modifier.weight(56.19f))
+                                    //C
+                                    Box(Modifier.weight(458.47f).fillMaxSize().border(color = Color.Transparent, width = 1.dp)) {
+                                        Answer2(
+                                            modifier = answerModifier,
+                                            question = currentQuestion,
+                                            answer = AnswerEnum.C,
+                                            idPosition = AnswerIdPositionEnum.RIGHT,
+                                            correctAnswer = correctAnswer.value,
+                                            state = state.value,
+                                            adminAction::onAnswerRevealed
+                                        )
+                                    }
+                                    Box(Modifier.weight(678.48f - 56.19f - 458.47f))
+                                    //D
+                                    Box(Modifier.weight(458.47f).fillMaxSize().border(color = Color.Transparent, width = 1.dp)) {
+                                        Answer2(
+                                            modifier = answerModifier,
+                                            question = currentQuestion,
+                                            answer = AnswerEnum.D,
+                                            idPosition = AnswerIdPositionEnum.RIGHT,
+                                            correctAnswer = correctAnswer.value,
+                                            state = state.value,
+                                            adminAction::onAnswerRevealed
+                                        )
+                                    }
+                                    Box(Modifier.weight(1207.9f - 678.48f - 458.47f))
+                                }
+                                Box(Modifier.weight(529.5f - 421.77f - 94.97f))
+                            }
+                        }
+
+                        Box(Modifier.weight(0.10f - verticalOffset))
+
+
+                    }
+
+                    Box(Modifier.weight(0.19f - horizontalOffset))
+                }
+
+
+
+                    /*Column {
                     Box(Modifier.weight(0.40f).border(1.dp, Color.Transparent)) {
                         CircularCountdown(
                             when (state.value) {
@@ -331,7 +560,12 @@ fun App(
                     }
 
                     Row(Modifier.weight(0.50f)) {
-                        val horizontalOffset = 0f // 0.16f
+                        /** If vertical image */
+                        val horizontalOffset = when(questionType) {
+                            QuestionImageType.VERTICAL -> 0.16f
+                            QuestionImageType.HORIZONTAL,
+                            QuestionImageType.NONE -> 0f
+                        }
                         Box(Modifier.weight(0.19f + horizontalOffset))
 
                         Box(Modifier.weight(0.62f)) {
@@ -445,7 +679,7 @@ fun App(
                     }
 
                     Box(Modifier.weight(0.10f))
-                }
+                }*/
             }
         }
     }

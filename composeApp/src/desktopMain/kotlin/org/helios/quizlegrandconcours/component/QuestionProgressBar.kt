@@ -38,7 +38,10 @@ fun CircularCountdown(
     state: TimerStateM3,
     totalTime: Int = 10, // Total countdown time in seconds
     ringColor: Color = Color(0xFFffd200),
-    backgroundColor: Color = Color.White
+    backgroundColor: Color = Color.White,
+    modifier: Modifier = Modifier,
+    scale: Float = 1f,
+    onTimerEnd: () -> Unit = {}
 ) {
     //val startLoading = state == TimerStateM3.START
 
@@ -93,20 +96,23 @@ fun CircularCountdown(
                 delay(1000)
                 elapsedTime += 1
             }
+            if (elapsedTime == totalTime) {
+                onTimerEnd.invoke()
+            }
         }
     }
 
     // UI for the countdown
     Box(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxSize()
             .padding(32.dp).border(color = Color.Transparent, width = 1.dp),
         contentAlignment = Alignment.Center
     ) {
-        val stroke = 16f
+        val stroke = 16f //* scale
 
-        val length = 200f
-        val shader = 6f
+        val length = 200f * scale
+        val shader = 6f * scale
         val totalSize = length + shader
 
         val size = Size(length, length)
@@ -156,7 +162,7 @@ fun CircularCountdown(
             color = Color.Black,
             modifier = Modifier.align(Alignment.Center).padding(top = 15.dp, start = 5.dp),
             fontFamily = fontTime,
-            fontSize = TextUnit(70f, TextUnitType.Sp),
+            fontSize = TextUnit(70f * scale, TextUnitType.Sp),
             fontWeight = FontWeight.Bold
 
         )

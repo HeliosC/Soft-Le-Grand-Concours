@@ -1,6 +1,5 @@
 package org.helios.quizlegrandconcours
 
-import androidx.compose.animation.ExperimentalAnimationApi
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -27,11 +26,17 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.ClipOp
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEvent
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.WindowPlacement
 import androidx.compose.ui.window.WindowPosition
+import androidx.compose.ui.window.WindowState
 import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
 import io.ktor.client.HttpClient
@@ -48,16 +53,18 @@ import korlibs.audio.sound.readAudioStream
 import korlibs.io.file.std.toVfs
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.Json
+import okhttp3.WebSocket
 import org.helios.quizlegrandconcours.api.PlayerInfoAPI
 import org.helios.quizlegrandconcours.api.QuestionResponseAPI
 import org.helios.quizlegrandconcours.api.ResultCall
 import org.helios.quizlegrandconcours.api.toResource
 import org.helios.quizlegrandconcours.component.AdminPanel
-import org.helios.quizlegrandconcours.component.App
-import org.helios.quizlegrandconcours.component.AppFINAL
-import org.helios.quizlegrandconcours.component.AppM3
+import org.helios.quizlegrandconcours.rounds.App
+import org.helios.quizlegrandconcours.rounds.AppFINAL
+import org.helios.quizlegrandconcours.rounds.AppM3
 import org.helios.quizlegrandconcours.component.DeskState
-import org.helios.quizlegrandconcours.component.Home
+import org.helios.quizlegrandconcours.component.ThemeStatus
+import org.helios.quizlegrandconcours.rounds.Home
 import org.helios.quizlegrandconcours.model.DataServerSaved
 import org.helios.quizlegrandconcours.model.PlayerDataServerSaved
 import org.helios.quizlegrandconcours.model.PlayerRoundDataServerSaved
@@ -66,6 +73,7 @@ import org.helios.quizlegrandconcours.model.QuestionJsonData
 import org.helios.quizlegrandconcours.model.QuizQuestionState
 import org.helios.quizlegrandconcours.model.RoundGameState
 import org.helios.quizlegrandconcours.model.TimerStateM3
+import org.helios.quizlegrandconcours.rounds.StateM3
 import org.helios.quizlegrandconcours.util.Buzzer
 import org.helios.quizlegrandconcours.util.DataFileManager
 import org.helios.quizlegrandconcours.util.NewBuzzData
@@ -81,7 +89,8 @@ import java.io.File
 import kotlin.collections.set
 import kotlin.math.min
 
-@OptIn(ExperimentalAnimationApi::class)
+const val TEST_DATA = false
+
 fun main() = application {
     val coroutineScope = rememberCoroutineScope()
 
@@ -130,18 +139,19 @@ fun main() = application {
                 is ResultCall.Success -> {
                     println("GET PLAYERS SUCCESS " + playersResponse.data)
 
-                    val testData = mutableListOf<PlayerInfoAPI>()
-                    for (i in 1..4)
-                        testData.addAll(playersResponse.data.mapIndexed { index, playerInfoAPI ->
-                            playerInfoAPI.copy(nickname = playerInfoAPI.nickname.split(" ")[0] + i)
-                        })
-                    players = testData//.toMutableStateList()
+                    if (TEST_DATA) {
+                        val testData = mutableListOf<PlayerInfoAPI>()
+                        for (i in 1..4)
+                            testData.addAll(playersResponse.data.mapIndexed { index, playerInfoAPI ->
+                                playerInfoAPI.copy(nickname = playerInfoAPI.nickname.split(" ")[0] + i)
+                            })
+                        players = testData//.toMutableStateList()
 
-                    playersFINAL = testData.subList(0,3).mapIndexed { index, playerInfoAPI -> index to playerInfoAPI }
-
-                    //players
-
-                    //players = playersResponse.data
+                        playersM3 = testData.subList(0,5).mapIndexed { index, playerInfoAPI -> index to playerInfoAPI }
+                        playersFINAL = testData.subList(0,3).mapIndexed { index, playerInfoAPI -> index to playerInfoAPI }
+                    } else {
+                        players = playersResponse.data
+                    }
                 }
             }
         }
@@ -178,24 +188,44 @@ fun main() = application {
     var scoresM3 = remember { mutableStateMapOf<Int, Int>() }
     var scoresFINAL = remember { mutableStateMapOf<Int, Int>() }
 
+    val stateM3 = remember { mutableStateOf(StateM3.OVERVIEW) }
+    val currentPlayerM3 = remember { mutableStateOf(0) }
+
     val correctAnswer = remember { mutableStateOf('X')} //nullable?
 
-    var themes by remember { mutableStateOf<List<Pair<String, Boolean>>>(listOf()) }
+    var themes by remember { mutableStateOf<List<Pair<String, ThemeStatus>>>(listOf()) }
     if (themes.isEmpty()) {
         coroutineScope.launch {
             themes = DataFileManager.loadList<String>("files/themes.json").map {
-                Pair(it, false)
+                Pair(it, ThemeStatus.IDLE)
             }
         }
     }
 
-    val sound by remember { mutableStateOf(File("src/commonMain/composeResources/files/questionCD.mp3").toVfs()) }
+    val soundTimerM1 by remember { mutableStateOf(File("src/commonMain/composeResources/files/questionCD.mp3").toVfs()) }
 
     val iChangeUsername = object: IChangeUserName {
         override fun newUsername(id: Int, username: String) {
             players = players.let {
                 val newList = it.toMutableList()
                 newList[id] = newList[id].copy(nickname = username)
+                newList
+            }
+
+
+            playersM3 = playersM3.let { list ->
+                val newList = list.toMutableList()
+                newList.indexOfFirst { it.first == id }.takeIf { it != -1 }?.let { index ->
+                    newList[index] = newList[index].copy(second = newList[index].second.copy(nickname = username))
+                }
+                newList
+            }
+
+            playersFINAL = playersFINAL.let { list ->
+                val newList = list.toMutableList()
+                newList.indexOfFirst { it.first == id }.takeIf { it != -1 }?.let { index ->
+                    newList[index] = newList[index].copy(second = newList[index].second.copy(nickname = username))
+                }
                 newList
             }
         }
@@ -211,30 +241,47 @@ fun main() = application {
 
 
 
-    var playerBuzzerId = remember { mutableStateMapOf<String, String>() } //Playername in app, Id from buzzer site
+    var playerBuzzerWebsiteId = remember { mutableStateMapOf<String, String>() } //Playername in app, Id from buzzer site
     var playerBuzzerOrder = remember { mutableStateListOf<Int>() }
-    var playerBuzzerCurrent by remember { mutableStateOf(0) }
+    var playerBuzzerCurrentPosition by remember { mutableStateOf(0) }
 
-    //Select current buzzed desk
-    println("PLAYER BUZZ TURN $playerBuzzerCurrent")
-    println(playerBuzzerOrder.toList())
-    playerBuzzerOrder.getOrNull(playerBuzzerCurrent)?.let { id ->
-        desksState[id] = DeskState.BUZZED
+    val getPlayerBuzzerCurrentID = {
+        playerBuzzerOrder.getOrNull(playerBuzzerCurrentPosition)
     }
 
-    if (playerBuzzerCurrent >= 0) {
-        playerBuzzerOrder.subList(0, min(playerBuzzerCurrent, playerBuzzerOrder.size)).let { subList ->
+    //Select current buzzed desk
+    println("PLAYER BUZZ TURN $playerBuzzerCurrentPosition")
+    println(playerBuzzerOrder.toList())
+    getPlayerBuzzerCurrentID()?.let { id ->
+        val buzzNumber = playerBuzzerOrder.subList(0, playerBuzzerCurrentPosition + 1).count { it == id }
+        desksState[id] = if (buzzNumber == 1) DeskState.FIRST_BUZZING else DeskState.SECOND_BUZZING
+    }
+
+    //Edit DeskState depending on buzzers
+    if (playerBuzzerCurrentPosition >= 0) {
+        playerBuzzerOrder.subList(0, min(playerBuzzerCurrentPosition, playerBuzzerOrder.size)).let { subList ->
             subList.forEach { id ->
                 println("BUZZ USED $id")
-                if (roundState.value != RoundGameState.FINAL || subList.count { it == id } == 2 && id != playerBuzzerOrder.getOrNull(playerBuzzerCurrent))
-                    desksState[id] = DeskState.BUZZ_USED
+
+                //player is not currently buzzing
+                if (id != getPlayerBuzzerCurrentID()) {
+                    if (roundState.value == RoundGameState.M2) {
+                        desksState[id] = DeskState.ALL_BUZZ_USED
+                    } else if (roundState.value == RoundGameState.FINAL) {
+                        if (subList.count { it == id } == 1) {
+                            desksState[id] = DeskState.FIRST_BUZZ_USED
+                        } else {
+                            desksState[id] = DeskState.ALL_BUZZ_USED
+                        }
+                    }
+                }
             }
         }
     }
 
     val clearBuzzStatesByAdmin: () -> Unit = {
         desksState.forEachIndexed { id, state ->
-            if (state == DeskState.BUZZED || state == DeskState.BUZZ_USED) {
+            if (state.isInABuzzingOrientedState()) {
                 desksState[id] = DeskState.IDLE
             }
         }
@@ -242,7 +289,7 @@ fun main() = application {
 
     val clearBuzzersByAdmin: () -> Unit = {
         playerBuzzerOrder.removeAll(playerBuzzerOrder)
-        playerBuzzerCurrent = 0
+        playerBuzzerCurrentPosition = 0
         clearBuzzStatesByAdmin()
     }
 
@@ -250,13 +297,15 @@ fun main() = application {
 
     }*/
 
-    val buzzerWS by remember { mutableStateOf(
-        Buzzer.initWebSocket { buzzEvent ->
+    fun initWS(): WebSocket {
+        return Buzzer.initWebSocket { buzzEvent ->
             println(buzzEvent)
             when (buzzEvent) {
                 is NewBuzzData -> {
                     //playerBuzzerId[buzzEvent.user] = buzzEvent.name
-                    playerBuzzerId[buzzEvent.name] = buzzEvent.user
+                    buzzEvent.user?.let {
+                        playerBuzzerWebsiteId[buzzEvent.name] = buzzEvent.user
+                    }
 
                     val player = buzzEvent.name
                     val id = players.indexOfFirst { it.nickname.equals(player, ignoreCase = true) }
@@ -273,7 +322,7 @@ fun main() = application {
 
                 is RemoveBuzzData -> {
                     //val player = playerBuzzerId.getOrDefault(buzzEvent.user, "")
-                    val player = playerBuzzerId.entries.find { it.value == buzzEvent.user }?.key
+                    val player = playerBuzzerWebsiteId.entries.find { it.value == buzzEvent.user }?.key
                     val id = players.indexOfFirst { it.nickname.equals(player, ignoreCase = true) }
                     if (id != -1) {
                         desksState[id] = DeskState.IDLE
@@ -281,7 +330,9 @@ fun main() = application {
                 }
             }
         }
-    ) }
+    }
+
+    var buzzerWS by remember { mutableStateOf(initWS()) }
 
     var transitioningOutRound by remember { mutableStateOf(RoundGameState.Home) }
     var isTransitioning by remember { mutableStateOf(false) }
@@ -290,7 +341,7 @@ fun main() = application {
     val adminAction: IAdminAction = object: IAdminAction {
         override fun saveDataToServer() {
             val data = players.mapIndexed { id, player ->
-                PlayerDataServerSaved(player.nickname, scores[id], desksState[id] == DeskState.ELIMINATED)
+                PlayerDataServerSaved(player.nickname, scores[id], desksState[id])
             }
             val dataM3 = playersM3.map { (id, _) ->
                 PlayerRoundDataServerSaved(id, scoresM3[id] ?: 0)
@@ -309,6 +360,7 @@ fun main() = application {
                                 playersData = data,
                                 playersM3Data = dataM3,
                                 playersFINALData = dataFINAL,
+                                desksState,
                                 themes
                             )
                         )
@@ -363,8 +415,11 @@ fun main() = application {
                             it.score
                         }.toMutableStateList()
 
+                        for(i in scores.size until nPlayers)
+                            scores += listOf(0) //fill all desks
+
                         data.forEachIndexed { id, playerDataServerSaved ->
-                            desksState[id] = if(playerDataServerSaved.isEliminated) DeskState.ELIMINATED else DeskState.IDLE
+                            desksState[id] = playerDataServerSaved.state
                         }
 
                         val dataM3 = response.data.playersM3Data
@@ -383,9 +438,9 @@ fun main() = application {
                             scoresFINAL[id] = score
                         }
 
-                        response.data.themes.forEachIndexed { id, (_, isSelected) ->
+                        response.data.themes.forEachIndexed { id, (_, status) ->
                             themes = themes.toMutableList().also {
-                                it[id] = it[id].copy(second = isSelected)
+                                it[id] = it[id].copy(second = status)
                             }
                         }
                     }
@@ -393,34 +448,44 @@ fun main() = application {
             }
         }
 
+        //Clear buzzers if needed and increase playerBuzzerCurrent
         override fun nextBuzzer() {
             println("NEXT BUZZ")
-            println("playerBuzzerId ${playerBuzzerId.toList()}")
-            if (playerBuzzerOrder.count { it == playerBuzzerCurrent } < 2) {
-                println("CLEAR BUZZ $playerBuzzerCurrent")
+            println("playerBuzzerId ${playerBuzzerWebsiteId.toList()}")
+
+            if (roundState.value == RoundGameState.FINAL && playerBuzzerOrder.count { it == getPlayerBuzzerCurrentID() } < 2) {
 
                 //val playerBuzzId = playerBuzzerId.entries.find { it.value == players[playerBuzzerCurrent].nickname }?.key
-                val playerBuzzId = playerBuzzerId.getOrDefault(players.getOrNull(playerBuzzerCurrent)?.nickname, "")
+                val playerNickname = players.getOrNull(getPlayerBuzzerCurrentID() ?: -1)?.nickname
+                val playerBuzzId = playerBuzzerWebsiteId.firstNotNullOfOrNull { (name, wsID) -> wsID.takeIf { name.equals(playerNickname,true) } }
+
+                println("CLEAR BUZZ ID - ${getPlayerBuzzerCurrentID()}")
+                println("CLEAR BUZZNAME - $playerNickname}")
+                println("CLEAR BUZZ WS ID - $playerBuzzId}")
+
                 //buzzerWS.send("42[\"remove_buzz\",{\"user\":\"$playerBuzzId\"}]")
                 buzzerWS.send("42[\"deletebuzz\",{\"id\":\"$playerBuzzId\",\"room\":\"helios\"}]")
                 //clearBuzzerByAdmin(playerBuzzerCurrent)
             }
 
 
-
             clearBuzzStatesByAdmin()
-            playerBuzzerCurrent++
+            playerBuzzerCurrentPosition++
         }
 
         override fun previousBuzzer() {
             clearBuzzStatesByAdmin()
-            if (playerBuzzerCurrent > 0)
-                playerBuzzerCurrent--
+            if (playerBuzzerCurrentPosition > 0)
+                playerBuzzerCurrentPosition--
         }
 
         override fun clearBuzzers() {
             buzzerWS.send("42[\"allcleared\",{\"room\":\"helios\"}]")
             clearBuzzersByAdmin()
+        }
+
+        override fun resetWS() {
+            buzzerWS = initWS()
         }
 
         override fun displayNextQuestion() {
@@ -440,7 +505,7 @@ fun main() = application {
             if (state.value == QuizQuestionState.QUESTION_DISPLAYED) {
                 state.value = QuizQuestionState.QUESTION_CD
                 coroutineScope.launch {
-                    sound.readAudioStream().playAndWait()
+                    soundTimerM1.readAudioStream().playAndWait()
                 }
 
                 coroutineScope.launch {
@@ -480,7 +545,10 @@ fun main() = application {
                 state.value = QuizQuestionState.CORRECT_ANSWER_DISPLAYED
                 correctAnswer.value = answer
 
-                answers.forEachIndexed { id, playerAnswer ->
+                players.forEachIndexed { id, playerInfoAPI ->
+                    val playerAnswer = answers.getOrNull(id) ?: ""
+                //}
+                //answers.forEachIndexed { id, playerAnswer ->
                     if (desksState[id] != DeskState.ELIMINATED) {
                         desksState[id] =
                             if (playerAnswer == correctAnswer.value) DeskState.CORRECT_ANSWER else DeskState.WRONG_ANSWER
@@ -578,9 +646,19 @@ fun main() = application {
             scoresFINAL[id] = (scoresFINAL[id] ?: 0) - points
         }
 
-        override fun selectTheme(id: Int, isSelected: Boolean) {
+        override fun selectTheme(id: Int) {
             themes = themes.toMutableList().also {
-                it[id] = it[id].copy(second = isSelected)
+                for ((i, theme) in it.withIndex()) {
+                    if (theme.second == ThemeStatus.SELECTED) {
+                        it[i] = it[i].copy(second = ThemeStatus.DISABLED)
+                    }
+                }
+
+                it[id] = it[id].copy(second = when (themes[id].second) {
+                    ThemeStatus.IDLE -> ThemeStatus.SELECTED
+                    ThemeStatus.SELECTED -> ThemeStatus.DISABLED
+                    ThemeStatus.DISABLED -> ThemeStatus.IDLE
+                })
             }
         }
 
@@ -600,6 +678,36 @@ fun main() = application {
             timerStateM3 = TimerStateM3.IDLE
         }
 
+        override fun playerPlayedM3(id: Int) {
+            desksState[id] = if(desksState[id] == DeskState.ALL_BUZZ_USED) {
+                DeskState.IDLE
+            } else {
+                DeskState.ALL_BUZZ_USED
+            }
+        }
+
+        override fun switchStateM3(playerM3: Int) {
+            stateM3.value = when (stateM3.value) {
+                StateM3.OVERVIEW -> {
+                    currentPlayerM3.value = playerM3
+                    timerStateM3 = TimerStateM3.IDLE
+                    StateM3.QUESTIONS
+                }
+                StateM3.QUESTIONS -> {
+                    themes = themes.toMutableList().also {
+                        for ((i, theme) in it.withIndex()) {
+                            if (theme.second == ThemeStatus.SELECTED) {
+                                it[i] = it[i].copy(second = ThemeStatus.DISABLED)
+                            }
+                        }
+                    }
+                    desksState[currentPlayerM3.value] = DeskState.ALL_BUZZ_USED
+                    StateM3.OVERVIEW
+                }
+            }
+
+        }
+
         override fun changeRound(round: RoundGameState) {
             println("CHANGE ROUND")
             transitioningOutRound = roundState.value
@@ -607,6 +715,11 @@ fun main() = application {
 
             isTransitioning = true
 
+            if (round == RoundGameState.FINAL) {
+                for((id, _) in playersM3) {
+                    desksState[id] = DeskState.IDLE
+                }
+            }
 
             /*coroutineScope.launch {
                 delay(3000)
@@ -617,19 +730,38 @@ fun main() = application {
     }
 
 
+    var deskButtonHeight = remember { mutableStateOf<Int>(0) }
+    var previousDeskButtonHeight by remember { mutableStateOf<Int>(0) }
 
     val transitionProgress by animateFloatAsState(
         targetValue = if (isTransitioning) 1f else 0f,
-        animationSpec = tween(durationMillis = if (isTransitioning) 1000 else 0, easing = LinearEasing)
+        animationSpec = tween(durationMillis = if (isTransitioning) 1500 else 0, easing = LinearEasing)
     )
 
     if (transitionProgress == 1f) {
-        isTransitioning = false
+        previousDeskButtonHeight = deskButtonHeight.value
         transitioningOutRound = roundState.value
-
     }
 
     //println("transitioningOutRound $transitioningOutRound - roundState ${roundState.value} - transitionProgress $transitionProgress")
+
+    val onKeyEvent: (KeyEvent) -> Boolean =  {
+        if (it.type == KeyEventType.KeyDown) {
+            when(it.key) {
+                Key.One -> {
+                    adminAction.increasePlayerScoreM3(currentPlayerM3.value)
+                    true
+                }
+                Key.Two -> {
+                    adminAction.decreasePlayerScoreM3(currentPlayerM3.value)
+                    true
+                }
+                else -> false
+            }
+        } else {
+            false
+        }
+    }
 
     val mainWindowState = rememberWindowState(
         placement = WindowPlacement.Floating,
@@ -640,6 +772,7 @@ fun main() = application {
         title = "QuizLeGrandConcours",
         state = mainWindowState,
         //resizable = false,
+        onKeyEvent = onKeyEvent
     ) {
         Image(
             modifier = Modifier.fillMaxSize(),
@@ -650,10 +783,14 @@ fun main() = application {
         Box {
             displayManche(
                 transitioningOutRound,
+                mainWindowState,
+
+                mutableStateOf(previousDeskButtonHeight),
+                transitionProgress == 1f, //false
 
                 currentQuestion, state, answers, correctAnswer, scores, scoresM2, players, adminAction, desksState, iChangeUsername, isPreviousQuestionDisplayed,
-                scoresM3, playersM3, themes, timerStateM3,
-                scoresFINAL, playersFINAL, playerBuzzerOrder.subList(0, min(playerBuzzerCurrent + 1, playerBuzzerOrder.size)),
+                scoresM3, playersM3, themes, timerStateM3, stateM3.value, currentPlayerM3.value,
+                scoresFINAL, playersFINAL, playerBuzzerOrder.subList(0, min(playerBuzzerCurrentPosition + 1, playerBuzzerOrder.size)),
 
                 Modifier.drawWithCache {
                     val path = Path().apply {
@@ -673,13 +810,22 @@ fun main() = application {
                 }
             )
 
+            //let 1 recompose to cancel animations
+            if (transitionProgress == 1f) {
+                isTransitioning = false
+            }
+
             if (transitionProgress > 0.01f)
             displayManche(
                 roundState.value,
+                mainWindowState,
+
+                deskButtonHeight,
+                true,
 
                 currentQuestion, state, answers, correctAnswer, scores, scoresM2, players, adminAction, desksState, iChangeUsername, isPreviousQuestionDisplayed,
-                scoresM3, playersM3, themes, timerStateM3,
-                scoresFINAL, playersFINAL, playerBuzzerOrder.subList(0, min(playerBuzzerCurrent + 1, playerBuzzerOrder.size)),
+                scoresM3, playersM3, themes, timerStateM3, stateM3.value, currentPlayerM3.value,
+                scoresFINAL, playersFINAL, playerBuzzerOrder.subList(0, min(playerBuzzerCurrentPosition + 1, playerBuzzerOrder.size)),
 
                 Modifier.drawWithCache {
                     val path = Path().apply {
@@ -708,15 +854,21 @@ fun main() = application {
         state = adminPanelsState,
         onCloseRequest = {},
         title = "Admin",
-        alwaysOnTop = true
+        alwaysOnTop = true,
+        onKeyEvent = onKeyEvent
     ) {
-        AdminPanel(adminAction, players, state.value, currentQuestion, roundState, desksState, themes, playersM3, playersFINAL, playerBuzzerCurrent, playerBuzzerOrder, timerStateM3, isPreviousQuestionDisplayed)
+        AdminPanel(adminAction, players, state.value, currentQuestion, roundState, desksState, themes, playersM3, playersFINAL, playerBuzzerCurrentPosition, playerBuzzerOrder, timerStateM3, isPreviousQuestionDisplayed, answers, correctAnswer.value)
     }
 }
 
 @Composable
 fun BoxScope.displayManche(
     roundState: RoundGameState,
+    mainWindowState: WindowState,
+
+    deskButtonHeight: MutableState<Int>,
+    deskHeightUpdate: Boolean,
+
     currentQuestion: QuestionGameData?,
     state: MutableState<QuizQuestionState>,
     answers: List<Char?>,
@@ -731,8 +883,10 @@ fun BoxScope.displayManche(
 
     scoresM3: SnapshotStateMap<Int, Int>, //Inter only getScore
     playersM3: List<Pair<Int, PlayerInfoAPI>>,
-    themes: List<Pair<String, Boolean>>,
+    themes: List<Pair<String, ThemeStatus>>,
     timerStateM3: TimerStateM3,
+    stateM3: StateM3,
+    currentPlayerM3: Int,
 
     scoresFINAL: SnapshotStateMap<Int, Int>, //Inter only getScore
     playersFINAL: List<Pair<Int, PlayerInfoAPI>>,
@@ -762,15 +916,14 @@ fun BoxScope.displayManche(
             )
         }
 
-
         when(roundState) {
             RoundGameState.Home -> Home()
             RoundGameState.M1, RoundGameState.M2 ->
-                App(currentQuestion, state, answers, correctAnswer, scores, scoresM2, players, adminAction, desksState, roundState, iChangeUsername, isPreviousQuestionDisplayed)
+                App(currentQuestion, state, answers, correctAnswer, scores, scoresM2, players, adminAction, desksState, roundState, iChangeUsername, isPreviousQuestionDisplayed, deskButtonHeight, deskHeightUpdate)
             RoundGameState.M3 ->
-                AppM3(scoresM3, playersM3, adminAction, desksState, iChangeUsername, themes, timerStateM3)
+                AppM3(scoresM3, playersM3, adminAction, desksState, iChangeUsername, themes, timerStateM3, mainWindowState, stateM3, currentPlayerM3, deskButtonHeight, deskHeightUpdate)
             RoundGameState.FINAL ->
-                AppFINAL(scoresFINAL, playersFINAL, adminAction, desksState, iChangeUsername, playerBuzzerOrder)
+                AppFINAL(scoresFINAL, playersFINAL, adminAction, desksState, iChangeUsername, playerBuzzerOrder, deskButtonHeight, deskHeightUpdate)
         }
     }
 
