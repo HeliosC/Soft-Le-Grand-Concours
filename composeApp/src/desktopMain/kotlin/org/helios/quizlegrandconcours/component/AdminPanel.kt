@@ -168,8 +168,7 @@ fun AdminPanel(
         Row(Modifier) {
             Text(
                 text = currentQuestion?.let {
-                    "${currentQuestion.n} - ${currentQuestion.question}" +
-                        "\n\n-> ${currentQuestion.info ?: ""}"
+                    "${currentQuestion.n} - ${currentQuestion.question}" + (currentQuestion.info?.let { "\n\n-> $it" } ?: "")
                 } ?: "Question",
                 modifier = Modifier.weight(1f).padding(2.dp).background(Color.Blue).padding(5.dp),
                 textAlign = TextAlign.Center,
