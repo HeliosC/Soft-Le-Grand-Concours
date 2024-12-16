@@ -23,7 +23,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.TextUnitType
 import androidx.compose.ui.unit.dp
-import org.helios.quizlegrandconcours.model.QuestionGameData
+import org.helios.quizlegrandconcours.model.QuestionM1Data
 import org.helios.quizlegrandconcours.model.QuizQuestionState
 import quizlegrandconcours.composeapp.generated.resources.Raleway_Bold
 import quizlegrandconcours.composeapp.generated.resources.Res
@@ -31,7 +31,7 @@ import quizlegrandconcours.composeapp.generated.resources.Res
 @Composable
 fun Answer2(
     modifier: Modifier,
-    question: QuestionGameData,
+    question: QuestionM1Data,
     answer: AnswerEnum,
     idPosition: AnswerIdPositionEnum,
     correctAnswer: Char,
@@ -77,7 +77,7 @@ fun Answer2(
 @Composable
 fun Answer(
     modifier: Modifier,
-    question: QuestionGameData,
+    question: QuestionM1Data,
     answer: AnswerEnum,
     idPosition: AnswerIdPositionEnum,
     correctAnswer: Char,
@@ -151,7 +151,7 @@ fun AnswerId2(answer: AnswerEnum, answerTextStyle: TextStyle) {
     )
 }
 
-enum class AnswerEnum(val answer: Char, val getAnswerFromData: (QuestionGameData) -> String) {
+enum class AnswerEnum(val answer: Char, val getAnswerFromData: (QuestionM1Data) -> String) {
     A('A', { it.a }),
     B('B', { it.b }),
     C('C', { it.c }),

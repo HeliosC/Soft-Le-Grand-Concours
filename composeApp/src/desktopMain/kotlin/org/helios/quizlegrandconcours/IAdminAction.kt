@@ -2,7 +2,6 @@ package org.helios.quizlegrandconcours
 
 import org.helios.quizlegrandconcours.api.PlayerInfoAPI
 import org.helios.quizlegrandconcours.model.RoundGameState
-import org.helios.quizlegrandconcours.rounds.StateM3
 
 interface IAdminAction {
     //Generic
@@ -10,6 +9,8 @@ interface IAdminAction {
     fun retrieveDataFromServer()
 
     fun changeRound(round: RoundGameState)
+    fun nextQuestion()
+    fun previousQuestion()
 
     //Buzzer
     fun nextBuzzer()
@@ -18,12 +19,12 @@ interface IAdminAction {
     fun resetWS()
 
     //M1
-    fun displayNextQuestion()
-    fun displayQuestion()
-    fun sendQuestionToDiscordAndStartCountdown()
+    fun displayNextM1Question()
+    fun displayM1Question()
+    fun sendM1QuestionToDiscordAndStartCountdown()
     fun displayAnswers()
     fun onAnswerRevealed(answer: Char)
-    fun closeQuestion()
+    fun closeM1Question()
 
     //M2
     fun getPointsToAdd(): Int

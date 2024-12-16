@@ -8,7 +8,6 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -29,8 +28,6 @@ import androidx.compose.ui.zIndex
 import korlibs.audio.sound.playAndWait
 import korlibs.audio.sound.readAudioStream
 import korlibs.io.file.std.toVfs
-import kotlinx.coroutines.cancel
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.helios.quizlegrandconcours.IAdminAction
 import org.helios.quizlegrandconcours.IChangeUserName
@@ -44,11 +41,11 @@ import org.helios.quizlegrandconcours.component.ThemeButton
 import org.helios.quizlegrandconcours.component.ThemeStatus
 import org.helios.quizlegrandconcours.component.deskModifier
 import org.helios.quizlegrandconcours.model.QuizQuestionState
+import org.helios.quizlegrandconcours.model.ThemeWithQuestionsData
 import org.helios.quizlegrandconcours.model.TimerStateM3
 import org.helios.quizlegrandconcours.util.repeatElementHorizontally
 import org.jetbrains.compose.ui.tooling.preview.Preview
 import java.io.File
-import kotlin.time.Duration.Companion.seconds
 
 enum class StateM3 {
     OVERVIEW,
@@ -64,7 +61,7 @@ fun AppM3(
     adminAction: IAdminAction,
     desksState: SnapshotStateList<DeskState>,
     iChangeUsername: IChangeUserName,
-    themes: List<Pair<String, ThemeStatus>>,
+    themes: List<ThemeWithQuestionsData>,
     timerState: TimerStateM3,
     mainWindowState: WindowState,
     stateM3: StateM3,
@@ -76,7 +73,7 @@ fun AppM3(
     val coroutineScope = rememberCoroutineScope()
 
     var currentTheme by remember { mutableStateOf<Int?>(null) }
-    themes.singleOrNull { it.second == ThemeStatus.SELECTED }?.let {
+    themes.singleOrNull { it.status == ThemeStatus.SELECTED }?.let {
         currentTheme = themes.indexOf(it)
     }
     //println("WINDOWS STAAAAAATE ${mainWindowState.size.height}")
@@ -168,7 +165,7 @@ fun AppM3(
                 Box(Modifier.weight(0.26f).fillMaxSize().border(1.dp, Color.Transparent).zIndex(1f)) {
                     Column(Modifier.border(1.dp, Color.Transparent).fillMaxWidth(0.9f).align(Alignment.Center)) {
                         val getThemeCompose: @Composable RowScope.(
-                            theme: Pair<String, ThemeStatus>, id:  Int, row: Int, column: Int) -> Unit = { theme, id, row, column ->
+                            theme: ThemeWithQuestionsData, id:  Int, row: Int, column: Int) -> Unit = { theme, id, row, column ->
                             val offset = if (id == currentTheme) {
                                 DpOffset(
                                     themeOffsetsX[column].dp,

@@ -28,7 +28,6 @@ import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.TextUnitType
 import androidx.compose.ui.unit.dp
@@ -43,11 +42,10 @@ import org.helios.quizlegrandconcours.component.CircularCountdown
 import org.helios.quizlegrandconcours.component.Desk
 import org.helios.quizlegrandconcours.component.DeskState
 import org.helios.quizlegrandconcours.component.OnScoreChangeOnDesk
-import org.helios.quizlegrandconcours.component.ThemeStatus
 import org.helios.quizlegrandconcours.component.answerModifier
 import org.helios.quizlegrandconcours.component.deskModifier
 import org.helios.quizlegrandconcours.icons.getQuestion
-import org.helios.quizlegrandconcours.model.QuestionGameData
+import org.helios.quizlegrandconcours.model.QuestionM1Data
 import org.helios.quizlegrandconcours.model.QuestionImageType
 import org.helios.quizlegrandconcours.model.QuizQuestionState
 import org.helios.quizlegrandconcours.model.RoundGameState
@@ -60,10 +58,11 @@ import quizlegrandconcours.composeapp.generated.resources.Res
 import quizlegrandconcours.composeapp.generated.resources.fond
 
 const val RATIO_TO_1080 = 1.33f
+
 @Composable
 @Preview
 fun App(
-    currentQuestion: QuestionGameData?,
+    currentQuestion: QuestionM1Data?,
     state: MutableState<QuizQuestionState>,
     answers: List<Char?>,
     correctAnswer: MutableState<Char>,

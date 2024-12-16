@@ -6,7 +6,8 @@
     "c": "Théo",
     "d": "Oshiro",
     "url": "https://upload.wikimedia.org/wikipedia/commons/0/0f/Celeste_box_art_full.png",
-    "imageType": "VERTICAL"
+    "imageType": "VERTICAL",
+    "info": "info super pertinente"
   },
   {
     "question": "Comment s'appelle le personnage principal du meilleur jeu de tous les temps ?",
@@ -22,6 +23,7 @@
     "a": "MadelineC",
     "b": "Celeste",
     "c": "Théo",
-    "d": "Oshiro"
+    "d": "Oshiro",
+    "info": "info pas ouf sur la question"
   }
 ]

@@ -18,9 +18,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.helios.quizlegrandconcours.IAdminAction
 import org.helios.quizlegrandconcours.api.PlayerInfoAPI
-import org.helios.quizlegrandconcours.model.QuestionGameData
+import org.helios.quizlegrandconcours.model.IQuestionData
+import org.helios.quizlegrandconcours.model.QuestionM1Data
 import org.helios.quizlegrandconcours.model.QuizQuestionState
 import org.helios.quizlegrandconcours.model.RoundGameState
+import org.helios.quizlegrandconcours.model.ThemeWithQuestionsData
 import org.helios.quizlegrandconcours.model.TimerStateM3
 
 val adminButtonStyle = Modifier.padding(2.dp)
@@ -31,25 +33,25 @@ fun AdminPanel(
     iAdminPanel: IAdminAction,
     players: List<PlayerInfoAPI>,
     stateM1: QuizQuestionState,
-    currentQuestion: QuestionGameData?,
+    currentQuestion: IQuestionData?,
     roundState: MutableState<RoundGameState>,
     desksState: SnapshotStateList<DeskState>,
-    themes: List<Pair<String, ThemeStatus>>,
+    themes: List<ThemeWithQuestionsData>,
     playersM3: List<Pair<Int, PlayerInfoAPI>>,
     playersFINAL: List<Pair<Int, PlayerInfoAPI>>,
     playerBuzzerCurrent: Int,
     playerBuzzerOrder: SnapshotStateList<Int>,
     timerStateM3: TimerStateM3,
     isPreviousQuestionDisplayed: Boolean,
-    _answers: List<Char?>,
+    mAnswers: List<Char?>,
     correctAnswer: Char
 ) {
     var showEliminated by remember { mutableStateOf(false) }
     var showBuzzer by remember { mutableStateOf(true) }
 
     var answers by remember { mutableStateOf(listOf<Char?>()) }
-    if (_answers.isNotEmpty() || stateM1 == QuizQuestionState.QUESTION_DISPLAYED) {
-        answers = _answers.toMutableList()
+    if (mAnswers.isNotEmpty() || stateM1 == QuizQuestionState.QUESTION_DISPLAYED) {
+        answers = mAnswers.toMutableList()
     }
 
     Column(Modifier) {
@@ -135,41 +137,63 @@ fun AdminPanel(
                         modifier = adminButtonStyle.weight(1f),
                         onClick = { iAdminPanel.selectTheme(themes.indexOf(theme)) },
                         colors = ButtonDefaults.buttonColors(
-                            backgroundColor = if (theme.second == ThemeStatus.DISABLED) Color.Gray else Color.Blue,
+                            backgroundColor = if (theme.status == ThemeStatus.DISABLED) Color.Gray else Color.Blue,
                             contentColor = Color.White
                         )
                     ) {
-                        Text(theme.first)
+                        Text(theme.theme)
                     }
                 }
             }
         }
 
-        if (roundState.value == RoundGameState.M1) {
-            Row(Modifier) {
-                Text(
-                    text = currentQuestion?.question ?: "Question",
-                    modifier = Modifier.weight(1f).padding(2.dp).background(Color.Blue).padding(5.dp),
-                    textAlign = TextAlign.Center,
-                    color = Color.White,
-                    fontSize = 18.sp
-                )
-            }
+        if (roundState.value != RoundGameState.M1) {
             Row {
                 SmallButton(
                     modifier = adminButtonStyle.weight(1f),
-                    onClick = iAdminPanel::displayNextQuestion,
+                    onClick = iAdminPanel::nextQuestion
+                ) {
+                    Text("Next")
+                }
+
+                SmallButton(
+                    modifier = adminButtonStyle.weight(1f),
+                    onClick = iAdminPanel::previousQuestion
+                ) {
+                    Text("Previous")
+                }
+            }
+        }
+
+        Row(Modifier) {
+            Text(
+                text = currentQuestion?.let {
+                    "${currentQuestion.n} - ${currentQuestion.question}" +
+                        "\n\n-> ${currentQuestion.info ?: ""}"
+                } ?: "Question",
+                modifier = Modifier.weight(1f).padding(2.dp).background(Color.Blue).padding(5.dp),
+                textAlign = TextAlign.Center,
+                color = Color.White,
+                fontSize = 18.sp
+            )
+        }
+
+        if (roundState.value == RoundGameState.M1) {
+            Row {
+                SmallButton(
+                    modifier = adminButtonStyle.weight(1f),
+                    onClick = iAdminPanel::displayNextM1Question,
                     colors = ButtonDefaults.buttonColors(
                         backgroundColor = if (stateM1 == QuizQuestionState.SCORES && !isPreviousQuestionDisplayed) Color.Green else Color.Blue,
                         contentColor = Color.White
                     )
                 ) {
-                    Text("Next (${(currentQuestion?.n?.toInt() ?: 0) + 1})")
+                    Text("Next (${(currentQuestion?.n ?: 0) + 1})")
                 }
 
                 SmallButton(
                     modifier = adminButtonStyle.weight(1f),
-                    onClick = iAdminPanel::sendQuestionToDiscordAndStartCountdown,
+                    onClick = iAdminPanel::sendM1QuestionToDiscordAndStartCountdown,
                     colors = ButtonDefaults.buttonColors(
                         backgroundColor = if (stateM1 == QuizQuestionState.QUESTION_DISPLAYED) Color.Green else Color.Blue,
                         contentColor = Color.White
@@ -191,7 +215,7 @@ fun AdminPanel(
 
                 SmallButton(
                     modifier = adminButtonStyle.weight(1f),
-                    onClick = iAdminPanel::closeQuestion,
+                    onClick = iAdminPanel::closeM1Question,
                     colors = ButtonDefaults.buttonColors(
                         backgroundColor = if (stateM1 == QuizQuestionState.PLAYER_ANSWERS_DISPLAYED && !isPreviousQuestionDisplayed) Color.Green else Color.Blue,
                         contentColor = Color.White
@@ -202,30 +226,32 @@ fun AdminPanel(
 
                 SmallButton(
                     modifier = adminButtonStyle.weight(1f),
-                    onClick = iAdminPanel::displayQuestion,
+                    onClick = iAdminPanel::displayM1Question,
                     colors = ButtonDefaults.buttonColors(
                         backgroundColor = if (stateM1 == QuizQuestionState.SCORES || stateM1 == QuizQuestionState.PLAYER_ANSWERS_DISPLAYED || isPreviousQuestionDisplayed) Color.Green else Color.Blue,
                         contentColor = Color.White
                     )
                 ) {
-                    Text("Display (${(currentQuestion?.n?.toInt() ?: 0)})")
+                    Text("Display (${currentQuestion?.n ?: 0})")
                 }
             }
 
-            Row {
-                for (answer in AnswerEnum.entries) {
-                    SmallButton(
-                        modifier = adminButtonStyle.weight(1f),
-                        onClick = { iAdminPanel.onAnswerRevealed(answer.answer) },
-                        border = BorderStroke(5.dp, if (stateM1 == QuizQuestionState.ANSWER_CD_END || stateM1 == QuizQuestionState.CORRECT_ANSWER_DISPLAYED) Color.Green else Color.Blue),
-                        colors = ButtonDefaults.buttonColors(
-                            backgroundColor = Color.Blue,
-                            contentColor = Color.White
-                        )
-                    ) {
-                        Text(
-                            """${answer.answer} (${answers.count { it == answer.answer }})${currentQuestion?.let { " - " + answer.getAnswerFromData(it) } ?: ""}"""
-                        )
+            if (currentQuestion is QuestionM1Data) {
+                Row {
+                    for (answer in AnswerEnum.entries) {
+                        SmallButton(
+                            modifier = adminButtonStyle.weight(1f),
+                            onClick = { iAdminPanel.onAnswerRevealed(answer.answer) },
+                            border = BorderStroke(5.dp, if (stateM1 == QuizQuestionState.ANSWER_CD_END || stateM1 == QuizQuestionState.CORRECT_ANSWER_DISPLAYED) Color.Green else Color.Blue),
+                            colors = ButtonDefaults.buttonColors(
+                                backgroundColor = Color.Blue,
+                                contentColor = Color.White
+                            )
+                        ) {
+                            Text(
+                                """${answer.answer} (${answers.count { it == answer.answer }})${currentQuestion.let { " - " + answer.getAnswerFromData(it) }}"""
+                            )
+                        }
                     }
                 }
             }
@@ -248,7 +274,7 @@ fun AdminPanel(
             id to playerInfoAPI
         }
 
-        val playersNotEliminated = playersWithId.filterIndexed { id, playerInfoAPI ->
+        val playersNotEliminated = playersWithId.filterIndexed { id, _ ->
             desksState[id] != DeskState.ELIMINATED
         }
 

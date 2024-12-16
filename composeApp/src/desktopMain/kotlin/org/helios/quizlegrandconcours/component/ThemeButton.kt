@@ -8,29 +8,23 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.offset
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material.Button
 import androidx.compose.material.ButtonDefaults
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.TextUnitType
 import androidx.compose.ui.unit.dp
 import org.helios.quizlegrandconcours.IAdminAction
 import org.helios.quizlegrandconcours.icons.getThemeButtonImage
+import org.helios.quizlegrandconcours.model.ThemeWithQuestionsData
 import quizlegrandconcours.composeapp.generated.resources.Raleway_Bold
 import quizlegrandconcours.composeapp.generated.resources.Res
-
-val ThemeButtonStyle = Modifier.padding(5.dp)
 
 enum class ThemeStatus(val color: Color, val blackTint: Boolean = false) {
     IDLE(Color.White),
@@ -40,8 +34,8 @@ enum class ThemeStatus(val color: Color, val blackTint: Boolean = false) {
 
 @Composable
 fun RowScope.ThemeButton(
-    theme: Pair<String, ThemeStatus>,
-    themes: List<Pair<String, ThemeStatus>>,
+    theme: ThemeWithQuestionsData,
+    themes: List<ThemeWithQuestionsData>,
     adminAction: IAdminAction,
     modifier: Modifier = Modifier
 ) {
@@ -52,7 +46,7 @@ fun RowScope.ThemeButton(
 
         Image(
             modifier = Modifier.fillMaxSize(),
-            imageVector = getThemeButtonImage(theme.second),
+            imageVector = getThemeButtonImage(theme.status),
             contentDescription = null
         )
 
@@ -68,7 +62,7 @@ fun RowScope.ThemeButton(
                     onClick = { adminAction.selectTheme(themes.indexOf(theme)) }
                 ) {
                     Text(
-                        theme.first,
+                        theme.theme,
                         color = Color.Black,
                         fontFamily = fontTheme,
                         fontSize = TextUnit(36f, TextUnitType.Sp),

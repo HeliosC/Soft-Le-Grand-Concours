@@ -1,8 +1,6 @@
 package org.helios.quizlegrandconcours.model
 
-import androidx.compose.runtime.snapshots.SnapshotStateList
 import org.helios.quizlegrandconcours.component.DeskState
-import org.helios.quizlegrandconcours.component.ThemeStatus
 
 @kotlinx.serialization.Serializable
 data class DataServerSaved(
@@ -11,7 +9,7 @@ data class DataServerSaved(
     val playersM3Data: List<PlayerRoundDataServerSaved>,
     val playersFINALData: List<PlayerRoundDataServerSaved>,
     val desksState: List<DeskState>,
-    val themes: List<Pair<String, ThemeStatus>>
+    val themes: List<ThemeWithQuestionsData>
 )
 
 @kotlinx.serialization.Serializable
