@@ -33,6 +33,7 @@ interface IAdminAction {
     fun increasePlayerScore(id: Int, points: Int? = null)
     fun decreasePlayerScore(id: Int, points: Int? = null) //TODO: increase score fonction manche : 1 seule methode
     fun eliminatePlayer(id: Int, isEliminated: Boolean)
+    fun activateM2Bonus(isBonusOn: Boolean)
 
     //M3
     fun setPlayersM3(players: List<Pair<Int, PlayerInfoAPI>>)

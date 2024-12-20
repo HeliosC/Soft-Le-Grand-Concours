@@ -44,7 +44,8 @@ fun AdminPanel(
     timerStateM3: TimerStateM3,
     isPreviousQuestionDisplayed: Boolean,
     mAnswers: List<Char?>,
-    correctAnswer: Char
+    correctAnswer: Char,
+    isM2BonusOn: Boolean
 ) {
     var showEliminated by remember { mutableStateOf(false) }
     var showBuzzer by remember { mutableStateOf(true) }
@@ -162,18 +163,33 @@ fun AdminPanel(
                 ) {
                     Text("Previous")
                 }
+
+                if (roundState.value == RoundGameState.M2) {
+                    SmallButton(
+                        modifier = adminButtonStyle.weight(1f),
+                        colors = ButtonDefaults.buttonColors(
+                            backgroundColor = if (isM2BonusOn) Color.Green else Color.Blue,
+                            contentColor = Color.White
+                        ),
+                        onClick = { iAdminPanel.activateM2Bonus(!isM2BonusOn) }
+                    ) {
+                        Text("BONUS")
+                    }
+                }
             }
         }
 
         Row(Modifier) {
             Text(
                 text = currentQuestion?.let {
-                    "${currentQuestion.n} - ${currentQuestion.question}" + (currentQuestion.info?.let { "\n\n-> $it" } ?: "")
+                    "${currentQuestion.n} - ${currentQuestion.question}" +
+                            (currentQuestion.answer?.let { "\n\n-> $it" } ?: "") +
+                            (currentQuestion.info?.let { "\n\n-> $it" } ?: "")
                 } ?: "Question",
                 modifier = Modifier.weight(1f).padding(2.dp).background(Color.Blue).padding(5.dp),
                 textAlign = TextAlign.Center,
                 color = Color.White,
-                fontSize = 18.sp
+                fontSize = 21.sp
             )
         }
 
@@ -425,7 +441,7 @@ fun AdminPanel(
 
 
             val playersToShow = when(roundState.value) {
-                RoundGameState.Home -> emptyList()
+                RoundGameState.Home, RoundGameState.PODIUM -> emptyList()
                 RoundGameState.M1 -> playersWithId
                 RoundGameState.M2 -> {
                     if (showEliminated) {
@@ -471,7 +487,7 @@ fun AdminPanel(
                             modifier = adminButtonStyle.weight(1f).border(5.dp, if (desksState[id].isLastBuzzing(roundState.value)) Color.Green else Color.Transparent),
                             onClick = {
                                 when (roundState.value) {
-                                    RoundGameState.Home -> {}
+                                    RoundGameState.Home, RoundGameState.PODIUM -> {}
                                     RoundGameState.M1 -> if (stateM1 == QuizQuestionState.SCORES && !isPreviousQuestionDisplayed) iAdminPanel.increasePlayerScore(id, 1)
                                     RoundGameState.M2 -> iAdminPanel.increasePlayerScore(id)
                                     RoundGameState.M3 -> iAdminPanel.increasePlayerScoreM3(id)
@@ -486,7 +502,7 @@ fun AdminPanel(
                             modifier = adminButtonStyle.weight(1f),
                             onClick = {
                                 when (roundState.value) {
-                                    RoundGameState.Home -> {}
+                                    RoundGameState.Home, RoundGameState.PODIUM -> {}
                                     RoundGameState.M1 -> if (stateM1 == QuizQuestionState.SCORES && !isPreviousQuestionDisplayed) iAdminPanel.decreasePlayerScore(id, 1)
                                     RoundGameState.M2 -> iAdminPanel.decreasePlayerScore(id)
                                     RoundGameState.M3 -> iAdminPanel.decreasePlayerScoreM3(id)

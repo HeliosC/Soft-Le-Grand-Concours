@@ -31,7 +31,7 @@ object Buzzer {
                 }
                 // Souscrit à l'evenement
                 else if (text.startsWith("40")) {
-                    webSocket.send("42[\"joinroomhost\",{\"id\":\"helios\"}]")
+                    webSocket.send("42[\"joinroomhost\",{\"id\":\"heliosquiz\"}]")
                 }
                 else if (text.startsWith("42")) {
                     if (text.length > 2) {
@@ -98,7 +98,7 @@ sealed interface IBuzzData
 data class NewBuzzData (
     val name: String,
     val room: String,
-    val user: String?
+    val user: String? = null
 ): IBuzzData
 
 @Serializable

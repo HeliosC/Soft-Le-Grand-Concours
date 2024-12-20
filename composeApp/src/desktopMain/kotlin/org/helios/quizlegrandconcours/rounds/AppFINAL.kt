@@ -55,23 +55,24 @@ fun AppFINAL(
             ) {
                 val getDesk: @Composable RowScope.(nDesk: Int) -> Unit = { nDesk ->
                     if (nDesk <= players.lastIndex) {
+                        val id = players[nDesk].first
                         Desk(
                             modifier = deskModifier.weight(1f),
-                            id = players[nDesk].first,
-                            score = scores[players[nDesk].first] ?: 0,
+                            id = id,
+                            score = scores[id] ?: 0,
                             answer = null,
                             onScoreChangedOnDesk = onScoreChangeOnDesk,
                             correctAnswer = 'X',
                             gameState = QuizQuestionState.SCORES,
                             player = players[nDesk].second,
-                            deskState = desksState[nDesk],
+                            deskState = desksState[id],
                             //visibleBuzzRemaining = 2 - playerBuzzerOrder.count { it == players[nDesk].first },
                             iChangeUsername = iChangeUsername,
                             deskButtonHeight = deskButtonHeight,
                             deskHeightUpdate = deskHeightUpdate,
                             withBuzzer = true,
                             isOnePlayerBuzzing = desksState.any { it.isBuzzing() },
-                            hasBuzzersRemaining = desksState[nDesk].hasBuzzersRemaining(RoundGameState.FINAL)
+                            hasBuzzersRemaining = desksState[id].hasBuzzersRemaining(RoundGameState.FINAL)
                         )
                     }
                 }
@@ -80,7 +81,7 @@ fun AppFINAL(
                 val maxDeskOnLine = 7
 
                 verticalGrid1Layer {
-                    repeatElementHorizontally(deskOnLine1, 5) { index ->
+                    repeatElementHorizontally(deskOnLine1, 4) { index ->
                         getDesk(index)
                     }
                 }

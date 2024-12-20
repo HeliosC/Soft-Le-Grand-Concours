@@ -65,6 +65,7 @@ import org.helios.quizlegrandconcours.component.DeskState
 import org.helios.quizlegrandconcours.component.ThemeStatus
 import org.helios.quizlegrandconcours.rounds.Home
 import org.helios.quizlegrandconcours.model.DataServerSaved
+import org.helios.quizlegrandconcours.model.IQuestionData
 import org.helios.quizlegrandconcours.model.PlayerDataServerSaved
 import org.helios.quizlegrandconcours.model.PlayerRoundDataServerSaved
 import org.helios.quizlegrandconcours.model.QuestionClassicData
@@ -75,6 +76,7 @@ import org.helios.quizlegrandconcours.model.RoundGameState
 import org.helios.quizlegrandconcours.model.ThemeWithQuestionsData
 import org.helios.quizlegrandconcours.model.ThemeWithQuestionsJson
 import org.helios.quizlegrandconcours.model.TimerStateM3
+import org.helios.quizlegrandconcours.rounds.Podium
 import org.helios.quizlegrandconcours.rounds.StateM3
 import org.helios.quizlegrandconcours.util.Buzzer
 import org.helios.quizlegrandconcours.util.DataFileManager
@@ -91,7 +93,8 @@ import java.io.File
 import kotlin.collections.set
 import kotlin.math.min
 
-const val TEST_DATA = true
+const val TEST_DATA = false
+const val N_QUESTIONS_M2 = 30
 
 fun main() = application {
     val coroutineScope = rememberCoroutineScope()
@@ -174,6 +177,10 @@ fun main() = application {
 
     var questionsM2 by remember { mutableStateOf(listOf<QuestionClassicData>()) }
     var currentQuestionM2 by remember { mutableStateOf(0) }
+    var currentQuestionBonusM2 by remember { mutableStateOf(N_QUESTIONS_M2) }
+    var isM2BonusOn = remember { mutableStateOf(false) }
+
+    var themes by remember { mutableStateOf<List<ThemeWithQuestionsData>>(listOf()) }
 
     var questionsFINAL by remember { mutableStateOf(listOf<QuestionClassicData>()) }
     var currentQuestionFINAL by remember { mutableStateOf(0) }
@@ -181,18 +188,24 @@ fun main() = application {
     if (currentQuestion == null && !questions.hasNext()) {
         coroutineScope.launch {
             println("GET QUESTIONS")
+
+            val questionFileSuffix = if (TEST_DATA) "-test" else ""
             questions =
-                DataFileManager.loadList<QuestionJsonData>("files/questions.json")
+                DataFileManager.loadList<QuestionJsonData>("files/questions$questionFileSuffix.json")
                     .mapIndexed { index, questionJsonData ->
                         QuestionM1Data(questionJsonData, index + 1)
                     }.iterator()
 
-            questionsM2 = DataFileManager.loadList<String>("files/questionsM2.json").mapIndexed { index, question ->
-                QuestionClassicData(index + 1, question, null)
+            questionsM2 = DataFileManager.loadList<String>("files/questionsM2$questionFileSuffix.json").mapIndexed { index, question ->
+                QuestionClassicData(index + 1, question, null, null)
             }
 
-            questionsFINAL = DataFileManager.loadList<String>("files/questionsFINAL.json").mapIndexed { index, question ->
-                QuestionClassicData(index + 1, question, null)
+            themes = DataFileManager.loadList<ThemeWithQuestionsJson>("files/questionsM3$questionFileSuffix.json").map {
+                ThemeWithQuestionsData(it)
+            }
+
+            questionsFINAL = DataFileManager.loadList<String>("files/questionsFINAL$questionFileSuffix.json").mapIndexed { index, question ->
+                QuestionClassicData(index + 1, question, null, null)
             }
         }
     }
@@ -219,15 +232,6 @@ fun main() = application {
     val currentPlayerM3 = remember { mutableStateOf(0) }
 
     val correctAnswer = remember { mutableStateOf('X')} //nullable?
-
-    var themes by remember { mutableStateOf<List<ThemeWithQuestionsData>>(listOf()) }
-    if (themes.isEmpty()) {
-        coroutineScope.launch {
-            themes = DataFileManager.loadList<ThemeWithQuestionsJson>("files/questionsM3.json").map {
-                ThemeWithQuestionsData(it)
-            }
-        }
-    }
 
     val soundTimerM1 by remember { mutableStateOf(File("src/commonMain/composeResources/files/questionCD.mp3").toVfs()) }
 
@@ -277,7 +281,7 @@ fun main() = application {
     }
 
     //Select current buzzed desk
-    println("PLAYER BUZZ TURN $playerBuzzerCurrentPosition")
+    println("PLAYER BUZZ TURN $playerBuzzerCurrentPosition ${getPlayerBuzzerCurrentID()} ${playerBuzzerOrder.toList()}")
     println(playerBuzzerOrder.toList())
     getPlayerBuzzerCurrentID()?.let { id ->
         val buzzNumber = playerBuzzerOrder.subList(0, playerBuzzerCurrentPosition + 1).count { it == id }
@@ -491,7 +495,7 @@ fun main() = application {
                 println("CLEAR BUZZ WS ID - $playerBuzzId}")
 
                 //buzzerWS.send("42[\"remove_buzz\",{\"user\":\"$playerBuzzId\"}]")
-                buzzerWS.send("42[\"deletebuzz\",{\"id\":\"$playerBuzzId\",\"room\":\"helios\"}]")
+                buzzerWS.send("42[\"deletebuzz\",{\"id\":\"$playerBuzzId\",\"room\":\"heliosquiz\"}]")
                 //clearBuzzerByAdmin(playerBuzzerCurrent)
             }
 
@@ -507,7 +511,7 @@ fun main() = application {
         }
 
         override fun clearBuzzers() {
-            buzzerWS.send("42[\"allcleared\",{\"room\":\"helios\"}]")
+            buzzerWS.send("42[\"allcleared\",{\"room\":\"heliosquiz\"}]")
             clearBuzzersByAdmin()
         }
 
@@ -649,6 +653,10 @@ fun main() = application {
             desksState[id] = if (isEliminated) DeskState.ELIMINATED else DeskState.IDLE
         }
 
+        override fun activateM2Bonus(isBonusOn: Boolean) {
+            isM2BonusOn.value = isBonusOn
+        }
+
         override fun setPlayersM3(players: List<Pair<Int, PlayerInfoAPI>>) {
             playersM3 = players
         }
@@ -757,9 +765,9 @@ fun main() = application {
 
         override fun nextQuestion() {
             when(roundState.value) {
-                RoundGameState.Home -> {}
+                RoundGameState.Home, RoundGameState.PODIUM -> {}
                 RoundGameState.M1 -> {}
-                RoundGameState.M2 -> currentQuestionM2++
+                RoundGameState.M2 -> if (isM2BonusOn.value) currentQuestionBonusM2++ else currentQuestionM2++
                 RoundGameState.M3 -> {
                     themes.indexOfFirst { it.status == ThemeStatus.SELECTED }.takeIf { it != -1 }?.let { index ->
                         themes = themes.toMutableList().also { themes ->
@@ -773,9 +781,9 @@ fun main() = application {
 
         override fun previousQuestion() {
             when(roundState.value) {
-                RoundGameState.Home -> {}
+                RoundGameState.Home, RoundGameState.PODIUM -> {}
                 RoundGameState.M1 -> {}
-                RoundGameState.M2 -> currentQuestionM2--
+                RoundGameState.M2 -> if (isM2BonusOn.value) currentQuestionBonusM2-- else currentQuestionM2--
                 RoundGameState.M3 -> {
                     themes.indexOfFirst { it.status == ThemeStatus.SELECTED }.takeIf { it != -1 }?.let { index ->
                         themes = themes.toMutableList().also { themes ->
@@ -842,6 +850,16 @@ fun main() = application {
         }
     }
 
+    val currentQuestionOfRound = when (roundState.value) {
+        RoundGameState.Home, RoundGameState.PODIUM -> null
+        RoundGameState.M1 -> currentQuestion
+        RoundGameState.M2 -> questionsM2.getOrNull(if (isM2BonusOn.value) currentQuestionBonusM2 else currentQuestionM2)
+        RoundGameState.M3 -> {
+            themes.singleOrNull { it.status == ThemeStatus.SELECTED }?.currentQuestion
+        }
+        RoundGameState.FINAL -> questionsFINAL.getOrNull(currentQuestionFINAL)
+    }
+
     val mainWindowState = rememberWindowState(
         placement = WindowPlacement.Floating,
         size = DpSize(1920.dp, (1080 * 250 / (250 - 7.3)).dp)
@@ -866,8 +884,7 @@ fun main() = application {
 
                 mutableStateOf(previousDeskButtonHeight),
                 transitionProgress == 1f, //false
-
-                currentQuestion,
+                currentQuestionOfRound,
                 state,
                 answers,
                 correctAnswer,
@@ -919,7 +936,7 @@ fun main() = application {
                     deskButtonHeight,
                     true,
 
-                    currentQuestion,
+                    currentQuestionOfRound,
                     state,
                     answers,
                     correctAnswer,
@@ -973,15 +990,7 @@ fun main() = application {
         AdminPanel(adminAction,
             players,
             state.value,
-            when (roundState.value) {
-                RoundGameState.Home -> null
-                RoundGameState.M1 -> currentQuestion
-                RoundGameState.M2 -> questionsM2.getOrNull(currentQuestionM2)
-                RoundGameState.M3 -> {
-                    themes.singleOrNull { it.status == ThemeStatus.SELECTED }?.currentQuestion
-                }
-                RoundGameState.FINAL -> questionsFINAL.getOrNull(currentQuestionFINAL)
-            },
+            currentQuestionOfRound,
             roundState,
             desksState,
             themes,
@@ -992,7 +1001,8 @@ fun main() = application {
             timerStateM3,
             isPreviousQuestionDisplayed,
             answers,
-            correctAnswer.value
+            correctAnswer.value,
+            isM2BonusOn.value
         )
     }
 }
@@ -1005,7 +1015,7 @@ fun displayManche(
     deskButtonHeight: MutableState<Int>,
     deskHeightUpdate: Boolean,
 
-    currentQuestion: QuestionM1Data?,
+    currentQuestionOfRound: IQuestionData?,
     state: MutableState<QuizQuestionState>,
     answers: List<Char?>,
     correctAnswer: MutableState<Char>,
@@ -1039,7 +1049,7 @@ fun displayManche(
         )*/
 
         when (roundState) {
-            RoundGameState.Home -> null
+            RoundGameState.Home, RoundGameState.PODIUM -> null
             RoundGameState.M1 -> Res.drawable.titre_manche_1
             RoundGameState.M2 -> Res.drawable.titre_manche_2
             RoundGameState.M3 -> Res.drawable.titre_manche_3
@@ -1055,11 +1065,13 @@ fun displayManche(
         when(roundState) {
             RoundGameState.Home -> Home()
             RoundGameState.M1, RoundGameState.M2 ->
-                App(currentQuestion, state, answers, correctAnswer, scores, scoresM2, players, adminAction, desksState, roundState, iChangeUsername, isPreviousQuestionDisplayed, deskButtonHeight, deskHeightUpdate)
+                App(currentQuestionOfRound as? QuestionM1Data, state, answers, correctAnswer, scores, scoresM2, players, adminAction, desksState, roundState, iChangeUsername, isPreviousQuestionDisplayed, deskButtonHeight, deskHeightUpdate)
             RoundGameState.M3 ->
-                AppM3(scoresM3, playersM3, adminAction, desksState, iChangeUsername, themes, timerStateM3, mainWindowState, stateM3, currentPlayerM3, deskButtonHeight, deskHeightUpdate)
+                AppM3(scoresM3, playersM3, adminAction, desksState, iChangeUsername, themes, timerStateM3, mainWindowState, stateM3, currentPlayerM3, deskButtonHeight, deskHeightUpdate, currentQuestionOfRound)
             RoundGameState.FINAL ->
                 AppFINAL(scoresFINAL, playersFINAL, adminAction, desksState, iChangeUsername, playerBuzzerOrder, deskButtonHeight, deskHeightUpdate)
+            RoundGameState.PODIUM ->
+                Podium(players, playersM3, playersFINAL, scores, scoresM2, scoresM3, scoresFINAL)
         }
     }
 

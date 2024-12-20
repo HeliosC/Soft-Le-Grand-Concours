@@ -51,6 +51,7 @@ import org.helios.quizlegrandconcours.model.QuizQuestionState
 import org.helios.quizlegrandconcours.model.RoundGameState
 import org.helios.quizlegrandconcours.model.TimerStateM3
 import org.helios.quizlegrandconcours.util.repeatElementHorizontally
+import org.helios.quizlegrandconcours.util.verticalGrid2Layers
 import org.helios.quizlegrandconcours.util.verticalGrid3Layers
 import org.jetbrains.compose.ui.tooling.preview.Preview
 import quizlegrandconcours.composeapp.generated.resources.Raleway_Bold
@@ -190,10 +191,26 @@ fun App(
                             }
                         }
 
-                        val deskOnLine1 = 7
-                        val deskOnLine2 = 6
-                        val deskOnLine3 = 5
-                        val maxDeskOnLine = deskOnLine1
+                        /*val deskOnLine1 = 6
+                        val deskOnLine2 = 5
+                        val maxDeskOnLine = 7
+
+                        verticalGrid2Layers(0, roundState == RoundGameState.M2) {
+                            repeatElementHorizontally(deskOnLine1, maxDeskOnLine) { index ->
+                                getDesk(index)
+                            }
+                        }
+
+                        verticalGrid2Layers(1, roundState == RoundGameState.M2) {
+                            repeatElementHorizontally(deskOnLine2, maxDeskOnLine) { index ->
+                                getDesk(index + deskOnLine1)
+                            }
+                        }*/
+
+                        val deskOnLine1 = 5
+                        val deskOnLine2 = 4
+                        val deskOnLine3 = 3
+                        val maxDeskOnLine = 6
 
                         verticalGrid3Layers(0, roundState == RoundGameState.M2) {
                             repeatElementHorizontally(deskOnLine1, maxDeskOnLine) { index ->
@@ -377,7 +394,8 @@ fun App(
                                     QuizQuestionState.SCORES-> TimerStateM3.END
 
                                     QuizQuestionState.QUESTION_DISPLAYED -> TimerStateM3.IDLE
-                                }
+                                },
+                                10
                                 //state.value == QuizQuestionState.QUESTION_CD || state.value == QuizQuestionState.ANSWER_CD_END || state.value == QuizQuestionState.PLAYER_ANSWERS_DISPLAYED || state.value == QuizQuestionState.CORRECT_ANSWER_DISPLAYED
                             )
                         }

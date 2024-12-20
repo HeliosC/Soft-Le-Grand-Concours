@@ -235,7 +235,7 @@ fun getPupitreBuzzerSvg(color: Color, buzzedColor: Color, state: DeskState): Ima
         }
 
         val radius = 77.2f //80.8f//small 77.2f
-        path(fill = SolidColor(Color(0xFF6D2144))) {
+        path(fill = SolidColor(Color(0x006D2144))) { //0xFF6D2144
             moveTo(340.61f/2, radius + 1.5f)
             moveToRelative(-radius, 0f)
             arcToRelative(radius, radius, 0f, isMoreThanHalf = true, isPositiveArc = true, radius*2, 0f)
@@ -245,7 +245,7 @@ fun getPupitreBuzzerSvg(color: Color, buzzedColor: Color, state: DeskState): Ima
         val strokeLineWidthDelta = 2f
         val radiusBack = radius - strokeLineWidthDelta
         path(
-            stroke = SolidColor(ColorUtil.applyBlackFilter(Color(0xFFFFFFFF), state.blackTint)),
+            stroke = SolidColor(Color(0x00000000)),//SolidColor(ColorUtil.applyBlackFilter(Color(0xFFFFFFFF), state.blackTint)),
             strokeLineWidth = 3f + strokeLineWidthDelta
         ) {
             moveTo(340.61f/2, radius + 1.5f)

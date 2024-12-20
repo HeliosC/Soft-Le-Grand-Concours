@@ -64,6 +64,28 @@ fun verticalGrid3Layers(position: Int, withBuzzer: Boolean = false, element: @Co
 }
 
 @Composable
+fun verticalGrid2Layers(position: Int, withBuzzer: Boolean = false, element: @Composable RowScope.() -> Unit) {
+    Box(Modifier.fillMaxSize()) {
+        Column {
+            val withBuzzerOffset = if (withBuzzer) 0.02f else 0f
+
+            val elementWeight = 0.45f
+            val offset = 0.5f
+
+            Column {
+                Box(Modifier.weight(if (position == 0) 1 - elementWeight - offset else offset))
+
+                Row(Modifier.weight(elementWeight).background(Color.Transparent)) {
+                    element.invoke(this)
+                }
+
+                Box(Modifier.weight(if (position == 0) offset else 1 - elementWeight - offset))
+            }
+        }
+    }
+}
+
+/*@Composable
 fun verticalGrid2Layers(position: Int, element: @Composable RowScope.() -> Unit) {
     Box(Modifier.fillMaxSize()) {
         val elementWeight = 0.5f
@@ -78,7 +100,7 @@ fun verticalGrid2Layers(position: Int, element: @Composable RowScope.() -> Unit)
             Box(Modifier.weight(if(position == 0) elementWeight - offset else offset))
         }
     }
-}
+}*/
 
 @Composable
 fun verticalGrid1Layer(modifier: Modifier = Modifier, element: @Composable RowScope.() -> Unit) {

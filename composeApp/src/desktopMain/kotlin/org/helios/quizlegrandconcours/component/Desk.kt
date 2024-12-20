@@ -247,20 +247,16 @@ fun Desk(
 
                             //Box(Modifier.weight(93.79f))
 
-                            Box(Modifier.weight(80.8f * 2).fillMaxSize().border(color = Color.Transparent, width = 1.dp)) {
+                            Box(Modifier.weight(80.8f * 2).fillMaxSize().border(color = Color.Transparent, width = 1.dp)
+                                .border(3.dp, Color.White, CircleShape)
+                                .padding(1.5.dp)
+                            ) {
                                 AsyncImage(
-                                    modifier = Modifier.border(color = Color.Transparent, width = 1.dp)
-                                        //.padding(2.dp)
-                                        //.scale(1.1f)
-                                        //.offset(x = 1.dp, y = (14.5).dp)
-                                        //.fillMaxHeight()
+                                    modifier = Modifier
                                         .wrapContentHeight(Alignment.CenterVertically)
-                                        //.height(if (player?.avatarURL == null) IntrinsicSize.Min else IntrinsicSize.Max)
-                                        .clip(CircleShape),
-                                    //.weight(2f),
-                                    //.fillMaxSize(),
-                                    //clipToBounds = true,
-                                    contentScale = ContentScale.Crop,
+                                        .clip(CircleShape)
+                                        .background(Color.Black),
+                                        //.border(3.dp, Color.White, CircleShape),
                                     model = player?.avatarURL,
                                     contentDescription = "Player avatar",
                                     filterQuality = FilterQuality.High,

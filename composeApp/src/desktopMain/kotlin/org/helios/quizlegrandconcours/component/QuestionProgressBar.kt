@@ -164,7 +164,6 @@ fun CircularCountdown(
             fontFamily = fontTime,
             fontSize = TextUnit(70f * scale, TextUnitType.Sp),
             fontWeight = FontWeight.Bold
-
         )
     }
 }

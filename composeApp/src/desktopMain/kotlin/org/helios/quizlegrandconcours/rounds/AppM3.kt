@@ -3,10 +3,12 @@ package org.helios.quizlegrandconcours.rounds
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.MaterialTheme
+import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
@@ -21,7 +23,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.DpOffset
+import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.TextUnitType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.WindowState
 import androidx.compose.ui.zIndex
@@ -40,11 +47,15 @@ import org.helios.quizlegrandconcours.component.OnScoreChangeOnDesk
 import org.helios.quizlegrandconcours.component.ThemeButton
 import org.helios.quizlegrandconcours.component.ThemeStatus
 import org.helios.quizlegrandconcours.component.deskModifier
+import org.helios.quizlegrandconcours.icons.getQuestionM3
+import org.helios.quizlegrandconcours.model.IQuestionData
 import org.helios.quizlegrandconcours.model.QuizQuestionState
 import org.helios.quizlegrandconcours.model.ThemeWithQuestionsData
 import org.helios.quizlegrandconcours.model.TimerStateM3
 import org.helios.quizlegrandconcours.util.repeatElementHorizontally
 import org.jetbrains.compose.ui.tooling.preview.Preview
+import quizlegrandconcours.composeapp.generated.resources.Raleway_Bold
+import quizlegrandconcours.composeapp.generated.resources.Res
 import java.io.File
 
 enum class StateM3 {
@@ -67,7 +78,8 @@ fun AppM3(
     stateM3: StateM3,
     currentPlayerM3: Int,
     deskButtonHeight: MutableState<Int>,
-    deskHeightUpdate: Boolean
+    deskHeightUpdate: Boolean,
+    currentQuestionOfRound: IQuestionData?
 ) {
     val soundEndTimerM3 by remember { mutableStateOf(File("src/commonMain/composeResources/files/m3_end_timer.mp3").toVfs()) }
     val coroutineScope = rememberCoroutineScope()
@@ -76,7 +88,7 @@ fun AppM3(
     themes.singleOrNull { it.status == ThemeStatus.SELECTED }?.let {
         currentTheme = themes.indexOf(it)
     }
-    //println("WINDOWS STAAAAAATE ${mainWindowState.size.height}")
+    println("WINDOWS STAAAAAATE ${mainWindowState.size.height}")
     val onScoreChangeOnDesk = object : OnScoreChangeOnDesk {
         override fun onScoreDecrease(id: Int) {
             adminAction.decreasePlayerScoreM3(id)
@@ -92,7 +104,7 @@ fun AppM3(
             val themeOffsetsX = (0..2).map {
                 val anim by animateFloatAsState(
                     targetValue = if (stateM3 == StateM3.QUESTIONS)
-                        mainWindowState.size.width.value * (0.48f - it * 0.88f / 3f)
+                        mainWindowState.size.width.value * (0.67f - it * 0.88f / 3f) //old = 0.48f - it * 0.88f / 3f
                     else
                         0f,
                     animationSpec = tween(durationMillis = 1000, easing = LinearEasing)
@@ -103,7 +115,7 @@ fun AppM3(
             val themeOffsetsY = (0..1).map {
                 val anim by animateFloatAsState(
                     targetValue = if (stateM3 == StateM3.QUESTIONS)
-                        mainWindowState.size.height.value * (0.48f - it * 0.28f / 2)
+                        mainWindowState.size.height.value * (0.48f - it * 0.28f / 2) //old = 0.48f - it * 0.28f / 2
                     else
                         0f,
                     animationSpec = tween(durationMillis = 1000, easing = LinearEasing)
@@ -112,7 +124,7 @@ fun AppM3(
             }
 
             val themeScaleAnim by animateFloatAsState(
-                targetValue = if (stateM3 == StateM3.QUESTIONS) 1.4f else 1f,
+                targetValue = if (stateM3 == StateM3.QUESTIONS) 0.85f else 1f, //old = 1.4f
                 animationSpec = tween(durationMillis = 1000, easing = LinearEasing)
             )
 
@@ -124,7 +136,7 @@ fun AppM3(
             val deskOffsetsX = (0..4).map {
                 val anim by animateFloatAsState(
                     targetValue = if (stateM3 == StateM3.QUESTIONS)
-                        mainWindowState.size.width.value * (0.13f - it * 0.88f / 5)
+                        mainWindowState.size.width.value * (-0.01f - it * 0.88f / 5) //old 0.13f - it * 0.88f / 5
                     else
                         0f,
                     animationSpec = tween(durationMillis = 1000, easing = LinearEasing)
@@ -135,7 +147,7 @@ fun AppM3(
             val deskOffsetsY = (0..4).map {
                 val anim by animateFloatAsState(
                     targetValue = if (stateM3 == StateM3.QUESTIONS)
-                        mainWindowState.size.height.value * -0.17f
+                        mainWindowState.size.height.value * -0.14f //old = -0.17f
                     else
                         0f,
                     animationSpec = tween(durationMillis = 1000, easing = LinearEasing)
@@ -144,7 +156,7 @@ fun AppM3(
             }
 
             val deskScaleAnim by animateFloatAsState(
-                targetValue = if (stateM3 == StateM3.QUESTIONS) 1.6f else 1f,
+                targetValue = if (stateM3 == StateM3.QUESTIONS) 1.3f else 1f, //old 1.6f
                 animationSpec = tween(durationMillis = 1000, easing = LinearEasing)
             )
 
@@ -152,12 +164,67 @@ fun AppM3(
             CircularCountdown(
                 timerState,
                 totalTime = if (TEST_DATA) 5 else 90,
-                modifier = Modifier.offset(x = mainWindowState.size.width * 0.19f).alpha(1f - fadeAnim),
-                scale = 1.60f
+                modifier = Modifier.offset(x = mainWindowState.size.width * 0.00f).alpha(1f - fadeAnim), //old = 0.19f
+                scale = 1.10f //old = 0.60f
             ) {
                 coroutineScope.launch {
                     soundEndTimerM3.readAudioStream().playAndWait()
                 }
+            }
+
+            //Question
+            Row(Modifier.aspectRatio(909.98f / 174.73f)
+                .offset(
+                    y = mainWindowState.size.height * 0.685f
+                )
+                .alpha(1f - fadeAnim)
+            ) {
+                val yPadding = 0.26f
+                Box(Modifier.weight(yPadding))
+                Box(Modifier.weight(1 - 2 * yPadding).aspectRatio(909.98f / 174.73f).border(1.dp, Color.Transparent)) {
+                    Image(
+                        modifier = Modifier.fillMaxSize(),
+                        imageVector = getQuestionM3(),
+                        contentDescription = null
+                    )
+
+                    Row(Modifier) {
+                        val fontQuestion = FontFamily(org.jetbrains.compose.resources.Font(Res.font.Raleway_Bold))
+
+                        Column { 
+                            Row(Modifier.weight(162.02f)) {
+                                //Text centered on shadow
+                                Row(Modifier.weight(900.69f).border(2.dp, Color.Transparent)) {
+                                    Box(Modifier.weight(0.05f))
+                                    Text(
+                                        modifier = Modifier
+                                            .fillMaxSize()
+                                            .wrapContentHeight(Alignment.CenterVertically)
+                                            .weight(0.9f),
+                                        color = Color.Black,
+                                        text =
+                                            if (timerState == TimerStateM3.START || timerState == TimerStateM3.END) {
+                                                currentQuestionOfRound?.let { "${it.n}) ${it.question}" }
+                                            } else {
+                                                null
+                                            }
+                                            ?: currentTheme?.let { themes.getOrNull(it)?.theme }
+                                            ?: "",
+                                        textAlign = TextAlign.Center,
+                                        fontFamily = fontQuestion,
+                                        fontWeight = FontWeight.Normal,
+                                        fontSize = TextUnit(35f, TextUnitType.Sp),
+                                        lineHeight = TextUnit(50f, TextUnitType.Sp)
+                                    )
+                                    Box(Modifier.weight(0.05f))
+                                }
+                                Box(Modifier.weight(9.29f))
+                            }
+                            Box(Modifier.weight(12.71f))
+                        }
+                    }
+                }
+                Box(Modifier.weight(yPadding))
             }
 
             Column(Modifier.fillMaxSize()) {
@@ -207,7 +274,8 @@ fun AppM3(
                 Row(Modifier.weight(0.38f).fillMaxSize().zIndex(0f)) {
                     val getDesk: @Composable RowScope.(nDesk: Int) -> Unit = { nDesk ->
                         if (nDesk <= players.lastIndex) {
-                            val offset = if (nDesk == currentPlayerM3) {
+                            val id = players[nDesk].first
+                            val offset = if (id == currentPlayerM3) {
                                 DpOffset(
                                     deskOffsetsX[nDesk].dp,
                                     deskOffsetsY[nDesk].dp
@@ -219,17 +287,17 @@ fun AppM3(
                             Desk(
                                 modifier = deskModifier.weight(1f).wrapContentHeight()
                                     .offset(offset.x, offset.y)
-                                    .scale(if (nDesk == currentPlayerM3) deskScaleAnim else 1f)
-                                    .alpha(if (nDesk == currentPlayerM3) 1f else fadeAnim)
-                                    .zIndex(if (nDesk == currentPlayerM3) 1f else 0f),
-                                id = players[nDesk].first,
-                                score = scores[players[nDesk].first] ?: 0,
+                                    .scale(if (id == currentPlayerM3) deskScaleAnim else 1f)
+                                    .alpha(if (id == currentPlayerM3) 1f else fadeAnim)
+                                    .zIndex(if (id == currentPlayerM3) 1f else 0f),
+                                id = id,
+                                score = scores[id] ?: 0,
                                 answer = null,
                                 onScoreChangedOnDesk = onScoreChangeOnDesk,
                                 correctAnswer = 'X',
                                 gameState = QuizQuestionState.SCORES,
                                 player = players[nDesk].second,
-                                deskState = desksState[players[nDesk].first],
+                                deskState = desksState[id],
                                 iChangeUsername = iChangeUsername,
                                 deskButtonHeight = deskButtonHeight,
                                 deskHeightUpdate = deskHeightUpdate

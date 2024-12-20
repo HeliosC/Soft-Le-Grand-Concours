@@ -228,7 +228,7 @@ fun getPupitreSvg(color: Color, state: DeskState): ImageVector {
         }
 
         //356.5f
-        path(fill = SolidColor(Color(0xFF6D2144))) {
+        path(fill = SolidColor(Color(0x006D2144))) { //0xFF6D2144
             moveTo(356.5f/2.01f, 82.3f)
             moveToRelative(-80.8f, 0f)
             arcToRelative(80.8f, 80.8f, 0f, isMoreThanHalf = true, isPositiveArc = true, 161.6f, 0f)
@@ -238,7 +238,7 @@ fun getPupitreSvg(color: Color, state: DeskState): ImageVector {
         val strokeLineWidthDelta = 2f
         val radius = 80.8f - strokeLineWidthDelta //
         path(
-            stroke = SolidColor(ColorUtil.applyBlackFilter(Color(0xFFFFFFFF), state.blackTint)),
+            stroke = SolidColor(Color(0x00000000)),//ColorUtil.applyBlackFilter(Color(0x00FFFFFF), state.blackTint)),
             strokeLineWidth = 3f + strokeLineWidthDelta
         ) {
             moveTo(356.5f/2.01f, 82.3f)

@@ -7,6 +7,7 @@ interface IQuestionData {
     val n: Int
     val question: String
     val info: String?
+    val answer: String?
 }
 
 @Serializable
@@ -19,7 +20,8 @@ data class QuestionM1Data(
     val d: String,
     val url: String? = null,
     val imageType: QuestionImageType,
-    override val info: String?
+    override val info: String?,
+    override val answer: String?
 ): IQuestionData {
     constructor(data: QuestionJsonData, nQuestion: Int): this(
         nQuestion,
@@ -30,7 +32,8 @@ data class QuestionM1Data(
         data.d,
         data.url,
         data.imageType ?: QuestionImageType.NONE,
-        data.info
+        data.info,
+        null
     )
 }
 
@@ -38,13 +41,20 @@ data class QuestionM1Data(
 data class QuestionClassicData(
     override val n: Int,
     override val question: String,
-    override val info: String?
+    override val info: String?,
+    override val answer: String?
 ): IQuestionData
 
 @Serializable
 data class ThemeWithQuestionsJson(
     val theme: String,
-    val questions: List<String>
+    val questions: List<QuestionAndAnswerJson>
+)
+
+@Serializable
+data class QuestionAndAnswerJson(
+    val question: String,
+    val answer: String
 )
 
 @Serializable
@@ -62,7 +72,7 @@ data class ThemeWithQuestionsData(
         ThemeStatus.IDLE,
         0,
         data.questions.mapIndexed { index, question ->
-            QuestionClassicData(index, question, null)
+            QuestionClassicData(index + 1, question.question, null, question.answer)
         }
     )
 }
