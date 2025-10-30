@@ -5,6 +5,9 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyHorizontalGrid
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.*
@@ -18,12 +21,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.helios.quizlegrandconcours.IAdminAction
 import org.helios.quizlegrandconcours.api.PlayerInfoAPI
-import org.helios.quizlegrandconcours.model.IQuestionData
-import org.helios.quizlegrandconcours.model.QuestionM1Data
-import org.helios.quizlegrandconcours.model.QuizQuestionState
-import org.helios.quizlegrandconcours.model.RoundGameState
-import org.helios.quizlegrandconcours.model.ThemeWithQuestionsData
-import org.helios.quizlegrandconcours.model.TimerStateM3
+import org.helios.quizlegrandconcours.model.*
 
 val adminButtonStyle = Modifier.padding(2.dp)
 
@@ -36,7 +34,8 @@ fun AdminPanel(
     currentQuestion: IQuestionData?,
     roundState: MutableState<RoundGameState>,
     desksState: SnapshotStateList<DeskState>,
-    themes: List<ThemeWithQuestionsData>,
+    themesTheFloor: List<ThemeTheFloor>,
+    themesM3: List<ThemeWithQuestionsData>,
     playersM3: List<Pair<Int, PlayerInfoAPI>>,
     playersFINAL: List<Pair<Int, PlayerInfoAPI>>,
     playerBuzzerCurrent: Int,
@@ -110,7 +109,7 @@ fun AdminPanel(
             }
         }
 
-        if (roundState.value == RoundGameState.M3) {
+        if (roundState.value == RoundGameState.M3 || roundState.value == RoundGameState.THE_FLOOR) {
             Row {
                 SmallButton(
                     modifier = adminButtonStyle.weight(1f),
@@ -132,17 +131,29 @@ fun AdminPanel(
                 }
             }
 
-            Row {
-                for (theme in themes) {
-                    SmallButton(
-                        modifier = adminButtonStyle.weight(1f),
-                        onClick = { iAdminPanel.selectTheme(themes.indexOf(theme)) },
-                        colors = ButtonDefaults.buttonColors(
-                            backgroundColor = if (theme.status == ThemeStatus.DISABLED) Color.Gray else Color.Blue,
-                            contentColor = Color.White
-                        )
-                    ) {
-                        Text(theme.theme)
+            val themesToDisplay: List<ITheme> = when (roundState.value) {
+                RoundGameState.THE_FLOOR -> themesTheFloor
+                RoundGameState.M3 -> themesM3
+                else -> return
+            }
+            LazyVerticalGrid(
+                columns = GridCells.Fixed(6)
+            ) {
+                for (theme in themesToDisplay) {
+                    item {
+                        SmallButton(
+                            modifier = adminButtonStyle.weight(1f),
+                            onClick = { iAdminPanel.selectTheme(themesToDisplay.indexOf(theme)) },
+                            colors = ButtonDefaults.buttonColors(
+                                backgroundColor = if (theme.status == ThemeStatus.DISABLED) Color.Gray else Color.Blue,
+                                contentColor = Color.White
+                            )
+                        ) {
+                            Text(
+                                text = theme.theme,
+                                maxLines = 4
+                            )
+                        }
                     }
                 }
             }
@@ -181,11 +192,7 @@ fun AdminPanel(
 
         Row(Modifier) {
             Text(
-                text = currentQuestion?.let {
-                    "${currentQuestion.n} - ${currentQuestion.question}" +
-                            (currentQuestion.answer?.let { "\n\n-> $it" } ?: "") +
-                            (currentQuestion.info?.let { "\n\n-> $it" } ?: "")
-                } ?: "Question",
+                text = currentQuestion?.toAdminPanelDisplay() ?: "Question",
                 modifier = Modifier.weight(1f).padding(2.dp).background(Color.Blue).padding(5.dp),
                 textAlign = TextAlign.Center,
                 color = Color.White,
@@ -347,6 +354,56 @@ fun AdminPanel(
             }
         }
 
+        if (roundState.value == RoundGameState.THE_FLOOR) {
+            Row {
+                SmallButton(
+                    modifier = adminButtonStyle.weight(1f),
+                    onClick = iAdminPanel::onTheFloorCorrectAnswer
+                ) {
+                    Text("Correct")
+                }
+
+                SmallButton(
+                    modifier = adminButtonStyle.weight(1f),
+                    onClick = iAdminPanel::onTheFloorSkip
+                ) {
+                    Text("PASSE")
+                }
+
+            }
+
+            Row {
+                SmallButton(
+                    modifier = adminButtonStyle.weight(1f),
+                    onClick = { iAdminPanel.onTimerAdd(1, 1) }
+                ) {
+                    Text("+ 1s")
+                }
+
+                SmallButton(
+                    modifier = adminButtonStyle.weight(1f),
+                    onClick = { iAdminPanel.onTimerAdd(1, -1) }
+                ) {
+                    Text("- 1 s")
+                }
+
+                SmallButton(
+                    modifier = adminButtonStyle.weight(1f),
+                    onClick = { iAdminPanel.onTimerAdd(2, 1) }
+                ) {
+                    Text("+ 1s")
+                }
+
+                SmallButton(
+                    modifier = adminButtonStyle.weight(1f),
+                    onClick = { iAdminPanel.onTimerAdd(2, -1) }
+                ) {
+                    Text("- 1 s")
+                }
+
+            }
+        }
+
         if (roundState.value == RoundGameState.M2 || roundState.value == RoundGameState.M3) {
             SmallButton(
                 modifier = adminButtonStyle,
@@ -394,6 +451,7 @@ fun AdminPanel(
             }
         }
 
+        //Buzzers
         if (roundState.value == RoundGameState.M2 || roundState.value == RoundGameState.FINAL) {
             Row {
                 Button(
@@ -450,6 +508,7 @@ fun AdminPanel(
                         playersNotEliminated
                     }
                 }
+                RoundGameState.THE_FLOOR -> playersWithId
                 RoundGameState.M3 -> {
                     playersM3
                 }
@@ -490,6 +549,7 @@ fun AdminPanel(
                                     RoundGameState.Home, RoundGameState.PODIUM -> {}
                                     RoundGameState.M1 -> if (stateM1 == QuizQuestionState.SCORES && !isPreviousQuestionDisplayed) iAdminPanel.increasePlayerScore(id, 1)
                                     RoundGameState.M2 -> iAdminPanel.increasePlayerScore(id)
+                                    RoundGameState.THE_FLOOR -> {}
                                     RoundGameState.M3 -> iAdminPanel.increasePlayerScoreM3(id)
                                     RoundGameState.FINAL -> iAdminPanel.increasePlayerScoreFINAL(id, 1)
                                 }
@@ -505,6 +565,7 @@ fun AdminPanel(
                                     RoundGameState.Home, RoundGameState.PODIUM -> {}
                                     RoundGameState.M1 -> if (stateM1 == QuizQuestionState.SCORES && !isPreviousQuestionDisplayed) iAdminPanel.decreasePlayerScore(id, 1)
                                     RoundGameState.M2 -> iAdminPanel.decreasePlayerScore(id)
+                                    RoundGameState.THE_FLOOR -> {}
                                     RoundGameState.M3 -> iAdminPanel.decreasePlayerScoreM3(id)
                                     RoundGameState.FINAL -> iAdminPanel.decreasePlayerScoreFINAL(id, 1)
                                 }

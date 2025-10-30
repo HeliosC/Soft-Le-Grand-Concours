@@ -35,6 +35,11 @@ interface IAdminAction {
     fun eliminatePlayer(id: Int, isEliminated: Boolean)
     fun activateM2Bonus(isBonusOn: Boolean)
 
+    //THE FLOOR
+    fun onTheFloorCorrectAnswer()
+    fun onTheFloorSkip()
+    fun onTimerAdd(player: Int, seconds: Int)
+
     //M3
     fun setPlayersM3(players: List<Pair<Int, PlayerInfoAPI>>)
     fun increasePlayerScoreM3(id: Int)

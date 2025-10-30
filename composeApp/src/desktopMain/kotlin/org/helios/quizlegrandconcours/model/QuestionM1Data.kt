@@ -1,5 +1,6 @@
 package org.helios.quizlegrandconcours.model
 
+import androidx.compose.ui.graphics.ImageBitmap
 import kotlinx.serialization.Serializable
 import org.helios.quizlegrandconcours.component.ThemeStatus
 
@@ -8,6 +9,8 @@ interface IQuestionData {
     val question: String
     val info: String?
     val answer: String?
+
+    fun toAdminPanelDisplay(): String
 }
 
 @Serializable
@@ -35,6 +38,11 @@ data class QuestionM1Data(
         data.info,
         null
     )
+
+    override fun toAdminPanelDisplay(): String =
+        "$n - $question" +
+            (answer?.let { "\n\n-> $it" } ?: "") +
+            (info?.let { "\n\n-> $it" } ?: "")
 }
 
 @Serializable
@@ -43,7 +51,15 @@ data class QuestionClassicData(
     override val question: String,
     override val info: String?,
     override val answer: String?
-): IQuestionData
+): IQuestionData {
+    override fun toAdminPanelDisplay(): String =
+        "$n - $question" +
+            (answer?.let { "\n\n-> $it" } ?: "") +
+            (info?.let { "\n\n-> $it" } ?: "")
+}
+
+
+
 
 @Serializable
 data class ThemeWithQuestionsJson(
@@ -57,15 +73,46 @@ data class QuestionAndAnswerJson(
     val answer: String
 )
 
+interface ITheme {
+    val theme: String
+    val status: ThemeStatus
+    val n: Int
+
+    fun copyTheme(status: ThemeStatus = this.status): ITheme
+
+    companion object {
+        fun <T: ITheme> List<T>.changeSelectedTheme(id: Int): MutableList<T> {
+            return this.toMutableList().also { themes ->
+                for ((i, theme) in themes.withIndex()) {
+                    if (theme.status == ThemeStatus.SELECTED) {
+                        themes[i] = themes[i].copyTheme(status = ThemeStatus.DISABLED) as T
+                    }
+                }
+
+                themes[id] = themes[id].copyTheme(status = when (this[id].status) {
+                    ThemeStatus.IDLE -> ThemeStatus.SELECTED
+                    ThemeStatus.SELECTED -> ThemeStatus.DISABLED
+                    ThemeStatus.DISABLED -> ThemeStatus.IDLE
+                }) as T
+            }
+        }
+    }
+
+}
+
 @Serializable
 data class ThemeWithQuestionsData(
-    val theme: String,
-    val status: ThemeStatus,
-    var n: Int,
+    override val theme: String,
+    override val status: ThemeStatus,
+    override val n: Int,
     val questions: List<QuestionClassicData>
-) {
+): ITheme {
     val currentQuestion: QuestionClassicData?
         get() = questions.getOrNull(n)
+
+    override fun copyTheme(status: ThemeStatus): ITheme {
+        return this.copy(status = status)
+    }
 
     constructor(data: ThemeWithQuestionsJson): this(
         data.theme,
@@ -76,3 +123,109 @@ data class ThemeWithQuestionsData(
         }
     )
 }
+
+
+
+//***** THE FLOOR ******
+typealias TheFloorImageBitmaps = Map<String, Map<String, ImageBitmap>>
+
+enum class ThemeTheFloorType {
+    Photos, Texte
+}
+
+@Serializable
+data class ThemeTheFloor(
+    override val theme: String,
+    override val status: ThemeStatus,
+    val type: ThemeTheFloorType,
+    val info: String?,
+    override val n: Int,
+    val questions: List<QuestionTheFloorData>
+): ITheme {
+    companion object {
+        private const val IMAGE_ANSWER_SUFFIX = "_rp"
+    }
+
+    override fun copyTheme(status: ThemeStatus): ITheme {
+        return this.copy(status = status)
+    }
+
+    val currentQuestion: QuestionTheFloorData?
+        get() = questions.getOrNull(n)
+
+    constructor(
+        data: ThemeTheFloorJson,
+        bitmaps: TheFloorImageBitmaps
+    ): this(
+        data.theme,
+        ThemeStatus.IDLE,
+        data.type,
+        data.info,
+        0,
+        data.images.shuffled().sortedBy { it.difficulty }.filter { image ->
+
+            data.type == ThemeTheFloorType.Texte || bitmaps.getValue(data.folder).containsKey(image.name) //TODO REMOVE
+
+        }.mapIndexed { index, image ->
+            QuestionTheFloorData(
+                n = index + 1,
+                imageQuestion = when (data.type){
+                    ThemeTheFloorType.Photos -> TheFloorQuestionType.Image(bitmaps.getValue(data.folder).getValue(image.name))
+                    ThemeTheFloorType.Texte -> TheFloorQuestionType.Text(image.name)
+                },
+                imageAnswer = when (data.type){
+                    ThemeTheFloorType.Photos -> bitmaps.getValue(data.folder)[image.name + IMAGE_ANSWER_SUFFIX]
+                    ThemeTheFloorType.Texte -> null
+                },
+                difficulty = image.difficulty,
+                clue = image.clue,
+                answer = image.answer ?: image.name
+            )
+        }
+    )
+}
+
+@Serializable
+data class QuestionTheFloorData (
+    override val n: Int,
+    val imageQuestion: TheFloorQuestionType,
+    val imageAnswer: ImageBitmap?,
+    val difficulty: Int?,
+    val clue: String?,
+    override val answer: String
+): IQuestionData {
+    override val question: String
+        get() = answer
+
+    override val info: String?
+        get() = null
+
+    override fun toAdminPanelDisplay(): String =
+        "$n - ${difficulty?.let { "($it) " } ?: ""}$answer" +
+                (clue?.let { "\n\n$it" } ?: "")
+}
+
+@Serializable
+sealed interface TheFloorQuestionType {
+    //val answer: T
+
+    data class Image(val question: ImageBitmap): TheFloorQuestionType
+    data class Text(val question: String): TheFloorQuestionType
+}
+
+@Serializable
+data class ThemeTheFloorJson(
+    val theme: String,
+    val type: ThemeTheFloorType,
+    val folder: String,
+    val info: String?,
+    val images: List<QuestionTheFloorJson>
+)
+
+@Serializable
+data class QuestionTheFloorJson(
+    val name: String,
+    val difficulty: Int? = null,
+    val clue: String? = null,
+    val answer: String? = null
+)

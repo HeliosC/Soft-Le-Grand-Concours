@@ -9,7 +9,7 @@ object DataFileManager {
         return try {
             Json.decodeFromString(jsonString)
         } catch (e: Exception) {
-            println("FAILED TO PARSE $filePath")
+            println("FAILED TO PARSE $filePath - $e")
             listOf()
         }
     }
