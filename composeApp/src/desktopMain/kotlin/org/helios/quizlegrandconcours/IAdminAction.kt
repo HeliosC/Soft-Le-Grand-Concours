@@ -36,9 +36,17 @@ interface IAdminAction {
     fun activateM2Bonus(isBonusOn: Boolean)
 
     //THE FLOOR
+    fun setPlayersTheFloor(players: List<Pair<Int, PlayerInfoAPI>>)
     fun onTheFloorCorrectAnswer()
     fun onTheFloorSkip()
-    fun onTimerAdd(player: Int, seconds: Int)
+    fun onTheFloorAddScore(player1: Int, player2: Int)
+    fun onTheFloorSelectPlayer(theFloorPlayer: Int, id: Int?)
+    fun setPlayersAfterTheFloor(players: List<Pair<Int, PlayerInfoAPI>>)
+
+    //MINUTE
+    fun onMinuteCorrectAnswer()
+    fun setPlayersAfterMinute(players: List<Pair<Int, PlayerInfoAPI>>)
+    fun onMinuteSelectPlayer(id: Int)
 
     //M3
     fun setPlayersM3(players: List<Pair<Int, PlayerInfoAPI>>)

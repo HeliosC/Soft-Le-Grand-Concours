@@ -13,10 +13,11 @@ import androidx.compose.ui.graphics.painter.BitmapPainter
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.serialization.Serializable
+import org.helios.quizlegrandconcours.api.PlayerInfoAPI
 import org.helios.quizlegrandconcours.component.TheFloorPlayerDesk
 import org.helios.quizlegrandconcours.component.ThemeStatus
 import org.helios.quizlegrandconcours.component.stopwatch.StopWatch
-import org.helios.quizlegrandconcours.component.stopwatch.stopwatchPlayer
 import org.helios.quizlegrandconcours.model.TheFloorQuestionType
 import org.helios.quizlegrandconcours.model.ThemeTheFloor
 import org.helios.quizlegrandconcours.model.TimerStateM3
@@ -27,14 +28,25 @@ enum class StateTheFloor {
     DUEL
 }
 
+@Serializable
+data class TheFloorScore(
+    val player1: Int,
+    val player2: Int,
+    /** In seconds */
+    val timeDiff: Float,
+    val theme: Int
+)
+
 @Composable
 @Preview
 fun AppTheFloor(
+    players: List<Pair<Int, PlayerInfoAPI>>,
+    scores: List<TheFloorScore>,
     themes: List<ThemeTheFloor>,
     playerStates: MutableState<TheFloorPlayerStates>,
     timerState: TimerStateM3,
     playerStopWatches: Pair<StopWatch, StopWatch>,
-    state: StateTheFloor
+    state: StateTheFloor = StateTheFloor.DUEL
 ) {
     val coroutineScope = rememberCoroutineScope()
 
@@ -116,8 +128,8 @@ fun AppTheFloor(
                         //Player 1
                         TheFloorPlayerDesk(
                             Modifier.weight(1f).align(Alignment.CenterVertically),
-                            "Aodrenn",
-                            playerStates.value.player1,
+                            players.toMap()[playerStates.value.player1]?.nickname ?: "",
+                            playerStates.value.player1state,
                             timerState,
                             playerStopWatches.first
                         ) /*{
@@ -144,8 +156,8 @@ fun AppTheFloor(
                         //Player 2
                         TheFloorPlayerDesk(
                             Modifier.weight(1f).align(Alignment.CenterVertically),
-                            "Blaw",
-                            playerStates.value.player2,
+                            players.toMap()[playerStates.value.player2]?.nickname ?: "",
+                            playerStates.value.player2state,
                             timerState,
                             playerStopWatches.second
                         ) /*{
@@ -174,12 +186,16 @@ enum class TheFloorPlayerState {
     WAITING //waiting opponent to answer
 }
 
-
+@Serializable
 data class TheFloorPlayerStates(
-    val states: List<TheFloorPlayerState> = listOf(TheFloorPlayerState.IDLE, TheFloorPlayerState.IDLE)
+    val states: List<TheFloorPlayerState> = listOf(TheFloorPlayerState.IDLE, TheFloorPlayerState.IDLE),
+    val players: List<Int?> = listOf(null, null)
 ) {
-    val player1 = states[0]
-    val player2 = states[1]
+    val player1 = players[0]
+    val player2 = players[1]
+
+    val player1state = states[0]
+    val player2state = states[1]
 
     val shouldDisplayAnswer = states.any { it in listOf(TheFloorPlayerState.ANSWERED, TheFloorPlayerState.BLOCKED) }
 
