@@ -1259,18 +1259,30 @@ fun main() = application {
 
     val onKeyEvent: (KeyEvent) -> Boolean =  {
         if (it.type == KeyEventType.KeyDown) {
-            if (roundState.value == RoundGameState.M3) {
+            if (roundState.value == RoundGameState.THE_FLOOR || roundState.value == RoundGameState.MINUTE || roundState.value == RoundGameState.M3) {
                 when(it.key) {
                     //Correct answer
                     Key.One -> {
-                        adminAction.increasePlayerScoreM3(currentPlayerM3.value)
-                        adminAction.nextQuestion()
+                        when (roundState.value) {
+                            RoundGameState.THE_FLOOR -> adminAction.onTheFloorCorrectAnswer()
+                            RoundGameState.MINUTE -> adminAction.onMinuteCorrectAnswer()
+                            RoundGameState.M3 -> {
+                                adminAction.increasePlayerScoreM3(currentPlayerM3.value)
+                                adminAction.nextQuestion()
+                            }
+                            else -> {}
+                        }
                         true
                     }
 
                     //Wrong answer
                     Key.Two -> {
-                        adminAction.nextQuestion()
+                        when (roundState.value) {
+                            RoundGameState.THE_FLOOR -> adminAction.onTheFloorSkip()
+                            RoundGameState.MINUTE -> adminAction.nextQuestion()
+                            RoundGameState.M3 -> adminAction.nextQuestion()
+                            else -> {}
+                        }
                         true
                     }
 
@@ -1280,9 +1292,34 @@ fun main() = application {
                         true
                     }
 
-                    //Remove point
+                    //Next question (THE_FLOOR, MINUTE)
                     Key.Four -> {
-                        adminAction.decreasePlayerScoreM3(currentPlayerM3.value)
+                        when (roundState.value) {
+                            RoundGameState.THE_FLOOR -> adminAction.nextQuestion()
+                            RoundGameState.MINUTE -> adminAction.nextQuestion()
+                            RoundGameState.M3 -> adminAction.nextQuestion()
+                            else -> {}
+                        }
+                        true
+                    }
+
+                    //Remove point (M3)
+                    Key.A -> {
+                        when (roundState.value) {
+                            RoundGameState.M3 -> adminAction.decreasePlayerScoreM3(currentPlayerM3.value)
+                            else -> {}
+                        }
+                        true
+                    }
+
+                    //Timer
+                    Key.Spacebar -> {
+                        when (timerStateM3) {
+                            TimerStateM3.IDLE -> adminAction.startTimer()
+                            TimerStateM3.START -> adminAction.pauseTimer()
+                            TimerStateM3.PAUSE -> adminAction.pauseTimer()
+                            TimerStateM3.END -> adminAction.startTimer()
+                        }
                         true
                     }
                     else -> false
