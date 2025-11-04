@@ -22,6 +22,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.ClipOp
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.clipPath
@@ -73,6 +74,7 @@ import org.helios.quizlegrandconcours.util.NewBuzzData
 import org.helios.quizlegrandconcours.util.RemoveAllBuzzData
 import org.helios.quizlegrandconcours.util.RemoveBuzzData
 import org.jetbrains.compose.resources.ExperimentalResourceApi
+import org.jetbrains.compose.resources.painterResource
 import quizlegrandconcours.composeapp.generated.resources.*
 import quizlegrandconcours.composeapp.generated.resources.Res
 import quizlegrandconcours.composeapp.generated.resources.fond
@@ -138,7 +140,8 @@ fun main() = application {
     val theFloorStopWatches = remember {
         StopWatch(
             maxTime = if (TEST_DATA) 5_000 else 45_000,
-            timePattern = "ss",
+            //timePattern = "ss",
+            format = { seconds, ns -> StopWatch.formatNumber(seconds + if (ns > 0) 1 else 0, 2, 2) },
             onTimerEnd = {
                 playerStatesTheFloor.value = playerStatesTheFloor.value.copy(
                     states = listOf(TheFloorPlayerState.BLOCKED, TheFloorPlayerState.ANSWERED)
@@ -146,7 +149,8 @@ fun main() = application {
             }
         ) to StopWatch(
             maxTime = if (TEST_DATA) 5_000 else 45_000,
-            timePattern = "ss",
+            //timePattern = "ss",
+            format = { seconds, ns -> StopWatch.formatNumber(seconds + if (ns > 0) 1 else 0, 2, 2) },
             onTimerEnd = {
                 playerStatesTheFloor.value = playerStatesTheFloor.value.copy(
                     states = listOf(TheFloorPlayerState.ANSWERED, TheFloorPlayerState.BLOCKED)
@@ -154,6 +158,8 @@ fun main() = application {
             }
         )
     }
+
+    val theFloorState = remember { mutableStateOf(StateTheFloor.OVERVIEW) }
 
 
     val soundTheFloorCorrect by remember { mutableStateOf(
@@ -201,11 +207,24 @@ fun main() = application {
     val soundPlayer = SoundPlayer()
 
 
+    //******************** MINUTE *******************/
+    //id to timers + state
+    val minuteStopWatches = remember {
+        mutableStateMapOf<Int, StopWatch>()
+    }
+    val currentPlayerMinute = remember { mutableStateOf(0) }
+
+    var questionsMinute by remember { mutableStateOf(listOf<QuestionClassicData>()) }
+    var currentQuestionMinute by remember { mutableStateOf(0) }
+
+
     //********
 
 
     //var players = remember { mutableStateListOf<PlayerInfoAPI>() }
     var players by remember { mutableStateOf(listOf<PlayerInfoAPI>()) }
+    var playersTheFloor by remember { mutableStateOf(listOf<Pair<Int, PlayerInfoAPI>>()) }
+    var playersMinute by remember { mutableStateOf(listOf<Pair<Int, PlayerInfoAPI>>()) }
     var playersM3 by remember { mutableStateOf(listOf<Pair<Int, PlayerInfoAPI>>()) }
     var playersFINAL by remember { mutableStateOf(listOf<Pair<Int, PlayerInfoAPI>>()) }
 
@@ -220,9 +239,29 @@ fun main() = application {
                     ResultCall.Error(Exception("CALL FAILED $e"))
                 }
 
+            val mockedPlayers =
+                listOf(
+                    0 to PlayerInfoAPI("Aodrenn", null),
+                    1 to PlayerInfoAPI("Blaw", null),
+                    2 to PlayerInfoAPI("Helios", null),
+                    3 to PlayerInfoAPI("Tat", null),
+                    4 to PlayerInfoAPI("Poui", null),
+                    5 to PlayerInfoAPI("TheIpple", null),
+                    6 to PlayerInfoAPI("Antho", null),
+                    7 to PlayerInfoAPI("Helios2", null),
+                    8 to PlayerInfoAPI("Tat2", null),
+                    9 to PlayerInfoAPI("Poui2", null),
+                    10 to PlayerInfoAPI("Blaw2", null),
+                    11 to PlayerInfoAPI("Antho2", null),
+                )
+
             when (playersResponse) {
                 is ResultCall.Error -> {
                     println("GET PLAYERS ERROR " + playersResponse.exception)
+
+
+
+                    players = mockedPlayers.map { it.second }
 
                     if (TEST_DATA) {
                         val testData = mutableListOf<PlayerInfoAPI>()
@@ -249,6 +288,7 @@ fun main() = application {
                         playersFINAL = testData.subList(0,3).mapIndexed { index, playerInfoAPI -> index to playerInfoAPI }
                     } else {
                         players = playersResponse.data
+                        players = mockedPlayers.map { it.second } //TODO REMOVE
                     }
                 }
             }
@@ -279,12 +319,16 @@ fun main() = application {
                         QuestionM1Data(questionJsonData, index + 1)
                     }.iterator()
 
-            questionsM2 = DataFileManager.loadList<String>("files/questionsM2$questionFileSuffix.json").mapIndexed { index, question ->
+            /*questionsM2 = DataFileManager.loadList<String>("files/questionsM2$questionFileSuffix.json").mapIndexed { index, question ->
                 QuestionClassicData(index + 1, question, null, null)
-            }
+            }*/
 
             themes = DataFileManager.loadList<ThemeWithQuestionsJson>("files/questionsM3$questionFileSuffix.json").map {
                 ThemeWithQuestionsData(it)
+            }
+
+            questionsMinute = DataFileManager.loadList<QuestionClassicJson>("files/questionsMinute$questionFileSuffix.json").mapIndexed { index, question ->
+                QuestionClassicData(index + 1, question)
             }
 
             questionsFINAL = DataFileManager.loadList<String>("files/questionsFINAL$questionFileSuffix.json").mapIndexed { index, question ->
@@ -296,7 +340,8 @@ fun main() = application {
             }
 
 
-            println("THE FLOOR THEMES ${themesTheFloor.map { it.theme to it.questions.size }}")
+            //println("THE FLOOR THEMES ${themesTheFloor.map { it.theme to it.questions.size }}")
+            println("QUESTIONS MINUTE ${questionsMinute.size}")
         }
     }
 
@@ -315,6 +360,7 @@ fun main() = application {
         }
     }
 
+    var scoresTheFloor = remember { mutableStateListOf<TheFloorScore>() }
     val scoresM3 = remember { mutableStateMapOf<Int, Int>() }
     val scoresFINAL = remember { mutableStateMapOf<Int, Int>() }
 
@@ -843,7 +889,7 @@ fun main() = application {
         }
 
         override fun changeRound(round: RoundGameState) {
-            println("CHANGE ROUND")
+            println("CHANGE ROUND $round")
             transitioningOutRound = roundState.value
             roundState.value = round
 
@@ -868,11 +914,10 @@ fun main() = application {
                 RoundGameState.M1 -> {}
                 RoundGameState.M2 -> if (isM2BonusOn.value) currentQuestionBonusM2++ else currentQuestionM2++
                 RoundGameState.THE_FLOOR -> {
-                    themesTheFloor.indexOfFirst { it.status == ThemeStatus.SELECTED }.takeIf { it != -1 }?.let { index ->
-                        themesTheFloor = themesTheFloor.toMutableList().also { themes ->
-                            themes[index] = themes[index].copy(n = themes[index].n + 1)
-                        }
-                    }
+                    setTheFloorNextQuestion {}
+                }
+                RoundGameState.MINUTE -> {
+                    currentQuestionMinute++
                 }
                 RoundGameState.M3 -> {
                     themes.indexOfFirst { it.status == ThemeStatus.SELECTED }.takeIf { it != -1 }?.let { index ->
@@ -897,6 +942,9 @@ fun main() = application {
                         }
                     }
                 }
+                RoundGameState.MINUTE -> {
+                    currentQuestionMinute--
+                }
                 RoundGameState.M3 -> {
                     themes.indexOfFirst { it.status == ThemeStatus.SELECTED }.takeIf { it != -1 }?.let { index ->
                         themes = themes.toMutableList().also { themes ->
@@ -909,6 +957,39 @@ fun main() = application {
         }
 
         //THE FLOOR
+        override fun setPlayersTheFloor(players: List<Pair<Int, PlayerInfoAPI>>) {
+            playersTheFloor = players
+
+            print("PLAYERS THE FLOOR $players")
+        }
+
+        fun setTheFloorNextQuestion(onHasNextQuestion: () -> Unit) {
+            themesTheFloor.indexOfFirst { it.status == ThemeStatus.SELECTED }.takeIf { it != -1 }?.let { index ->
+                themesTheFloor = themesTheFloor.toMutableList().also { themes ->
+                    themes[index] = themes[index].copy(n = themes[index].n + 1)
+                }
+
+                println("THE FLOOR SKIP " + themesTheFloor[index].n + " " + themesTheFloor[index].questions.size)
+                //Si plus d'images dispo
+                if (themesTheFloor[index].n >= themesTheFloor[index].questions.size) {
+                    timerStateM3 = TimerStateM3.END
+
+                    playerStatesTheFloor.value = playerStatesTheFloor.value.copy(
+                        states = if (theFloorStopWatches.first.timeMillis > theFloorStopWatches.second.timeMillis) {
+                            listOf(TheFloorPlayerState.ANSWERED, TheFloorPlayerState.BLOCKED)
+                        } else {
+                            listOf(TheFloorPlayerState.BLOCKED, TheFloorPlayerState.ANSWERED)
+                        }
+                    )
+
+                    //timerStateM3 = TimerStateM3.PAUSE
+
+                } else {
+                    onHasNextQuestion.invoke()
+                }
+            }
+        }
+
         override fun onTheFloorCorrectAnswer() {
             //coroutineScope
             CoroutineScope(Dispatchers.Main).launch {
@@ -927,18 +1008,14 @@ fun main() = application {
 
             coroutineScope.launch {
                 Timer().schedule(timerTask {
-                    themesTheFloor.indexOfFirst { it.status == ThemeStatus.SELECTED }.takeIf { it != -1 }?.let { index ->
-                        themesTheFloor = themesTheFloor.toMutableList().also { themes ->
-                            themes[index] = themes[index].copy(n = themes[index].n + 1)
-                        }
+                    setTheFloorNextQuestion {
+                        playerStatesTheFloor.value = playerStatesTheFloor.value.copy(
+                            states = playerStatesTheFloor.value.states.toMutableList().also {
+                                it[currentPlayer] = TheFloorPlayerState.WAITING
+                                it[1-currentPlayer] = TheFloorPlayerState.ANSWERING
+                            }
+                        )
                     }
-
-                    playerStatesTheFloor.value = playerStatesTheFloor.value.copy(
-                        states = playerStatesTheFloor.value.states.toMutableList().also {
-                            it[currentPlayer] = TheFloorPlayerState.WAITING
-                            it[1-currentPlayer] = TheFloorPlayerState.ANSWERING
-                        }
-                    )
                 }, 2000)
             }
         }
@@ -958,28 +1035,162 @@ fun main() = application {
 
             coroutineScope.launch {
                 Timer().schedule(timerTask {
-                    themesTheFloor.indexOfFirst { it.status == ThemeStatus.SELECTED }.takeIf { it != -1 }?.let { index ->
-                        themesTheFloor = themesTheFloor.toMutableList().also { themes ->
-                            themes[index] = themes[index].copy(n = themes[index].n + 1)
-                        }
+                    setTheFloorNextQuestion {
+                        playerStatesTheFloor.value = playerStatesTheFloor.value.copy(
+                            states = playerStatesTheFloor.value.states.toMutableList().also {
+                                it[currentPlayer] = TheFloorPlayerState.ANSWERING
+                            }
+                        )
                     }
-
-                    playerStatesTheFloor.value = playerStatesTheFloor.value.copy(
-                        states = playerStatesTheFloor.value.states.toMutableList().also {
-                            it[currentPlayer] = TheFloorPlayerState.ANSWERING
-                        }
-                    )
                 }, 3000)
             }
         }
 
         override fun onTimerAdd(player: Int, seconds: Int) {
-            when (player) {
-                1 -> { theFloorStopWatches.first.addTime(seconds) }
-                2 -> { theFloorStopWatches.second.addTime(seconds) }
+            when (roundState.value) {
+                RoundGameState.THE_FLOOR -> {
+                    when (player) {
+                        0 -> { theFloorStopWatches.first.addTime(seconds) }
+                        1 -> { theFloorStopWatches.second.addTime(seconds) }
+                    }
+                }
+
+                RoundGameState.MINUTE -> {
+                    minuteStopWatches[player]?.addTime(seconds)
+
+                    if ((minuteStopWatches[player]?.timeMillis ?: 0) > 0 && desksState[player] == DeskState.ELIMINATED) {
+                        desksState[player] = DeskState.NOT_PLAYING
+                    }
+                }
+                else -> {}
+            }
+
+        }
+
+        override fun onTheFloorSelectPlayer(theFloorPlayer: Int, id: Int?) {
+            playerStatesTheFloor.value = playerStatesTheFloor.value.copy(
+                players = playerStatesTheFloor.value.players.toMutableList().also { it[theFloorPlayer] = id }
+            )
+        }
+
+        override fun onTheFloorAddScore(player1: Int, player2: Int) {
+            //to override a score
+            scoresTheFloor.indexOfFirst { it.player1 == player1 && it.player2 == player2 }.takeIf { it != -1 }?.let {
+                scoresTheFloor.removeAt(it)
+            }
+
+            themesTheFloor.indexOfFirst { it.status == ThemeStatus.SELECTED }.takeIf { it != -1 }?.let { theme ->
+                scoresTheFloor.add(TheFloorScore(
+                    player1,
+                    player2,
+                    (theFloorStopWatches.first.timeMillis - theFloorStopWatches.second.timeMillis)/1000f,
+                    theme
+                ))
+
+                playerStatesTheFloor.value = playerStatesTheFloor.value.copy(players = listOf(null, null))
+                themesTheFloor.indexOfFirst { it.status == ThemeStatus.SELECTED }.takeIf { it != -1 }?.let { index ->
+                    themesTheFloor = themesTheFloor.toMutableList().also { themes ->
+                        themes[index] = themes[index].copy(status = ThemeStatus.DISABLED)
+                    }
+                }
+                resetTimer()
+            }
+
+            //println("THE FLOOR SCORE " + scoresTheFloor)
+        }
+
+        override fun setPlayersAfterTheFloor(players: List<Pair<Int, PlayerInfoAPI>>) {
+            playersM3 = players.take(RoundGameState.THE_FLOOR.qualified)
+
+            if (players.size > RoundGameState.THE_FLOOR.qualified) {
+                initMinutePlayers(players.subList(RoundGameState.THE_FLOOR.qualified, players.size))
             }
         }
+
+
+        //MINUTE
+        fun initMinutePlayers(players: List<Pair<Int, PlayerInfoAPI>>) {
+            playersMinute = players.reversed()
+
+            playersMinute.forEach { (id, player) ->
+                minuteStopWatches[id] = getMinutePlayerStopwatch(id)
+
+                desksState[id] = DeskState.NOT_PLAYING
+            }
+
+            currentPlayerMinute.value = playersMinute.first().first
+            desksState[currentPlayerMinute.value] = DeskState.IDLE
+
+            timerStateM3 = TimerStateM3.IDLE
+        }
+
+        fun getMinutePlayerStopwatch(id: Int): StopWatch {
+            return StopWatch(
+                maxTime = if (TEST_DATA) 5_000 else 6_000,
+                //timePattern = "ss:SS",
+                format = { seconds, nanoseconds -> "${StopWatch.formatNumber(seconds, 2, 2)}:${StopWatch.formatNumber(nanoseconds, 9, 2)}" },
+                onTimerEnd = {
+                    onMinutePlayerEliminated(id)
+                }
+            )
+        }
+
+        override fun onMinuteCorrectAnswer() {
+            if (timerStateM3 == TimerStateM3.START) {
+                val currentPlayer = currentPlayerMinute.value
+                minuteSkipToNextPlayer()
+                desksState[currentPlayer] = DeskState.CORRECT_ANSWER
+
+                nextQuestion()
+            }
+        }
+
+        fun onMinutePlayerEliminated(id: Int) {
+            minuteSkipToNextPlayer()
+            desksState[id] = DeskState.ELIMINATED
+        }
+
+        fun minuteSkipToNextPlayer() {
+            timerStateM3 = TimerStateM3.PAUSE
+
+            val playerNotEliminated = playersMinute.filterNot { desksState[it.first] == DeskState.ELIMINATED }
+
+            if (playerNotEliminated.size <= 1) return
+
+            playerNotEliminated.filter { desksState[it.first] == DeskState.CORRECT_ANSWER }.forEach { (id, _) ->
+                desksState[id] = DeskState.NOT_PLAYING
+            }
+
+            //desksState[currentPlayerMinute.value] = DeskState.CORRECT_ANSWER
+
+            val currentPlayerIndex = playerNotEliminated.indexOfFirst { it.first == currentPlayerMinute.value }
+            val nextPlayerId = playerNotEliminated[(currentPlayerIndex + 1) % playerNotEliminated.size].first
+            currentPlayerMinute.value = nextPlayerId
+            desksState[nextPlayerId] = DeskState.IDLE
+
+            println("NEXT PLAYER")
+            println(playerNotEliminated)
+            println(currentPlayerIndex)
+            println(nextPlayerId)
+        }
+
+        override fun onMinuteSelectPlayer(id: Int) {
+            if (desksState[id] != DeskState.ELIMINATED) {
+                desksState[currentPlayerMinute.value] = DeskState.NOT_PLAYING
+                playersMinute.filter { desksState[it.first] == DeskState.CORRECT_ANSWER }.forEach { (id, _) ->
+                    desksState[id] = DeskState.NOT_PLAYING
+                }
+
+                currentPlayerMinute.value = id
+                desksState[id] = DeskState.IDLE
+            }
+        }
+
+        override fun setPlayersAfterMinute(players: List<Pair<Int, PlayerInfoAPI>>) {
+            playersM3 = playersM3 + players.sortedByDescending { minuteStopWatches[it.first]?.timeMillis ?: 0 }
+        }
     }
+
 
 
     val deskButtonHeight = remember { mutableStateOf(0) }
@@ -1042,6 +1253,7 @@ fun main() = application {
         RoundGameState.THE_FLOOR -> {
             themesTheFloor.singleOrNull { it.status == ThemeStatus.SELECTED }?.currentQuestion
         }
+        RoundGameState.MINUTE -> questionsMinute.getOrNull(currentQuestionMinute)
         RoundGameState.M3 -> {
             themes.singleOrNull { it.status == ThemeStatus.SELECTED }?.currentQuestion
         }
@@ -1061,7 +1273,7 @@ fun main() = application {
     ) {
         Image(
             modifier = Modifier.fillMaxSize(),
-            painter = org.jetbrains.compose.resources.painterResource(Res.drawable.fond),
+            painter = painterResource(Res.drawable.fond),
             contentDescription = ""
         )
 
@@ -1083,9 +1295,14 @@ fun main() = application {
                 desksState,
                 iChangeUsername,
                 isPreviousQuestionDisplayed,
+                playersTheFloor,
+                scoresTheFloor,
                 themesTheFloor,
                 playerStatesTheFloor,
                 theFloorStopWatches,
+                playersMinute,
+                minuteStopWatches,
+                currentPlayerMinute.value,
                 scoresM3,
                 playersM3,
                 themes,
@@ -1100,7 +1317,7 @@ fun main() = application {
                     val path = Path().apply {
                         val radius = transitionProgress * size.maxDimension
                         addOval(
-                            androidx.compose.ui.geometry.Rect(
+                            Rect(
                                 center = Offset(size.width / 2, size.height / 2),
                                 radius = radius
                             )
@@ -1138,9 +1355,14 @@ fun main() = application {
                     desksState,
                     iChangeUsername,
                     isPreviousQuestionDisplayed,
+                    playersTheFloor,
+                    scoresTheFloor,
                     themesTheFloor,
                     playerStatesTheFloor,
                     theFloorStopWatches,
+                    playersMinute,
+                    minuteStopWatches,
+                    currentPlayerMinute.value,
                     scoresM3,
                     playersM3,
                     themes,
@@ -1155,7 +1377,7 @@ fun main() = application {
                         val path = Path().apply {
                             val radius = transitionProgress * size.maxDimension
                             addOval(
-                                androidx.compose.ui.geometry.Rect(
+                                Rect(
                                     center = Offset(size.width / 2, size.height / 2),
                                     radius = radius
                                 )
@@ -1189,11 +1411,16 @@ fun main() = application {
             desksState,
             themesTheFloor,
             themes,
+            playersTheFloor,
+            playersMinute,
             playersM3,
             playersFINAL,
             playerBuzzerCurrentPosition,
             playerBuzzerOrder,
+            playerStatesTheFloor.value,
+            scoresTheFloor,
             timerStateM3,
+            currentPlayerM3.value,
             isPreviousQuestionDisplayed,
             answers,
             correctAnswer.value,
@@ -1223,9 +1450,16 @@ fun displayManche(
     isPreviousQuestionDisplayed: Boolean,
 
     //the floor
+    playersTheFloor: List<Pair<Int, PlayerInfoAPI>>,
+    scoresTheFloor: List<TheFloorScore>,
     themesTheFloor: List<ThemeTheFloor>,
     playerStatesTheFloor: MutableState<TheFloorPlayerStates>,
     theFloorStopWatches: Pair<StopWatch, StopWatch>,
+
+    //Minute
+    playersMinute: List<Pair<Int, PlayerInfoAPI>>,
+    minuteStopWatches: SnapshotStateMap<Int, StopWatch>,
+    currentPlayerMinute: Int,
 
     scoresM3: SnapshotStateMap<Int, Int>, //Inter only getScore
     playersM3: List<Pair<Int, PlayerInfoAPI>>,
@@ -1253,12 +1487,13 @@ fun displayManche(
             RoundGameState.M1 -> Res.drawable.titre_manche_1
             RoundGameState.M2 -> Res.drawable.titre_manche_2
             RoundGameState.THE_FLOOR -> Res.drawable.titre_manche_2
+            RoundGameState.MINUTE -> Res.drawable.titre_manche_2 //TODO MINUTE
             RoundGameState.M3 -> Res.drawable.titre_manche_3
             RoundGameState.FINAL -> Res.drawable.titre_manche_finale
         }?.let {
             Image(
                 modifier = Modifier.fillMaxSize(),
-                painter = org.jetbrains.compose.resources.painterResource(it),
+                painter = painterResource(it),
                 contentDescription = ""
             )
         }
@@ -1268,7 +1503,9 @@ fun displayManche(
             RoundGameState.M1, RoundGameState.M2 -> //, RoundGameState.M2 ->
                 App(currentQuestionOfRound as? QuestionM1Data, state, answers, correctAnswer, scores, scoresM2, players, adminAction, desksState, roundState, iChangeUsername, isPreviousQuestionDisplayed, deskButtonHeight, deskHeightUpdate)
             RoundGameState.THE_FLOOR ->
-                AppTheFloor(themesTheFloor, playerStatesTheFloor, timerStateM3, theFloorStopWatches)
+                AppTheFloor(playersTheFloor, scoresTheFloor, themesTheFloor, playerStatesTheFloor, timerStateM3, theFloorStopWatches)
+            RoundGameState.MINUTE ->
+                AppMinute(playersMinute, currentPlayerMinute, desksState, minuteStopWatches, timerStateM3, deskButtonHeight, deskHeightUpdate)
             RoundGameState.M3 ->
                 AppM3(scoresM3, playersM3, adminAction, desksState, iChangeUsername, themes, timerStateM3, mainWindowState, stateM3, currentPlayerM3, deskButtonHeight, deskHeightUpdate, currentQuestionOfRound)
             RoundGameState.FINAL ->

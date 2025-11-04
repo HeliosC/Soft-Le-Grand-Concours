@@ -6,7 +6,6 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.LazyHorizontalGrid
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.text.BasicTextField
@@ -19,9 +18,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import korlibs.math.roundDecimalPlaces
 import org.helios.quizlegrandconcours.IAdminAction
 import org.helios.quizlegrandconcours.api.PlayerInfoAPI
 import org.helios.quizlegrandconcours.model.*
+import org.helios.quizlegrandconcours.rounds.TheFloorPlayerStates
+import org.helios.quizlegrandconcours.rounds.TheFloorScore
 
 val adminButtonStyle = Modifier.padding(2.dp)
 
@@ -36,11 +38,16 @@ fun AdminPanel(
     desksState: SnapshotStateList<DeskState>,
     themesTheFloor: List<ThemeTheFloor>,
     themesM3: List<ThemeWithQuestionsData>,
+    playersTheFloor: List<Pair<Int, PlayerInfoAPI>>,
+    playersMinute: List<Pair<Int, PlayerInfoAPI>>,
     playersM3: List<Pair<Int, PlayerInfoAPI>>,
     playersFINAL: List<Pair<Int, PlayerInfoAPI>>,
     playerBuzzerCurrent: Int,
     playerBuzzerOrder: SnapshotStateList<Int>,
+    playerStatesTheFloor: TheFloorPlayerStates,
+    scoresTheFloor: List<TheFloorScore>,
     timerStateM3: TimerStateM3,
+    currentPlayerM3: Int,
     isPreviousQuestionDisplayed: Boolean,
     mAnswers: List<Char?>,
     correctAnswer: Char,
@@ -53,6 +60,14 @@ fun AdminPanel(
     if (mAnswers.isNotEmpty() || stateM1 == QuizQuestionState.QUESTION_DISPLAYED) {
         answers = mAnswers.toMutableList()
     }
+
+    /** Pair<Id, Pair<Wins, TimeDiff>>*/
+    val playerScoresTheFloor = playersTheFloor.map { (id, _) ->
+        id to (scoresTheFloor.singleOrNull { it.player1 == id } to scoresTheFloor.singleOrNull { it.player2 == id })
+    }.map { (id, scores) -> id to
+            (((scores.first?.timeDiff?.compareTo(0) ?: 0) - (scores.second?.timeDiff?.compareTo(0) ?: 0)) to
+                    ((scores.first?.timeDiff ?: 0f) - (scores.second?.timeDiff ?: 0f)))
+    }.sortedWith(compareBy ({ -it.second.first }, { -it.second.second }))
 
     Column(Modifier) {
         Row {
@@ -79,7 +94,7 @@ fun AdminPanel(
         }
 
         Row {
-            for (round in RoundGameState.entries) {
+            for (round in RoundGameState.entries.filterNot { it == RoundGameState.M2 }) {
                 SmallButton(
                     modifier = adminButtonStyle.weight(1f),
                     onClick = {
@@ -87,7 +102,7 @@ fun AdminPanel(
                             QuizQuestionState.SCORES,
                             QuizQuestionState.PLAYER_ANSWERS_DISPLAYED,
                             QuizQuestionState.QUESTION_DISPLAYED -> {
-                                if (timerStateM3 == TimerStateM3.IDLE) {
+                                if (timerStateM3 != TimerStateM3.START) {
                                     iAdminPanel.changeRound(round)
                                 }
                             }
@@ -109,7 +124,7 @@ fun AdminPanel(
             }
         }
 
-        if (roundState.value == RoundGameState.M3 || roundState.value == RoundGameState.THE_FLOOR) {
+        if (roundState.value == RoundGameState.THE_FLOOR || roundState.value == RoundGameState.MINUTE || roundState.value == RoundGameState.M3) {
             Row {
                 SmallButton(
                     modifier = adminButtonStyle.weight(1f),
@@ -134,6 +149,7 @@ fun AdminPanel(
             val themesToDisplay: List<ITheme> = when (roundState.value) {
                 RoundGameState.THE_FLOOR -> themesTheFloor
                 RoundGameState.M3 -> themesM3
+                RoundGameState.MINUTE -> listOf()
                 else -> return
             }
             LazyVerticalGrid(
@@ -145,7 +161,11 @@ fun AdminPanel(
                             modifier = adminButtonStyle.weight(1f),
                             onClick = { iAdminPanel.selectTheme(themesToDisplay.indexOf(theme)) },
                             colors = ButtonDefaults.buttonColors(
-                                backgroundColor = if (theme.status == ThemeStatus.DISABLED) Color.Gray else Color.Blue,
+                                backgroundColor = when(theme.status) {
+                                    ThemeStatus.IDLE -> Color.Blue
+                                    ThemeStatus.SELECTED -> Color.Green
+                                    ThemeStatus.DISABLED -> Color.Gray
+                                },
                                 contentColor = Color.White
                             )
                         ) {
@@ -163,16 +183,16 @@ fun AdminPanel(
             Row {
                 SmallButton(
                     modifier = adminButtonStyle.weight(1f),
-                    onClick = iAdminPanel::nextQuestion
+                    onClick = iAdminPanel::previousQuestion
                 ) {
-                    Text("Next")
+                    Text("Previous {3}")
                 }
 
                 SmallButton(
                     modifier = adminButtonStyle.weight(1f),
-                    onClick = iAdminPanel::previousQuestion
+                    onClick = iAdminPanel::nextQuestion
                 ) {
-                    Text("Previous")
+                    Text("Next {4}")
                 }
 
                 if (roundState.value == RoundGameState.M2) {
@@ -354,25 +374,55 @@ fun AdminPanel(
             }
         }
 
+        if (roundState.value == RoundGameState.THE_FLOOR || roundState.value == RoundGameState.MINUTE || roundState.value == RoundGameState.M3) {
+            Row {
+                SmallButton(
+                    modifier = adminButtonStyle.weight(1f),
+                    onClick = {
+                        when (roundState.value) {
+                            RoundGameState.THE_FLOOR -> iAdminPanel.onTheFloorCorrectAnswer()
+                            RoundGameState.MINUTE -> iAdminPanel.onMinuteCorrectAnswer()
+                            RoundGameState.M3 -> {
+                                iAdminPanel.increasePlayerScoreM3(currentPlayerM3)
+                                iAdminPanel.nextQuestion()
+                            }
+                            else -> {}
+                        }
+                    }
+                ) {
+                    Text("Correct {1}")
+                }
+
+                SmallButton(
+                    modifier = adminButtonStyle.weight(1f),
+                    onClick = when(roundState.value) {
+                        RoundGameState.THE_FLOOR -> iAdminPanel::onTheFloorSkip
+                        RoundGameState.MINUTE -> iAdminPanel::nextQuestion
+                        RoundGameState.M3 -> iAdminPanel::nextQuestion
+                        else -> return
+                    }
+                ) {
+                    Text("Passe {2}")
+                }
+            }
+        }
+
         if (roundState.value == RoundGameState.THE_FLOOR) {
             Row {
                 SmallButton(
                     modifier = adminButtonStyle.weight(1f),
-                    onClick = iAdminPanel::onTheFloorCorrectAnswer
+                    onClick = { iAdminPanel.onTimerAdd(0, 1) }
                 ) {
-                    Text("Correct")
+                    Text("+ 1s")
                 }
 
                 SmallButton(
                     modifier = adminButtonStyle.weight(1f),
-                    onClick = iAdminPanel::onTheFloorSkip
+                    onClick = { iAdminPanel.onTimerAdd(0, -1) }
                 ) {
-                    Text("PASSE")
+                    Text("- 1 s")
                 }
 
-            }
-
-            Row {
                 SmallButton(
                     modifier = adminButtonStyle.weight(1f),
                     onClick = { iAdminPanel.onTimerAdd(1, 1) }
@@ -386,29 +436,27 @@ fun AdminPanel(
                 ) {
                     Text("- 1 s")
                 }
-
-                SmallButton(
-                    modifier = adminButtonStyle.weight(1f),
-                    onClick = { iAdminPanel.onTimerAdd(2, 1) }
-                ) {
-                    Text("+ 1s")
-                }
-
-                SmallButton(
-                    modifier = adminButtonStyle.weight(1f),
-                    onClick = { iAdminPanel.onTimerAdd(2, -1) }
-                ) {
-                    Text("- 1 s")
-                }
-
             }
         }
 
-        if (roundState.value == RoundGameState.M2 || roundState.value == RoundGameState.M3) {
+        if (roundState.value == RoundGameState.M1 ||
+            roundState.value == RoundGameState.M2 ||
+            roundState.value == RoundGameState.THE_FLOOR ||
+            roundState.value == RoundGameState.MINUTE ||
+            roundState.value == RoundGameState.M3) {
             SmallButton(
                 modifier = adminButtonStyle,
                 onClick = {
                     when(roundState.value) {
+                        RoundGameState.M1 -> {
+                            iAdminPanel.setPlayersTheFloor( //TODO: SET SEEDINGS
+                                playersNotEliminated
+                                    //.filterNot { seedings[it.first] == 0 }
+                                    .sortedWith { (id1, _), (id2, _) ->
+                                        seedings[id1].compareTo(seedings[id2])
+                                    }
+                            )
+                        }
                         RoundGameState.M2 -> {
                             iAdminPanel.setPlayersM3(
                                 playersNotEliminated
@@ -422,6 +470,18 @@ fun AdminPanel(
                                     seedings[id1].compareTo(seedings[id2])
                                 }
                             )
+                        }
+                        RoundGameState.THE_FLOOR -> {
+                            playersWithId.toMap().also { playersWithId ->
+                                iAdminPanel.setPlayersAfterTheFloor(
+                                    playerScoresTheFloor.map {
+                                        it.first to playersWithId[it.first]
+                                    }.filterIsInstance<Pair<Int, PlayerInfoAPI>>() //safe case if playersWithId[it.first] == null (shouldn't happen)
+                                )
+                            }
+                        }
+                        RoundGameState.MINUTE -> {
+                            iAdminPanel.setPlayersAfterMinute(playersMinute.filterNot { desksState[it.first] == DeskState.ELIMINATED })
                         }
                         RoundGameState.M3 -> {
                             iAdminPanel.setPlayersFINAL(
@@ -443,7 +503,10 @@ fun AdminPanel(
             ) {
                 Text(
                     text = when(roundState.value) {
+                        RoundGameState.M1 -> "Generate The Floor seeding"
                         RoundGameState.M2 -> "Generate M3 seeding"
+                        RoundGameState.THE_FLOOR -> "Génerer qualifiés / repéchage"
+                        RoundGameState.MINUTE -> "Ajouter les repéchés"
                         RoundGameState.M3 -> "Generate FINAL seeding"
                         else -> ""
                     }
@@ -497,7 +560,6 @@ fun AdminPanel(
             val weight1 = 0.3f
             val weight2 = 0.7f
 
-
             val playersToShow = when(roundState.value) {
                 RoundGameState.Home, RoundGameState.PODIUM -> emptyList()
                 RoundGameState.M1 -> playersWithId
@@ -508,12 +570,15 @@ fun AdminPanel(
                         playersNotEliminated
                     }
                 }
-                RoundGameState.THE_FLOOR -> playersWithId
+                RoundGameState.THE_FLOOR -> playersTheFloor
+                RoundGameState.MINUTE -> playersMinute
                 RoundGameState.M3 -> {
                     playersM3
                 }
                 RoundGameState.FINAL -> playersFINAL
             }
+
+
 
             itemsIndexed(playersToShow) { index, (id, player) ->
                 Row(Modifier.background(if (index % 2 == 1) Color.White else Color.LightGray)) {
@@ -542,37 +607,40 @@ fun AdminPanel(
                             }
                         }
 
-                        SmallButton(
-                            modifier = adminButtonStyle.weight(1f).border(5.dp, if (desksState[id].isLastBuzzing(roundState.value)) Color.Green else Color.Transparent),
-                            onClick = {
-                                when (roundState.value) {
-                                    RoundGameState.Home, RoundGameState.PODIUM -> {}
-                                    RoundGameState.M1 -> if (stateM1 == QuizQuestionState.SCORES && !isPreviousQuestionDisplayed) iAdminPanel.increasePlayerScore(id, 1)
-                                    RoundGameState.M2 -> iAdminPanel.increasePlayerScore(id)
-                                    RoundGameState.THE_FLOOR -> {}
-                                    RoundGameState.M3 -> iAdminPanel.increasePlayerScoreM3(id)
-                                    RoundGameState.FINAL -> iAdminPanel.increasePlayerScoreFINAL(id, 1)
+                        if (roundState.value in listOf(RoundGameState.M1, RoundGameState.M2, RoundGameState.FINAL)) {
+                            SmallButton(
+                                modifier = adminButtonStyle.weight(1f).border(5.dp, if (desksState[id].isLastBuzzing(roundState.value)) Color.Green else Color.Transparent),
+                                onClick = {
+                                    when (roundState.value) {
+                                        RoundGameState.Home, RoundGameState.PODIUM -> {}
+                                        RoundGameState.M1 -> if (stateM1 == QuizQuestionState.SCORES && !isPreviousQuestionDisplayed) iAdminPanel.increasePlayerScore(id, 1)
+                                        RoundGameState.M2 -> iAdminPanel.increasePlayerScore(id)
+                                        RoundGameState.THE_FLOOR, RoundGameState.MINUTE -> {}
+                                        RoundGameState.M3 -> iAdminPanel.increasePlayerScoreM3(id)
+                                        RoundGameState.FINAL -> iAdminPanel.increasePlayerScoreFINAL(id, 1)
+                                    }
                                 }
+                            ) {
+                                Text("+${if (roundState.value == RoundGameState.M2) iAdminPanel.getPointsToAdd() else 1}")
                             }
-                        ) {
-                           Text("+${if (roundState.value == RoundGameState.M2) iAdminPanel.getPointsToAdd() else 1}")
+
+                            SmallButton(
+                                modifier = adminButtonStyle.weight(1f),
+                                onClick = {
+                                    when (roundState.value) {
+                                        RoundGameState.Home, RoundGameState.PODIUM -> {}
+                                        RoundGameState.M1 -> if (stateM1 == QuizQuestionState.SCORES && !isPreviousQuestionDisplayed) iAdminPanel.decreasePlayerScore(id, 1)
+                                        RoundGameState.M2 -> iAdminPanel.decreasePlayerScore(id)
+                                        RoundGameState.THE_FLOOR, RoundGameState.MINUTE -> {}
+                                        RoundGameState.M3 -> iAdminPanel.decreasePlayerScoreM3(id)
+                                        RoundGameState.FINAL -> iAdminPanel.decreasePlayerScoreFINAL(id, 1)
+                                    }
+                                }
+                            ) {
+                                Text("-${if (roundState.value == RoundGameState.M2) iAdminPanel.getPointsToAdd() else 1}")
+                            }
                         }
 
-                        SmallButton(
-                            modifier = adminButtonStyle.weight(1f),
-                            onClick = {
-                                when (roundState.value) {
-                                    RoundGameState.Home, RoundGameState.PODIUM -> {}
-                                    RoundGameState.M1 -> if (stateM1 == QuizQuestionState.SCORES && !isPreviousQuestionDisplayed) iAdminPanel.decreasePlayerScore(id, 1)
-                                    RoundGameState.M2 -> iAdminPanel.decreasePlayerScore(id)
-                                    RoundGameState.THE_FLOOR -> {}
-                                    RoundGameState.M3 -> iAdminPanel.decreasePlayerScoreM3(id)
-                                    RoundGameState.FINAL -> iAdminPanel.decreasePlayerScoreFINAL(id, 1)
-                                }
-                            }
-                        ) {
-                            Text("-${if (roundState.value == RoundGameState.M2) iAdminPanel.getPointsToAdd() else 1}")
-                        }
 
                         if (roundState.value == RoundGameState.FINAL) {
                             SmallButton(
@@ -624,9 +692,10 @@ fun AdminPanel(
                             }
                         }
 
-                        if (roundState.value == RoundGameState.M2 || roundState.value == RoundGameState.M3) {
+                        if (roundState.value == RoundGameState.M1 || roundState.value == RoundGameState.M2 || roundState.value == RoundGameState.M3) {
                             BasicTextField(
                                 value = when(roundState.value) {
+                                    RoundGameState.M1 -> seedings.getOrElse(id) { 0 }.toString()
                                     RoundGameState.M2 -> seedings.getOrElse(id) { 0 }.toString()
                                     RoundGameState.M3 -> seedingsFINAL.getOrElse(id) { 0 }.toString()
                                     else -> ""
@@ -634,6 +703,11 @@ fun AdminPanel(
                                 onValueChange = { newSeed: String ->
                                     newSeed.toIntOrNull()?.let { newSeedInt ->
                                         when(roundState.value) {
+                                            RoundGameState.M1 -> {
+                                                seedings = seedings.toMutableList().also {
+                                                    it[id] = newSeedInt
+                                                }
+                                            }
                                             RoundGameState.M2 -> {
                                                 seedings = seedings.toMutableList().also {
                                                     it[id] = newSeedInt
@@ -648,6 +722,105 @@ fun AdminPanel(
                                 }
                             )
                         }
+
+                        if (roundState.value == RoundGameState.THE_FLOOR) {
+                            Row(Modifier.fillMaxHeight().align(Alignment.CenterVertically).weight(1f)) {
+                                scoresTheFloor.singleOrNull { it.player1 == id }?.let { score ->
+                                    Text(
+                                        modifier = Modifier.fillMaxHeight().align(Alignment.CenterVertically).weight(1f),
+                                        textAlign = TextAlign.Center,
+                                        text = playersWithId.toMap()[score.player2]?.nickname +
+                                                "\n" + "theme " + (score.theme + 1) +
+                                                "\n" + (score.timeDiff.roundDecimalPlaces(2)).toString()
+
+                                                //score.timeDiff.roundDecimalPlaces(2).toString()
+                                    )
+                                }
+                                Checkbox(
+                                    modifier = Modifier.fillMaxHeight().align(Alignment.CenterVertically).weight(1f),
+                                    checked = playerStatesTheFloor.player1 == id,
+                                    enabled = playerStatesTheFloor.player1 == null || playerStatesTheFloor.player1 == id,
+                                    onCheckedChange = { isChecked ->
+                                        iAdminPanel.onTheFloorSelectPlayer(0, if (isChecked) id else null)
+                                    }
+                                )
+                            }
+
+                            Row(Modifier.fillMaxHeight().align(Alignment.CenterVertically).weight(1f)) {
+                                scoresTheFloor.singleOrNull { it.player2 == id }?.let { score ->
+                                    Text(
+                                        modifier = Modifier.fillMaxHeight().align(Alignment.CenterVertically).weight(1f),
+                                        textAlign = TextAlign.Center,
+                                        text = playersWithId.toMap()[score.player1]?.nickname +
+                                                "\n" + "theme " + (score.theme + 1) +
+                                                "\n" + (-score.timeDiff.roundDecimalPlaces(2)).toString()
+                                    )
+                                }
+                                Checkbox(
+                                    modifier = Modifier.fillMaxHeight().align(Alignment.CenterVertically).weight(1f),
+                                    checked = playerStatesTheFloor.player2 == id,
+                                    enabled = playerStatesTheFloor.player1 != null && (playerStatesTheFloor.player2 == null || playerStatesTheFloor.player2 == id),
+                                    onCheckedChange = { isChecked ->
+                                        iAdminPanel.onTheFloorSelectPlayer(1, if (isChecked) id else null)
+                                    }
+                                )
+                            }
+
+                            Text(
+                                modifier = Modifier.fillMaxHeight().align(Alignment.CenterVertically).weight(1f),
+                                textAlign = TextAlign.Center,
+                                text = (
+                                        (playerScoresTheFloor.indexOfFirst { it.first == id } + 1).toString() +
+
+                                        "\n" + (scoresTheFloor.singleOrNull { it.player1 == id }?.timeDiff?.let { if (it >= 0) "W" else "L" } ?: "-") +
+                                        " / " +
+                                        (scoresTheFloor.singleOrNull { it.player2 == id }?.timeDiff?.let { if (it <= 0) "W" else "L" } ?: "-")) +
+
+                                        "\n" + ((scoresTheFloor.singleOrNull { it.player1 == id }?.timeDiff ?: 0f) -
+                                        (scoresTheFloor.singleOrNull { it.player2 == id }?.timeDiff ?: 0f)).roundDecimalPlaces(2).toString()
+                            )
+                        }
+
+                        if (roundState.value == RoundGameState.MINUTE) {
+                            Row {
+                                SmallButton(
+                                    modifier = adminButtonStyle.weight(1f),
+                                    onClick = { iAdminPanel.onTimerAdd(id, 1) }
+                                ) {
+                                    Text("+ 1s")
+                                }
+
+                                SmallButton(
+                                    modifier = adminButtonStyle.weight(1f),
+                                    onClick = { iAdminPanel.onTimerAdd(id, -1) }
+                                ) {
+                                    Text("- 1 s")
+                                }
+
+                                SmallButton(
+                                    modifier = adminButtonStyle.weight(1f),
+                                    onClick = { iAdminPanel.onMinuteSelectPlayer(id) }
+                                ) {
+                                    Text("Select")
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            if (roundState.value == RoundGameState.THE_FLOOR) {
+                item {
+                    SmallButton(
+                        modifier = adminButtonStyle,//.weight(1f),
+                        onClick = {
+                            println("the floor save round $playerStatesTheFloor")
+                            if (playerStatesTheFloor.player1 != null && playerStatesTheFloor.player2 != null) {
+                                iAdminPanel.onTheFloorAddScore(playerStatesTheFloor.player1, playerStatesTheFloor.player2)
+                            }
+                        }
+                    ) {
+                        Text("SAVE ROUND")
                     }
                 }
             }

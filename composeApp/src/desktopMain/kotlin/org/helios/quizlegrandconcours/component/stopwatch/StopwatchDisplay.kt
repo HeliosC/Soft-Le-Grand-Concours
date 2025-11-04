@@ -79,7 +79,9 @@ fun stopwatchPreview() {
 fun stopwatchPlayer(
     modifier: Modifier = Modifier,
     state: TimerStateM3,
-    stopwatch: StopWatch
+    stopwatch: StopWatch,
+    //fontSize: TextUnit = 42.sp,
+    content: (@Composable BoxScope.() -> Unit)? = null
     /*maxTime: Long,
     timePattern : String,
     onTimeEnd: () -> Unit*/
@@ -93,12 +95,16 @@ fun stopwatchPlayer(
     }*/
 
     Box(modifier = modifier) {
-        Text(
-            text = stopwatch.formattedTime,
-            fontWeight = FontWeight.Bold,
-            fontSize = 42.sp,
-            color = Color.Black
-        )
+        if (content != null) {
+            content()
+        } else {
+            Text(
+                text = stopwatch.formattedTime,
+                fontWeight = FontWeight.Bold,
+                fontSize = 42.sp,
+                color = Color.Black
+            )
+        }
 
         when (state) {
             TimerStateM3.IDLE -> { } //stopwatch.reset()

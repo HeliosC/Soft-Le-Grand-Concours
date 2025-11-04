@@ -3,17 +3,19 @@ package org.helios.quizlegrandconcours.component.stopwatch
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import korlibs.memory.divRound
 import kotlinx.coroutines.*
-import java.time.Instant
-import java.time.LocalDateTime
-import java.time.ZoneId
-import java.time.format.DateTimeFormatter
-import java.util.*
-import kotlin.math.max
+import kotlinx.serialization.Serializable
+import kotlin.math.pow
+import kotlin.math.roundToInt
+import kotlin.time.DurationUnit
+import kotlin.time.toDuration
 
+@Serializable
 class StopWatch(
     private val maxTime: Long = 60_000L,
-    private val timePattern : String = "ss:SS",
+   // private val timePattern : String = "ss:SS",
+    private val format: (seconds: Long, nanoseconds: Int) -> String = { seconds, _ -> seconds.toString() },
     private val onTimerEnd: () -> Unit
 ) {
     var formattedTime by mutableStateOf(formatTime(maxTime))
@@ -21,7 +23,7 @@ class StopWatch(
     private var coroutineScope = CoroutineScope(Dispatchers.Main)
     private var isActive = false
 
-    private var timeMillis = maxTime
+    var timeMillis = maxTime
     private var lastTimestamp = 0L
 
     fun start() {
@@ -34,15 +36,19 @@ class StopWatch(
             while (this@StopWatch.isActive) {
                 delay(10)
                 timeMillis -= System.currentTimeMillis() - lastTimestamp
-                if (timeMillis < 0L) {
-                    timeMillis = 0
-                    pause()
-                    onTimerEnd.invoke()
-                }
+                checkTimerEnd()
 
                 lastTimestamp = System.currentTimeMillis()
                 formattedTime = formatTime(timeMillis)
             }
+        }
+    }
+
+    private fun checkTimerEnd() {
+        if (timeMillis <= 0L) {
+            timeMillis = 0
+            pause()
+            onTimerEnd.invoke()
         }
     }
 
@@ -61,11 +67,26 @@ class StopWatch(
 
     fun addTime(secondsToAdd: Int) {
         timeMillis += secondsToAdd * 1000
+        checkTimerEnd()
+        formattedTime = formatTime(timeMillis)
+    }
+
+    fun setTime(timeMillis: Long) {
+        this.timeMillis = timeMillis
+        checkTimerEnd()
         formattedTime = formatTime(timeMillis)
     }
 
     private fun formatTime(timeMillis: Long): String {
-        val localDateTime = LocalDateTime.ofInstant(
+        val duration = timeMillis.toDuration(DurationUnit.MILLISECONDS)
+
+
+        return duration.toComponents { seconds, nanoseconds ->
+            format.invoke(seconds, nanoseconds)
+            //"$seconds:${formatNanoseconds(nanoseconds, 2)}"
+        }
+
+        /*val localDateTime = LocalDateTime.ofInstant(
             Instant.ofEpochMilli(timeMillis),
             ZoneId.systemDefault()
         )
@@ -73,6 +94,13 @@ class StopWatch(
             timePattern,
             Locale.getDefault()
         )
-        return localDateTime.format(formatter)
+        return localDateTime.format(formatter)*/
+    }
+
+    companion object {
+        fun formatNumber(number: Number, maxInputDigits: Int, outputDigits: Int): String {
+            val fraction = number.toInt().divRound(10.0.pow(maxInputDigits-outputDigits).roundToInt()).toString()
+            return "0".repeat((outputDigits - fraction.length).coerceAtLeast(0)) + fraction
+        }
     }
 }

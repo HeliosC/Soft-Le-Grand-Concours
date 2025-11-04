@@ -12,6 +12,8 @@ interface IAdminAction {
     fun nextQuestion()
     fun previousQuestion()
 
+    fun onTimerAdd(player: Int, seconds: Int)
+
     //Buzzer
     fun nextBuzzer()
     fun previousBuzzer()
@@ -57,6 +59,7 @@ interface IAdminAction {
     fun pauseTimer()
     fun resetTimer()
     fun playerPlayedM3(id: Int)
+
     fun switchStateM3(playerM3: Int)
 
     //FINAL

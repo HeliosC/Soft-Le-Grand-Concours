@@ -67,7 +67,8 @@ fun Desk(
     deskHeightUpdate: Boolean = false,
     withBuzzer: Boolean = false,
     isOnePlayerBuzzing: Boolean = false,
-    hasBuzzersRemaining: Boolean = true
+    hasBuzzersRemaining: Boolean = true,
+    customScreen : (@Composable BoxScope.() -> Unit)? = null
 ) {
     val fontName = FontFamily(org.jetbrains.compose.resources.Font(Res.font.Raleway_Bold))
     val fontScore = FontFamily(org.jetbrains.compose.resources.Font(Res.font.BD_Cartoon_Shout))
@@ -310,40 +311,47 @@ fun Desk(
                             }*/
                         }
 
-                        Button(
-                            modifier = Modifier
-                                .weight(/*if (withBuzzer) 157.89f else */165.36f) //533.95-376.06 //buzz = 157.89 // no =  165,36
-                                .background(color = Color.Transparent)
-                                .onClick(
-                                    matcher = PointerMatcher.mouse(PointerButton.Secondary),
+                        Box(Modifier.weight(165.36f)) {
+                            if (customScreen != null) {
+                                this.customScreen()
+                            } else {
+                                Button(
+                                    modifier = Modifier
+                                        .fillMaxSize()
+                                        //.weight(/*if (withBuzzer) 157.89f else */165.36f) //533.95-376.06 //buzz = 157.89 // no =  165,36
+                                        .background(color = Color.Transparent)
+                                        .onClick(
+                                            matcher = PointerMatcher.mouse(PointerButton.Secondary),
+                                            onClick = {
+                                                onScoreChangedOnDesk.onScoreDecrease(id)
+                                            }
+                                        ).padding(top = 0.dp),
+                                    colors = ButtonDefaults.textButtonColors(Color.Transparent),
+                                    elevation = null,
                                     onClick = {
-                                        onScoreChangedOnDesk.onScoreDecrease(id)
+                                        onScoreChangedOnDesk.onScoreIncrease(id)
                                     }
-                                ).padding(top = 0.dp),
-                            colors = ButtonDefaults.textButtonColors(Color.Transparent),
-                            elevation = null,
-                            onClick = {
-                                onScoreChangedOnDesk.onScoreIncrease(id)
-                            }
-                        ) {
-                            Column(Modifier.onGloballyPositioned {
-                                if (deskHeightUpdate)
-                                    deskButtonHeight.value = it.size.height
-                            }) {
-                                Box(Modifier.weight(0.15f))
+                                ) {
+                                    Column(Modifier.onGloballyPositioned {
+                                        if (deskHeightUpdate)
+                                            deskButtonHeight.value = it.size.height
+                                    }) {
+                                        Box(Modifier.weight(0.15f))
 
-                                Text(
-                                    modifier = Modifier.weight(0.85f).background(color = Color.Transparent), //.scale(buttonHeight / 69f),
-                                    text = (if (gameState == QuizQuestionState.PLAYER_ANSWERS_DISPLAYED || gameState == QuizQuestionState.CORRECT_ANSWER_DISPLAYED) {
-                                        answer ?: ""
-                                    } else {
-                                        score
-                                    }).toString(),
-                                    color = Color.Black,
-                                    fontSize = TextUnit(45f * deskButtonHeight.value / 69, TextUnitType.Sp), //69 = calibration for 1080p in M1
-                                    fontFamily = fontScore,
-                                    textAlign = TextAlign.Center
-                                )
+                                        Text(
+                                            modifier = Modifier.weight(0.85f).background(color = Color.Transparent), //.scale(buttonHeight / 69f),
+                                            text = (if (gameState == QuizQuestionState.PLAYER_ANSWERS_DISPLAYED || gameState == QuizQuestionState.CORRECT_ANSWER_DISPLAYED) {
+                                                answer ?: ""
+                                            } else {
+                                                score
+                                            }).toString(),
+                                            color = Color.Black,
+                                            fontSize = TextUnit(45f * deskButtonHeight.value / 69, TextUnitType.Sp), //69 = calibration for 1080p in M1
+                                            fontFamily = fontScore,
+                                            textAlign = TextAlign.Center
+                                        )
+                                    }
+                                }
                             }
                         }
 
@@ -393,6 +401,8 @@ enum class DeskState(
     CORRECT_ANSWER(Color(0xFF00CE7A)),
     WRONG_ANSWER(Color(0xFFB70009)),
 
+    NOT_PLAYING(IDLE.color, WRONG_ANSWER.color, blackTint = 0.2f),
+
     ELIMINATED(IDLE.color, WRONG_ANSWER.color, blackTint = 0.6f),
 
     FIRST_BUZZING(IDLE.color, CORRECT_ANSWER.color),
@@ -405,7 +415,7 @@ enum class DeskState(
 
     fun isBuzzing() = when(this) {
         FIRST_BUZZING, SECOND_BUZZING -> true
-        IDLE, CORRECT_ANSWER, WRONG_ANSWER, ELIMINATED, FIRST_BUZZ_USED, ALL_BUZZ_USED -> false
+        IDLE, CORRECT_ANSWER, WRONG_ANSWER, NOT_PLAYING, ELIMINATED, FIRST_BUZZ_USED, ALL_BUZZ_USED -> false
     }
 
     fun isLastBuzzing(state: RoundGameState) =
@@ -418,7 +428,7 @@ enum class DeskState(
 
     fun isInABuzzingOrientedState() = when(this) {
         FIRST_BUZZING, SECOND_BUZZING, FIRST_BUZZ_USED, ALL_BUZZ_USED -> true
-        IDLE, CORRECT_ANSWER, WRONG_ANSWER, ELIMINATED -> false
+        IDLE, CORRECT_ANSWER, WRONG_ANSWER, NOT_PLAYING, ELIMINATED -> false
     }
 }
 
