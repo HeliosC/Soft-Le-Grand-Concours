@@ -56,6 +56,13 @@ data class QuestionClassicData(
         "$n - $question" +
             (answer?.let { "\n\n-> $it" } ?: "") +
             (info?.let { "\n\n-> $it" } ?: "")
+
+    constructor(n: Int, data: QuestionClassicJson): this(
+        n = n,
+        question = data.question,
+        info = data.info,
+        answer = data.answer
+    )
 }
 
 
@@ -64,13 +71,14 @@ data class QuestionClassicData(
 @Serializable
 data class ThemeWithQuestionsJson(
     val theme: String,
-    val questions: List<QuestionAndAnswerJson>
+    val questions: List<QuestionClassicJson>
 )
 
 @Serializable
-data class QuestionAndAnswerJson(
+data class QuestionClassicJson(
     val question: String,
-    val answer: String
+    val answer: String,
+    val info: String? = null
 )
 
 interface ITheme {
@@ -133,7 +141,6 @@ enum class ThemeTheFloorType {
     Photos, Texte
 }
 
-@Serializable
 data class ThemeTheFloor(
     override val theme: String,
     override val status: ThemeStatus,
@@ -205,7 +212,6 @@ data class QuestionTheFloorData (
                 (clue?.let { "\n\n$it" } ?: "")
 }
 
-@Serializable
 sealed interface TheFloorQuestionType {
     //val answer: T
 

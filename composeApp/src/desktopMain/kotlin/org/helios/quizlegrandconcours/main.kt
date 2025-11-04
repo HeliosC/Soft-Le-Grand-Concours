@@ -525,10 +525,29 @@ fun main() = application {
                             DataServerSaved(
                                 nCurrentQuestion = currentQuestion?.n,
                                 playersData = data,
+                                theFloor = TheFloorDataServerSaved(
+                                    players = playersTheFloor.map { it.first },
+                                    scores = scoresTheFloor.toList(),
+                                    themes = themesTheFloor.map {
+                                        ThemeDataServerSaved(status = it.status, n = it.n)
+                                    },
+                                    playerStates = playerStatesTheFloor.value,
+                                    playerStopWatches = theFloorStopWatches.first.timeMillis to theFloorStopWatches.second.timeMillis,
+                                    state = theFloorState.value
+                                ),
+                                minute = MinuteDataServerSaved(
+                                    players = playersMinute.map {
+                                        MinutePlayerDataServerSaved(it.first, minuteStopWatches[it.first]?.timeMillis  ?: 0)
+                                    },
+                                    currentPlayer = currentPlayerMinute.value
+                                )
+                                ,
                                 playersM3Data = dataM3,
                                 playersFINALData = dataFINAL,
-                                desksState,
-                                themes
+                                desksState = desksState,
+                                themes = themes.map {
+                                    ThemeDataServerSaved(status = it.status, n = it.n)
+                                }
                             )
                         )
                     }.toResource()
@@ -607,8 +626,38 @@ fun main() = application {
 
                         response.data.themes.forEachIndexed { id, theme ->
                             themes = themes.toMutableList().also {
-                                it[id] = it[id].copy(status = theme.status)
+                                it[id] = it[id].copy(status = theme.status, n = theme.n)
                             }
+                        }
+
+                        //the floor
+                        response.data.theFloor.let { savedData ->
+                            playersTheFloor = savedData.players.map { it to players[it] }
+                            scoresTheFloor.clear()
+                            savedData.scores.toMutableStateList().forEach {
+                                scoresTheFloor.add(it)
+                            }
+                            themesTheFloor = themesTheFloor.mapIndexed { index, themeTheFloor ->
+                                themeTheFloor.copy(
+                                    n = savedData.themes[index].n,
+                                    status = savedData.themes[index].status
+                                )
+                            }
+                            playerStatesTheFloor.value = savedData.playerStates
+                            theFloorStopWatches.first.setTime(savedData.playerStopWatches.first)
+                            theFloorStopWatches.second.setTime(savedData.playerStopWatches.second)
+                            theFloorState.value = savedData.state
+                        }
+
+                        //minute
+                        response.data.minute.let { savedData ->
+                            playersMinute = savedData.players.map { it.player to players[it.player] }
+
+                            savedData.players.forEach { playerData ->
+                                minuteStopWatches[playerData.player] = getMinutePlayerStopwatch(playerData.player)
+                                minuteStopWatches[playerData.player]?.setTime (playerData.stopWatch)
+                            }
+                            currentPlayerMinute.value = savedData.currentPlayer
                         }
                     }
                 }
