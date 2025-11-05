@@ -1198,12 +1198,9 @@ fun main() = application {
 
             playersMinute.forEach { (id, player) ->
                 minuteStopWatches[id] = getMinutePlayerStopwatch(id)
-
-                desksState[id] = DeskState.NOT_PLAYING
             }
 
             currentPlayerMinute.value = playersMinute.first().first
-            desksState[currentPlayerMinute.value] = DeskState.IDLE
 
             timerStateM3 = TimerStateM3.IDLE
         }
@@ -1217,16 +1214,6 @@ fun main() = application {
                     onMinutePlayerEliminated(id)
                 }
             )
-        }
-
-        override fun onMinuteCorrectAnswer() {
-            if (timerStateM3 == TimerStateM3.START) {
-                val currentPlayer = currentPlayerMinute.value
-                minuteSkipToNextPlayer()
-                desksState[currentPlayer] = DeskState.CORRECT_ANSWER
-
-                nextQuestion()
-            }
         }
 
         fun onMinutePlayerEliminated(id: Int) {
@@ -1260,8 +1247,7 @@ fun main() = application {
 
         override fun onMinuteSelectPlayer(id: Int) {
             if (desksState[id] != DeskState.ELIMINATED) {
-                desksState[currentPlayerMinute.value] = DeskState.NOT_PLAYING
-                playersMinute.filter { desksState[it.first] == DeskState.CORRECT_ANSWER }.forEach { (id, _) ->
+                playersMinute.filter { desksState[it.first] != DeskState.ELIMINATED }.forEach { (id, _) ->
                     desksState[id] = DeskState.NOT_PLAYING
                 }
 
@@ -1270,8 +1256,20 @@ fun main() = application {
             }
         }
 
+        override fun onMinuteCorrectAnswer() {
+            if (timerStateM3 == TimerStateM3.START) {
+                val currentPlayer = currentPlayerMinute.value
+                minuteSkipToNextPlayer()
+                desksState[currentPlayer] = DeskState.CORRECT_ANSWER
+
+                nextQuestion()
+            }
+        }
+
         override fun setPlayersAfterMinute(players: List<Pair<Int, PlayerInfoAPI>>) {
-            playersM3 = playersM3 + players.sortedByDescending { minuteStopWatches[it.first]?.timeMillis ?: 0 }
+            playersM3 = playersM3.take(RoundGameState.THE_FLOOR.qualified) + players.sortedByDescending { minuteStopWatches[it.first]?.timeMillis ?: 0 }.take(RoundGameState.MINUTE.qualified)
+        }
+
 
         override fun onTimerAdd(player: Int, seconds: Int) {
             when (roundState.value) {
