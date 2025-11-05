@@ -6,18 +6,12 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.wrapContentHeight
-import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.material.Button
 import androidx.compose.material.ButtonDefaults
 import androidx.compose.material.Text
-import androidx.compose.material.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
@@ -27,9 +21,8 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.TextUnitType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import org.helios.quizlegrandconcours.IAdminAction
 import org.helios.quizlegrandconcours.icons.getThemeButtonImage
-import org.helios.quizlegrandconcours.model.ThemeWithQuestionsData
+import org.helios.quizlegrandconcours.model.ITheme
 import quizlegrandconcours.composeapp.generated.resources.Raleway_Bold
 import quizlegrandconcours.composeapp.generated.resources.Res
 
@@ -40,20 +33,22 @@ enum class ThemeStatus(val color: Color, val blackTint: Boolean = false) {
 }
 
 @Composable
-fun RowScope.ThemeButton(
-    theme: ThemeWithQuestionsData,
-    themes: List<ThemeWithQuestionsData>,
-    adminAction: IAdminAction,
+fun ThemeButton(
+    theme: ITheme,
+    widthRatio: Float? = null,
+    textUnit: TextUnit? = null,
+    onClick: (ITheme) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Box(modifier.weight(1f)
-        //.fillMaxHeight(1f)
-        .aspectRatio(385.74f/125.78f, true)
-        .align(Alignment.CenterVertically).border(1.dp, Color.Transparent)) {
+    Box(modifier
+        .aspectRatio(widthRatio ?: (385.74f / 125.78f), true)
+        //.weight(1f)
+        //.align(Alignment.CenterVertically).border(1.dp, Color.Transparent)
+    ) {
 
         Image(
             modifier = Modifier.fillMaxSize(),
-            imageVector = getThemeButtonImage(theme.status),
+            imageVector = getThemeButtonImage(theme.status, customWidthRatio = widthRatio),
             contentDescription = null
         )
 
@@ -67,7 +62,7 @@ fun RowScope.ThemeButton(
                     colors = ButtonDefaults.textButtonColors(Color.Transparent),
                     contentPadding = PaddingValues(vertical = 0.dp),
                     elevation = null,
-                    onClick = { adminAction.selectTheme(themes.indexOf(theme)) }
+                    onClick = { onClick.invoke(theme) }
                 ) {
                     Text(
                         theme.theme,
@@ -75,7 +70,7 @@ fun RowScope.ThemeButton(
                         color = Color.Black,
                         fontFamily = fontTheme,
                         textAlign = TextAlign.Center,
-                        fontSize = TextUnit(34f, TextUnitType.Sp),
+                        fontSize = textUnit ?: TextUnit(34f, TextUnitType.Sp),
                         fontWeight = FontWeight.Bold,
                         lineHeight = 34.sp,
                         maxLines = 2
@@ -85,6 +80,5 @@ fun RowScope.ThemeButton(
             }
             Box(Modifier.weight(125.78f - 84.42f - 30f))
         }
-
     }
 }
