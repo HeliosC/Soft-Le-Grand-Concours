@@ -39,16 +39,18 @@ interface IAdminAction {
 
     //THE FLOOR
     fun setPlayersTheFloor(players: List<Pair<Int, PlayerInfoAPI>>)
+    fun onTheFloorSelectPlayer(theFloorPlayer: Int, id: Int, isChecked: Boolean)
+    fun theFloorSwitchToDuel()
+    fun theFloorSwitchState()
     fun onTheFloorCorrectAnswer()
     fun onTheFloorSkip()
     fun onTheFloorAddScore(player1: Int, player2: Int)
-    fun onTheFloorSelectPlayer(theFloorPlayer: Int, id: Int?)
     fun setPlayersAfterTheFloor(players: List<Pair<Int, PlayerInfoAPI>>)
 
     //MINUTE
+    fun onMinuteSelectPlayer(id: Int)
     fun onMinuteCorrectAnswer()
     fun setPlayersAfterMinute(players: List<Pair<Int, PlayerInfoAPI>>)
-    fun onMinuteSelectPlayer(id: Int)
 
     //M3
     fun setPlayersM3(players: List<Pair<Int, PlayerInfoAPI>>)
@@ -59,7 +61,6 @@ interface IAdminAction {
     fun pauseTimer()
     fun resetTimer()
     fun playerPlayedM3(id: Int)
-
     fun switchStateM3(playerM3: Int)
 
     //FINAL

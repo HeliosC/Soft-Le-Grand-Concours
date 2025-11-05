@@ -68,6 +68,7 @@ import org.helios.quizlegrandconcours.component.stopwatch.StopWatch
 import org.helios.quizlegrandconcours.model.*
 import org.helios.quizlegrandconcours.model.ITheme.Companion.changeSelectedTheme
 import org.helios.quizlegrandconcours.rounds.*
+import org.helios.quizlegrandconcours.rounds.TheFloorScore.Companion.isLocked
 import org.helios.quizlegrandconcours.util.Buzzer
 import org.helios.quizlegrandconcours.util.DataFileManager
 import org.helios.quizlegrandconcours.util.NewBuzzData
@@ -1012,29 +1013,34 @@ fun main() = application {
             print("PLAYERS THE FLOOR $players")
         }
 
-        fun setTheFloorNextQuestion(onHasNextQuestion: () -> Unit) {
-            themesTheFloor.indexOfFirst { it.status == ThemeStatus.SELECTED }.takeIf { it != -1 }?.let { index ->
-                themesTheFloor = themesTheFloor.toMutableList().also { themes ->
-                    themes[index] = themes[index].copy(n = themes[index].n + 1)
+        override fun onTheFloorSelectPlayer(theFloorPlayer: Int, id: Int, isChecked: Boolean) {
+            playerStatesTheFloor.value = playerStatesTheFloor.value.copy(
+                players = playerStatesTheFloor.value.players.toMutableList().also {
+                    it[theFloorPlayer] = if (isChecked) id else null
                 }
+            )
 
-                println("THE FLOOR SKIP " + themesTheFloor[index].n + " " + themesTheFloor[index].questions.size)
-                //Si plus d'images dispo
-                if (themesTheFloor[index].n >= themesTheFloor[index].questions.size) {
-                    timerStateM3 = TimerStateM3.END
-
-                    playerStatesTheFloor.value = playerStatesTheFloor.value.copy(
-                        states = if (theFloorStopWatches.first.timeMillis > theFloorStopWatches.second.timeMillis) {
-                            listOf(TheFloorPlayerState.ANSWERED, TheFloorPlayerState.BLOCKED)
-                        } else {
-                            listOf(TheFloorPlayerState.BLOCKED, TheFloorPlayerState.ANSWERED)
+            when(theFloorPlayer) {
+                0 -> {
+                    if (isChecked) {
+                        playersTheFloor.filter {
+                            desksState[it.first] != DeskState.ELIMINATED &&
+                                    desksState[it.first] != DeskState.LOCKED
+                        }.forEach { (id, _) ->
+                            desksState[id] = DeskState.NOT_PLAYING
                         }
-                    )
-
-                    //timerStateM3 = TimerStateM3.PAUSE
-
-                } else {
-                    onHasNextQuestion.invoke()
+                        desksState[id] = DeskState.IDLE
+                    } else {
+                        playersTheFloor.filter {
+                            desksState[it.first] != DeskState.ELIMINATED &&
+                                    desksState[it.first] != DeskState.LOCKED
+                        }.forEach { (id, _) ->
+                            desksState[id] = DeskState.IDLE
+                        }
+                    }
+                }
+                1 -> {
+                    desksState[id] = if (isChecked) DeskState.IDLE else DeskState.NOT_PLAYING
                 }
             }
         }
@@ -1095,31 +1101,41 @@ fun main() = application {
             }
         }
 
-        override fun onTimerAdd(player: Int, seconds: Int) {
-            when (roundState.value) {
-                RoundGameState.THE_FLOOR -> {
-                    when (player) {
-                        0 -> { theFloorStopWatches.first.addTime(seconds) }
-                        1 -> { theFloorStopWatches.second.addTime(seconds) }
-                    }
+        fun setTheFloorNextQuestion(onHasNextQuestion: () -> Unit) {
+            themesTheFloor.indexOfFirst { it.status == ThemeStatus.SELECTED }.takeIf { it != -1 }?.let { index ->
+                themesTheFloor = themesTheFloor.toMutableList().also { themes ->
+                    themes[index] = themes[index].copy(n = themes[index].n + 1)
                 }
 
-                RoundGameState.MINUTE -> {
-                    minuteStopWatches[player]?.addTime(seconds)
+                //Si plus d'images dispo
+                if (themesTheFloor[index].n >= themesTheFloor[index].questions.size) {
+                    timerStateM3 = TimerStateM3.END
 
-                    if ((minuteStopWatches[player]?.timeMillis ?: 0) > 0 && desksState[player] == DeskState.ELIMINATED) {
-                        desksState[player] = DeskState.NOT_PLAYING
-                    }
+                    playerStatesTheFloor.value = playerStatesTheFloor.value.copy(
+                        states = if (theFloorStopWatches.first.timeMillis > theFloorStopWatches.second.timeMillis) {
+                            listOf(TheFloorPlayerState.ANSWERED, TheFloorPlayerState.BLOCKED)
+                        } else {
+                            listOf(TheFloorPlayerState.BLOCKED, TheFloorPlayerState.ANSWERED)
+                        }
+                    )
+
+                    //timerStateM3 = TimerStateM3.PAUSE
+
+                } else {
+                    onHasNextQuestion.invoke()
                 }
-                else -> {}
             }
-
         }
 
-        override fun onTheFloorSelectPlayer(theFloorPlayer: Int, id: Int?) {
-            playerStatesTheFloor.value = playerStatesTheFloor.value.copy(
-                players = playerStatesTheFloor.value.players.toMutableList().also { it[theFloorPlayer] = id }
-            )
+        override fun theFloorSwitchToDuel() {
+            theFloorState.value = StateTheFloor.DUEL
+        }
+
+        override fun theFloorSwitchState() {
+            theFloorState.value = when (theFloorState.value) {
+                StateTheFloor.OVERVIEW -> StateTheFloor.DUEL
+                StateTheFloor.DUEL -> StateTheFloor.OVERVIEW
+            }
         }
 
         override fun onTheFloorAddScore(player1: Int, player2: Int) {
@@ -1129,23 +1145,42 @@ fun main() = application {
             }
 
             themesTheFloor.indexOfFirst { it.status == ThemeStatus.SELECTED }.takeIf { it != -1 }?.let { theme ->
-                scoresTheFloor.add(TheFloorScore(
-                    player1,
-                    player2,
-                    (theFloorStopWatches.first.timeMillis - theFloorStopWatches.second.timeMillis)/1000f,
-                    theme
-                ))
+                scoresTheFloor.add(
+                    TheFloorScore(
+                        player1,
+                        player2,
+                        (theFloorStopWatches.first.timeMillis - theFloorStopWatches.second.timeMillis) / 1000f,
+                        theme
+                    )
+                )
 
-                playerStatesTheFloor.value = playerStatesTheFloor.value.copy(players = listOf(null, null))
-                themesTheFloor.indexOfFirst { it.status == ThemeStatus.SELECTED }.takeIf { it != -1 }?.let { index ->
-                    themesTheFloor = themesTheFloor.toMutableList().also { themes ->
-                        themes[index] = themes[index].copy(status = ThemeStatus.DISABLED)
-                    }
+                playerStatesTheFloor.value = playerStatesTheFloor.value.copy(
+                    players = listOf(null, null),
+                    states = listOf(TheFloorPlayerState.IDLE, TheFloorPlayerState.IDLE)
+                )
+
+                themesTheFloor = themesTheFloor.toMutableList().also { themes ->
+                    themes[theme] = themes[theme].copy(status = ThemeStatus.DISABLED)
                 }
-                resetTimer()
-            }
 
-            //println("THE FLOOR SCORE " + scoresTheFloor)
+                resetTimer()
+
+                if (scoresTheFloor.isLocked(player1)) {
+                    desksState[player1] = DeskState.LOCKED
+                }
+                if (scoresTheFloor.isLocked(player2)) {
+                    desksState[player2] = DeskState.LOCKED
+                }
+
+                playersTheFloor.filter {
+                    desksState[it.first] != DeskState.ELIMINATED &&
+                            desksState[it.first] != DeskState.LOCKED
+                }.forEach { (id, _) ->
+                    desksState[id] = DeskState.IDLE
+                }
+
+                theFloorState.value = StateTheFloor.OVERVIEW
+            }
         }
 
         override fun setPlayersAfterTheFloor(players: List<Pair<Int, PlayerInfoAPI>>) {
@@ -1237,6 +1272,25 @@ fun main() = application {
 
         override fun setPlayersAfterMinute(players: List<Pair<Int, PlayerInfoAPI>>) {
             playersM3 = playersM3 + players.sortedByDescending { minuteStopWatches[it.first]?.timeMillis ?: 0 }
+
+        override fun onTimerAdd(player: Int, seconds: Int) {
+            when (roundState.value) {
+                RoundGameState.THE_FLOOR -> {
+                    when (player) {
+                        0 -> { theFloorStopWatches.first.addTime(seconds) }
+                        1 -> { theFloorStopWatches.second.addTime(seconds) }
+                    }
+                }
+
+                RoundGameState.MINUTE -> {
+                    minuteStopWatches[player]?.addTime(seconds)
+
+                    if ((minuteStopWatches[player]?.timeMillis ?: 0) > 0 && desksState[player] == DeskState.ELIMINATED) {
+                        desksState[player] = DeskState.NOT_PLAYING
+                    }
+                }
+                else -> {}
+            }
         }
     }
 
@@ -1386,6 +1440,7 @@ fun main() = application {
                 themesTheFloor,
                 playerStatesTheFloor,
                 theFloorStopWatches,
+                theFloorState.value,
                 playersMinute,
                 minuteStopWatches,
                 currentPlayerMinute.value,
@@ -1446,6 +1501,7 @@ fun main() = application {
                     themesTheFloor,
                     playerStatesTheFloor,
                     theFloorStopWatches,
+                    theFloorState.value,
                     playersMinute,
                     minuteStopWatches,
                     currentPlayerMinute.value,
@@ -1541,6 +1597,7 @@ fun displayManche(
     themesTheFloor: List<ThemeTheFloor>,
     playerStatesTheFloor: MutableState<TheFloorPlayerStates>,
     theFloorStopWatches: Pair<StopWatch, StopWatch>,
+    theFloorState: StateTheFloor,
 
     //Minute
     playersMinute: List<Pair<Int, PlayerInfoAPI>>,
@@ -1589,7 +1646,7 @@ fun displayManche(
             RoundGameState.M1, RoundGameState.M2 -> //, RoundGameState.M2 ->
                 App(currentQuestionOfRound as? QuestionM1Data, state, answers, correctAnswer, scores, scoresM2, players, adminAction, desksState, roundState, iChangeUsername, isPreviousQuestionDisplayed, deskButtonHeight, deskHeightUpdate)
             RoundGameState.THE_FLOOR ->
-                AppTheFloor(playersTheFloor, scoresTheFloor, themesTheFloor, playerStatesTheFloor, timerStateM3, theFloorStopWatches)
+                AppTheFloor(playersTheFloor, desksState, scoresTheFloor, themesTheFloor, playerStatesTheFloor, timerStateM3, theFloorStopWatches, theFloorState, adminAction, deskButtonHeight, deskHeightUpdate)
             RoundGameState.MINUTE ->
                 AppMinute(playersMinute, currentPlayerMinute, desksState, minuteStopWatches, timerStateM3, deskButtonHeight, deskHeightUpdate)
             RoundGameState.M3 ->

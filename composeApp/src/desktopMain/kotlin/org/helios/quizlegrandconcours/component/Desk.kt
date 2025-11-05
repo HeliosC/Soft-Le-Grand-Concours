@@ -402,6 +402,7 @@ enum class DeskState(
     WRONG_ANSWER(Color(0xFFB70009)),
 
     NOT_PLAYING(IDLE.color, WRONG_ANSWER.color, blackTint = 0.2f),
+    LOCKED(IDLE.color, WRONG_ANSWER.color, blackTint = 0.4f),
 
     ELIMINATED(IDLE.color, WRONG_ANSWER.color, blackTint = 0.6f),
 
@@ -415,7 +416,7 @@ enum class DeskState(
 
     fun isBuzzing() = when(this) {
         FIRST_BUZZING, SECOND_BUZZING -> true
-        IDLE, CORRECT_ANSWER, WRONG_ANSWER, NOT_PLAYING, ELIMINATED, FIRST_BUZZ_USED, ALL_BUZZ_USED -> false
+        IDLE, CORRECT_ANSWER, WRONG_ANSWER, NOT_PLAYING, LOCKED, ELIMINATED, FIRST_BUZZ_USED, ALL_BUZZ_USED -> false
     }
 
     fun isLastBuzzing(state: RoundGameState) =
@@ -428,7 +429,7 @@ enum class DeskState(
 
     fun isInABuzzingOrientedState() = when(this) {
         FIRST_BUZZING, SECOND_BUZZING, FIRST_BUZZ_USED, ALL_BUZZ_USED -> true
-        IDLE, CORRECT_ANSWER, WRONG_ANSWER, NOT_PLAYING, ELIMINATED -> false
+        IDLE, CORRECT_ANSWER, WRONG_ANSWER, NOT_PLAYING, LOCKED, ELIMINATED -> false
     }
 }
 

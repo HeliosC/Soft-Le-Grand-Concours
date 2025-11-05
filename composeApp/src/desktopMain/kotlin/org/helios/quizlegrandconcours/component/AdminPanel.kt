@@ -741,7 +741,7 @@ fun AdminPanel(
                                     checked = playerStatesTheFloor.player1 == id,
                                     enabled = playerStatesTheFloor.player1 == null || playerStatesTheFloor.player1 == id,
                                     onCheckedChange = { isChecked ->
-                                        iAdminPanel.onTheFloorSelectPlayer(0, if (isChecked) id else null)
+                                        iAdminPanel.onTheFloorSelectPlayer(0, id, isChecked)
                                     }
                                 )
                             }
@@ -761,7 +761,7 @@ fun AdminPanel(
                                     checked = playerStatesTheFloor.player2 == id,
                                     enabled = playerStatesTheFloor.player1 != null && (playerStatesTheFloor.player2 == null || playerStatesTheFloor.player2 == id),
                                     onCheckedChange = { isChecked ->
-                                        iAdminPanel.onTheFloorSelectPlayer(1, if (isChecked) id else null)
+                                        iAdminPanel.onTheFloorSelectPlayer(1, id, isChecked)
                                     }
                                 )
                             }
@@ -811,16 +811,32 @@ fun AdminPanel(
 
             if (roundState.value == RoundGameState.THE_FLOOR) {
                 item {
-                    SmallButton(
-                        modifier = adminButtonStyle,//.weight(1f),
-                        onClick = {
-                            println("the floor save round $playerStatesTheFloor")
-                            if (playerStatesTheFloor.player1 != null && playerStatesTheFloor.player2 != null) {
-                                iAdminPanel.onTheFloorAddScore(playerStatesTheFloor.player1, playerStatesTheFloor.player2)
-                            }
+                    Row {
+                        SmallButton(
+                            modifier = adminButtonStyle.weight(1f),
+                            onClick = iAdminPanel::theFloorSwitchToDuel
+                        ) {
+                            Text("GO DUEL")
                         }
-                    ) {
-                        Text("SAVE ROUND")
+
+                        SmallButton(
+                            modifier = adminButtonStyle.weight(1f),
+                            onClick = iAdminPanel::theFloorSwitchState
+                        ) {
+                            Text("SWITCH")
+                        }
+
+                        SmallButton(
+                            modifier = adminButtonStyle.weight(1f),
+                            onClick = {
+                                println("the floor save round $playerStatesTheFloor")
+                                if (playerStatesTheFloor.player1 != null && playerStatesTheFloor.player2 != null) {
+                                    iAdminPanel.onTheFloorAddScore(playerStatesTheFloor.player1, playerStatesTheFloor.player2)
+                                }
+                            }
+                        ) {
+                            Text("SAVE ROUND")
+                        }
                     }
                 }
             }
