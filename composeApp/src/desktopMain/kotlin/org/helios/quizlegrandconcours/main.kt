@@ -122,19 +122,12 @@ fun main() = application {
     var playerStatesTheFloor = remember { mutableStateOf(TheFloorPlayerStates()) }
 
     var themesTheFloor by remember { mutableStateOf<List<ThemeTheFloor>>(listOf()) }
-    val theFloorDir = File("src/commonMain/composeResources/files/TheFloor/Images")
+    val theFloorDir = File("src/commonMain/composeResources/files/TheFloor/Images" + if (TEST_DATA) "-test" else "")
     val theFloorImages: TheFloorImageBitmaps = remember(theFloorDir) {
         theFloorDir.listFiles()?.filter { it.isDirectory }?.associate { themesDir ->
-            themesDir.name to (themesDir.listFiles()?.filter { !it.isDirectory }
-
-                ?.take(10) //TODO REMOVE
-
-                ?.associate { file ->
-                println(file.name)
+            themesDir.name to (themesDir.listFiles()?.filter { !it.isDirectory }?.associate { file ->
                 file.nameWithoutExtension to loadImageBitmap(file.inputStream())
             } ?: emptyMap())
-        }.also {
-            println("THE FLOOR IMAGES $it")
         }
     } ?: emptyMap()
 
@@ -260,43 +253,34 @@ fun main() = application {
                 is ResultCall.Error -> {
                     println("GET PLAYERS ERROR " + playersResponse.exception)
 
-
-
-                    players = mockedPlayers.map { it.second }
-
                     if (TEST_DATA) {
-                        val testData = mutableListOf<PlayerInfoAPI>()
-                        testData.addAll(listOf(
-                            PlayerInfoAPI("Helios", null), PlayerInfoAPI("Helios 2", null), PlayerInfoAPI("Helios 3", null),
-                            PlayerInfoAPI("Helios 4", null), PlayerInfoAPI("Helios 5", null)))
-                        players = testData
-                        playersM3 = testData.subList(0,5).mapIndexed { index, playerInfoAPI -> index to playerInfoAPI }
-                        playersFINAL = testData.subList(0,3).mapIndexed { index, playerInfoAPI -> index to playerInfoAPI }
+                        players = mockedPlayers.map { it.second }
+                        playersM3 = mockedPlayers.subList(0,5)
+                        playersFINAL = mockedPlayers.subList(0,3)
                     }
                 }
                 is ResultCall.Success -> {
                     println("GET PLAYERS SUCCESS " + playersResponse.data)
 
                     if (TEST_DATA) {
-                        val testData = mutableListOf<PlayerInfoAPI>()
+                        val testData = mutableListOf<Pair<Int, PlayerInfoAPI>>()
 
-                        for (i in 1..4)
-                            testData.addAll(playersResponse.data.mapIndexed { _, playerInfoAPI ->
-                                playerInfoAPI.copy(nickname = playerInfoAPI.nickname.split(" ")[0] + i)
+                        for (i in 1..3)
+                            testData.addAll(playersResponse.data.mapIndexed { id, playerInfoAPI ->
+                                id to playerInfoAPI.copy(nickname = playerInfoAPI.nickname.split(" ")[0] + i)
                             })
-                        players = testData//.toMutableStateList()
-                        playersM3 = testData.subList(0,5).mapIndexed { index, playerInfoAPI -> index to playerInfoAPI }
-                        playersFINAL = testData.subList(0,3).mapIndexed { index, playerInfoAPI -> index to playerInfoAPI }
+                        players = testData.map { it.second }
+                        playersM3 = testData.subList(0,5)
+                        playersFINAL = testData.subList(0,3)
                     } else {
                         players = playersResponse.data
-                        players = mockedPlayers.map { it.second } //TODO REMOVE
                     }
                 }
             }
         }
     }
 
-    var questions: Iterator<QuestionM1Data> by remember { mutableStateOf(listOf<QuestionM1Data>().iterator()) }
+    var questionsQCM: Iterator<QuestionM1Data> by remember { mutableStateOf(listOf<QuestionM1Data>().iterator()) }
     var currentQuestion by remember { mutableStateOf<QuestionM1Data?>(null) }
 
     var questionsM2 by remember { mutableStateOf(listOf<QuestionClassicData>()) }
@@ -309,31 +293,31 @@ fun main() = application {
     var questionsFINAL by remember { mutableStateOf(listOf<QuestionClassicData>()) }
     var currentQuestionFINAL by remember { mutableStateOf(0) }
 
-    if (currentQuestion == null && !questions.hasNext()) {
+    if (currentQuestion == null && !questionsQCM.hasNext()) {
         coroutineScope.launch {
             println("GET QUESTIONS")
 
             val questionFileSuffix = if (TEST_DATA) "-test" else ""
-            questions =
-                DataFileManager.loadList<QuestionJsonData>("files/questions$questionFileSuffix.json")
+            questionsQCM =
+                DataFileManager.loadList<QuestionQCMJsonData>("files/questions/questions-QCM$questionFileSuffix.json")
                     .mapIndexed { index, questionJsonData ->
-                        QuestionM1Data(questionJsonData, index + 1)
+                        QuestionM1Data.from(questionJsonData, index + 1)
                     }.iterator()
 
-            /*questionsM2 = DataFileManager.loadList<String>("files/questionsM2$questionFileSuffix.json").mapIndexed { index, question ->
+            /*questionsM2 = DataFileManager.loadList<String>("files/questions/questionsM2$questionFileSuffix.json").mapIndexed { index, question ->
                 QuestionClassicData(index + 1, question, null, null)
             }*/
 
-            themes = DataFileManager.loadList<ThemeWithQuestionsJson>("files/questionsM3$questionFileSuffix.json").map {
+            themes = DataFileManager.loadList<ThemeWithQuestionsJson>("files/questions/questions-Theme$questionFileSuffix.json").map {
                 ThemeWithQuestionsData(it)
             }
 
-            questionsMinute = DataFileManager.loadList<QuestionClassicJson>("files/questionsMinute$questionFileSuffix.json").mapIndexed { index, question ->
+            questionsMinute = DataFileManager.loadList<QuestionClassicJson>("files/questions/questions-Minute$questionFileSuffix.json").shuffled().mapIndexed { index, question ->
                 QuestionClassicData(index + 1, question)
             }
 
-            questionsFINAL = DataFileManager.loadList<String>("files/questionsFINAL$questionFileSuffix.json").mapIndexed { index, question ->
-                QuestionClassicData(index + 1, question, null, null)
+            questionsFINAL = DataFileManager.loadList<QuestionClassicJson>("files/questions/questions-Final$questionFileSuffix.json").shuffled().mapIndexed { index, question ->
+                QuestionClassicData(index + 1, question)
             }
 
             themesTheFloor = DataFileManager.loadList<ThemeTheFloorJson>("files/TheFloor/theFloor$questionFileSuffix.json").mapIndexed { index, theme ->
@@ -592,9 +576,9 @@ fun main() = application {
                     is ResultCall.Success -> {
                         println("RETRIEVE currentQuestion $currentQuestion --- response ${response.data.nCurrentQuestion}")
                         for (k in (currentQuestion?.n ?: 0) until (response.data.nCurrentQuestion ?: 0) - 1) {
-                            questions.next()
+                            questionsQCM.next()
                         }
-                        currentQuestion = questions.next()
+                        currentQuestion = questionsQCM.next()
 
                         val data = response.data.playersData
                         println("DATA RETRIEVED")
@@ -710,8 +694,8 @@ fun main() = application {
         }
 
         override fun displayNextM1Question() {
-            if (state.value == QuizQuestionState.SCORES && questions.hasNext() && !isPreviousQuestionDisplayed) {
-                currentQuestion = questions.next()
+            if (state.value == QuizQuestionState.SCORES && questionsQCM.hasNext() && !isPreviousQuestionDisplayed) {
+                currentQuestion = questionsQCM.next()
                 state.value = QuizQuestionState.QUESTION_DISPLAYED
             }
         }
@@ -1300,6 +1284,7 @@ fun main() = application {
 
         override fun setPlayersAfterMinute(players: List<Pair<Int, PlayerInfoAPI>>) {
             playersM3 = playersM3.take(RoundGameState.THE_FLOOR.qualified) + players.sortedByDescending { minuteStopWatches[it.first]?.timeMillis ?: 0 }.take(RoundGameState.MINUTE.qualified)
+            println(playersM3.size)
         }
 
 

@@ -8,7 +8,7 @@ interface IQuestionData {
     val n: Int
     val question: String
     val info: String?
-    val answer: String?
+    val answer: String
 
     fun toAdminPanelDisplay(): String
 }
@@ -24,25 +24,33 @@ data class QuestionM1Data(
     val url: String? = null,
     val imageType: QuestionImageType,
     override val info: String?,
-    override val answer: String?
+    override val answer: String
 ): IQuestionData {
-    constructor(data: QuestionJsonData, nQuestion: Int): this(
-        nQuestion,
-        data.question,
-        data.a,
-        data.b,
-        data.c,
-        data.d,
-        data.url,
-        data.imageType ?: QuestionImageType.NONE,
-        data.info,
-        null
-    )
+    companion object {
+        fun from(data: QuestionQCMJsonData, nQuestion: Int): QuestionM1Data {
+            val shuffledAnswers = data.answers.shuffled()
+
+            return QuestionM1Data(
+                nQuestion,
+                data.question,
+                shuffledAnswers[0],
+                shuffledAnswers[1],
+                shuffledAnswers[2],
+                shuffledAnswers[3],
+                data.url,
+                data.imageType ?: QuestionImageType.NONE,
+                data.info,
+                data.answer
+            )
+        }
+    }
+
 
     override fun toAdminPanelDisplay(): String =
         "$n - $question" +
-            (answer?.let { "\n\n-> $it" } ?: "") +
-            (info?.let { "\n\n-> $it" } ?: "")
+                answer.let { "\n\n-> $it" } +
+                (info?.let { "\n\n-> $it" } ?: "")
+
 }
 
 @Serializable
@@ -50,12 +58,12 @@ data class QuestionClassicData(
     override val n: Int,
     override val question: String,
     override val info: String?,
-    override val answer: String?
+    override val answer: String
 ): IQuestionData {
     override fun toAdminPanelDisplay(): String =
         "$n - $question" +
-            (answer?.let { "\n\n-> $it" } ?: "") +
-            (info?.let { "\n\n-> $it" } ?: "")
+                answer.let { "\n\n-> $it" } +
+                (info?.let { "\n\n-> $it" } ?: "")
 
     constructor(n: Int, data: QuestionClassicJson): this(
         n = n,
@@ -78,7 +86,8 @@ data class ThemeWithQuestionsJson(
 data class QuestionClassicJson(
     val question: String,
     val answer: String,
-    val info: String? = null
+    val info: String? = null,
+    val theme: String? = null
 )
 
 interface ITheme {
@@ -126,7 +135,7 @@ data class ThemeWithQuestionsData(
         data.theme,
         ThemeStatus.IDLE,
         0,
-        data.questions.mapIndexed { index, question ->
+        data.questions.shuffled().mapIndexed { index, question ->
             QuestionClassicData(index + 1, question.question, null, question.answer)
         }
     )
@@ -169,11 +178,7 @@ data class ThemeTheFloor(
         data.type,
         data.info,
         0,
-        data.images.shuffled().sortedBy { it.difficulty }.filter { image ->
-
-            data.type == ThemeTheFloorType.Texte || bitmaps.getValue(data.folder).containsKey(image.name) //TODO REMOVE
-
-        }.mapIndexed { index, image ->
+        data.images.shuffled().sortedBy { it.difficulty }.mapIndexed { index, image ->
             QuestionTheFloorData(
                 n = index + 1,
                 imageQuestion = when (data.type){

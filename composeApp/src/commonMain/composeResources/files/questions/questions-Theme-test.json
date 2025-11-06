@@ -3,64 +3,66 @@
     "theme": "Animaux",
     "questions": [
       {
-        "question": "Quel organe respiratoire de nombreux animaux aquatiques leur permet d’absorber l’oxygène dissout dans l’eau ?",
-        "answer": "branchies / ouies"
+        "question": "Ceci est une première question ?",
+        "theme": "Art et Littérature",
+        "answer": "(Frida) Kahlo",
+        "info": "info de fou"
       },
       {
-        "question": "Comment appelle-t-on le petit du sanglier ?",
+        "question": "Ceci est une 2e question ?",
         "answer": "Marcassin"
       },
       {
-        "question": "De quel animal la hase est-elle la femelle ?",
+        "question": "Encore une question ? ?",
         "answer": "lièvre"
       },
       {
-        "question": "Quel grand mammifère ruminant à la toison épaisse est originaire des hauts plateaux du Tibet ?",
+        "question": "Pret a travailler ?",
         "answer": "Yack"
       },
       {
-        "question": "Quels animaux constituent un élevage ovin ?",
+        "question": "zeioruh iozehruizeph zuih gzui hiuz  ?",
         "answer": "Mouton"
       },
       {
-        "question": "Quel grand singe à pelage roux a un nom signifiant “homme des bois” en malais ?",
-        "answer": "Oran-outan"
+        "question": "Ceci est une première question ?",
+        "answer": "branchies / ouies"
       },
       {
-        "question": "Au canada, sous quel autre nom connait-on le renne ?",
-        "answer": "caribou"
+        "question": "Ceci est une 2e question ?",
+        "answer": "Marcassin"
       },
       {
-        "question": "Quel mammifère marin, du grec signifiant “petite oreille”, est voisin du phoque ?",
-        "answer": "otarie"
+        "question": "Encore une question ? ?",
+        "answer": "lièvre"
       },
       {
-        "question": "Quel nom porte un regroupement de flamant roses ?",
-        "answer": "flamboyance"
+        "question": "Pret a travailler ?",
+        "answer": "Yack"
       },
       {
-        "question": "Quel cri pousse la grenouille ?",
-        "answer": "coassement"
+        "question": "zeioruh iozehruizeph zuih gzui hiuz  ?",
+        "answer": "Mouton"
       },
       {
-        "question": "Quel mammifère semi-aquatique d’amérique du sud est le plus gros des rongeurs ?",
-        "answer": "Capybara / grand cabiaï"
+        "question": "Ceci est une première question ?",
+        "answer": "branchies / ouies"
       },
       {
-        "question": "Quel animal possèdant une queue en forme de spatule et appartenant à de l’ordre des siréniens est surnomé “vache de mer” ?",
-        "answer": "Lamantin"
+        "question": "Ceci est une 2e question ?",
+        "answer": "Marcassin"
       },
       {
-        "question": "Quel poisson vivant en bande dans les eaux douces d’amazonie peut dévorer des animaux de grandes tailles grace à ses dents ?",
-        "answer": "piranha"
+        "question": "Encore une question ? ?",
+        "answer": "lièvre"
       },
       {
-        "question": "Quel mammifère ongulé d’Afrique porte un nom signifiant “cheval du fleuve” en grec ?",
-        "answer": "hippopotamme"
+        "question": "Pret a travailler ?",
+        "answer": "Yack"
       },
       {
-        "question": "Avec quel petit instrument immite-t-on le cri des animaux pour les attirer ?",
-        "answer": "Apo / pipo"
+        "question": "zeioruh iozehruizeph zuih gzui hiuz  ?",
+        "answer": "Mouton"
       }
     ]
   },
@@ -256,6 +258,136 @@
       {
         "question": "Quelle tarte à aux oignon et olives noires, est une spécialité de la ville de Nice ?",
         "answer": "pissaladière"
+      }
+    ]
+  },
+  {
+    "theme": "Géographie",
+    "questions": [
+      {
+        "question": "De quel département la ville de Lille est-elle la préfecture ?",
+        "answer": "Le Nord"
+      },
+      {
+        "question": "Quelle colline de sable, située dans le bassin d’Arcachon, est la plus haut dune d’Europe ?",
+        "answer": "Dune du Pilat"
+      },
+      {
+        "question": "Sur quelle île, célèbre pour ses vestiges mégalithiques, a-t-on découvert d’impressionnantes statues nommées Moai ?",
+        "answer": "Ile de Paques"
+      },
+      {
+        "question": "Dans quel pays se trouve le massif armoricain ?",
+        "answer": "France"
+      },
+      {
+        "question": "Quel volcan de Tanzanie constitue le point culminant de l’Afrique ?",
+        "answer": "Kilimandjaro "
+      },
+      {
+        "question": "Quel est le nom de la plus vaste région française ?",
+        "answer": "La Nouvelle Aquitaine"
+      },
+      {
+        "question": "Quelle chaîne de montagne s’étendant sur 1200 km traverse 8 pays d’europe ?",
+        "answer": " alpes"
+      },
+      {
+        "question": "Dans quelle ville française se trouve la place Stanislas ?",
+        "answer": "Nancy"
+      },
+      {
+        "question": "Quel bras de mer sépare l'Espagne du Maroc, en reliant l’océan Atlantique à la mer Méditerranée ?",
+        "answer": "Détroit de Gibraltar"
+      },
+      {
+        "question": "Comment se nomme le plus grand lac d’Ecosse, dans lequel vivrait un monstre légendaire ?",
+        "answer": "Loch Ness"
+      },
+      {
+        "question": "Quelle chaîne de montagne, culminant à l'aconcagua en Argentine, est la plus haute d’amérique ?",
+        "answer": "cordillère des andes"
+      },
+      {
+        "question": "Avec l’Euphrate, quel autre fleuve délimite la mésopotamie“ ?",
+        "answer": "Tigre"
+      },
+      {
+        "question": "Quelle mer du proche-orient sépare les côtes africaines de celles d'Arabie ?",
+        "answer": "La mer Rouge"
+      },
+      {
+        "question": "Quel grand désert d’Asie se partage entre la Mongolie et la Chine ?",
+        "answer": "désert de Gobi"
+      },
+      {
+        "question": "Quel port situé sur la mer Égée est le principal port d’Athène ?",
+        "answer": "Pirée"
+      }
+    ]
+  },
+  {
+    "theme": "Science et Médecine",
+    "questions": [
+      {
+        "question": "Quel liquide représente en moyenne 60 % du poids du corps humain ?",
+        "answer": "eau"
+      },
+      {
+        "question": "Quel scientifique italien à été condamné par le tribunal de l’inquisition pour avoir affirmé que la Terre n’était pas au centre de l’Univers ?",
+        "answer": "Galilée"
+      },
+      {
+        "question": "Quelle expression familière, également appelée horripilation, désigne l’érection des poils ?",
+        "answer": "chair de poule "
+      },
+      {
+        "question": "En avion, quel mot souvent employé au pluriel désigne les perturbations provoquées par les trous d’air ?",
+        "answer": "turbulences"
+      },
+      {
+        "question": "Comment qualifie-t-on une migraine accompagnée phénomène visuels, comme des taches brillantes ?",
+        "answer": "ophtalmique"
+      },
+      {
+        "question": "Quel phénomène physique, par lequel des atomes se désintègrent, à été étudié par Marie et Pierre Curie ?",
+        "answer": " Radioactivité"
+      },
+      {
+        "question": "Quel neurotransmetteur, souvent appelé “hormone du plaisir” sécrète-t-on quand on fait du sport ou en scrollant les réseaux ?",
+        "answer": "Dopamine"
+      },
+      {
+        "question": "Quel est le plus petit nombre impair de 3 chiffres ?",
+        "answer": "101"
+      },
+      {
+        "question": "Quelle affection de la région lombaire est familièrement appelée “mal de dos”, “tours de rein” ?",
+        "answer": "lombalgie, lumbago"
+      },
+      {
+        "question": "Quel hormone hypoglycémiante peut provoquer un diabète sucré lorsqu’elle est insuffisamment sécrétée ?",
+        "answer": "l’insuline"
+      },
+      {
+        "question": "Comment appelle-t-on les tissus qui rattachent les muscles aux os ?",
+        "answer": "tendons"
+      },
+      {
+        "question": "En astronomie, quel mot désigne la courbe décrite par une planète autour du soleil“ ?",
+        "answer": "orbite"
+      },
+      {
+        "question": "Quel soin dentaire permet d’éliminer le dépôt accumulé sur les dents ?",
+        "answer": "détartrage"
+      },
+      {
+        "question": "Comment nomme-t-on un polygone à 7 côtés ?",
+        "answer": "heptagone"
+      },
+      {
+        "question": "Quel spécialiste médical, l'abréviation ORL désigne-t-elle ?",
+        "answer": "oto rhino laryngologiste"
       }
     ]
   },

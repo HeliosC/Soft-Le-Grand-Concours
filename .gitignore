@@ -16,3 +16,10 @@ captures
 !*.xcodeproj/project.xcworkspace/
 !*.xcworkspace/contents.xcworkspacedata
 **/xcshareddata/WorkspaceSettings.xcsettings
+
+# Questions
+/composeApp/src/commonMain/composeResources/files/questions2024/
+/composeApp/src/commonMain/composeResources/files/questions/
+/composeApp/src/commonMain/composeResources/files/TheFloor/Images/
+/composeApp/src/commonMain/composeResources/files/TheFloor/Images-test/
+/composeApp/src/commonMain/composeResources/files/TheFloor/theFloor.json

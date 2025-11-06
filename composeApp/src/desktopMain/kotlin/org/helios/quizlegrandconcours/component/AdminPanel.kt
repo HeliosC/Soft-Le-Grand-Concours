@@ -449,9 +449,9 @@ fun AdminPanel(
                 onClick = {
                     when(roundState.value) {
                         RoundGameState.M1 -> {
-                            iAdminPanel.setPlayersTheFloor( //TODO: SET SEEDINGS
+                            iAdminPanel.setPlayersTheFloor(
                                 playersNotEliminated
-                                    //.filterNot { seedings[it.first] == 0 }
+                                    .filterNot { seedings[it.first] == 0 }
                                     .sortedWith { (id1, _), (id2, _) ->
                                         seedings[id1].compareTo(seedings[id2])
                                     }
@@ -462,11 +462,6 @@ fun AdminPanel(
                                 playersNotEliminated
                                     .filterNot { seedings[it.first] == 0 }
                                     .sortedWith { (id1, _), (id2, _) ->
-                                    /* if (seedings[id1] * seedings[id2] == 0) {
-                                        -1
-                                    } else {
-                                        1
-                                    } * */
                                     seedings[id1].compareTo(seedings[id2])
                                 }
                             )
@@ -488,11 +483,6 @@ fun AdminPanel(
                                 playersNotEliminated
                                     .filterNot { (seedingsFINAL[it.first] ?: 0) == 0 }
                                     .sortedWith { (id1, _), (id2, _) ->
-                                    /*if ((seedingsFINAL[id1] ?:0).times(seedingsFINAL[id2] ?:0) == 0) {
-                                        -1
-                                    } else {
-                                        1
-                                    } * */
                                     (seedingsFINAL[id1] ?: 0).compareTo((seedingsFINAL[id2] ?: 0))
                                 }
                             )
