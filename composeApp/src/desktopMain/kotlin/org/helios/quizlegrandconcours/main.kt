@@ -422,7 +422,11 @@ fun main() = application {
     println(playerBuzzerOrder.toList())
     getPlayerBuzzerCurrentID()?.let { id ->
         val buzzNumber = playerBuzzerOrder.subList(0, playerBuzzerCurrentPosition + 1).count { it == id }
-        desksState[id] = if (buzzNumber == 1) DeskState.FIRST_BUZZING else DeskState.SECOND_BUZZING
+        when (roundState.value) {
+            RoundGameState.M2 -> desksState[id] = DeskState.LAST_BUZZING
+            RoundGameState.FINAL -> desksState[id] = if (buzzNumber < FinalConst.MAX_BUZZER_PER_PLAYER) DeskState.FIRST_BUZZING else DeskState.LAST_BUZZING
+            else -> {}
+        }
     }
 
     //Edit DeskState depending on buzzers
@@ -436,7 +440,7 @@ fun main() = application {
                     if (roundState.value == RoundGameState.M2) {
                         desksState[id] = DeskState.ALL_BUZZ_USED
                     } else if (roundState.value == RoundGameState.FINAL) {
-                        if (subList.count { it == id } == 1) {
+                        if (subList.count { it == id } < FinalConst.MAX_BUZZER_PER_PLAYER) {
                             desksState[id] = DeskState.FIRST_BUZZ_USED
                         } else {
                             desksState[id] = DeskState.ALL_BUZZ_USED
@@ -670,7 +674,7 @@ fun main() = application {
             println("NEXT BUZZ")
             println("playerBuzzerId ${playerBuzzerWebsiteId.toList()}")
 
-            if (roundState.value == RoundGameState.FINAL && playerBuzzerOrder.count { it == getPlayerBuzzerCurrentID() } < 2) {
+            if (roundState.value == RoundGameState.FINAL && playerBuzzerOrder.count { it == getPlayerBuzzerCurrentID() } < FinalConst.MAX_BUZZER_PER_PLAYER) {
 
                 //val playerBuzzId = playerBuzzerId.entries.find { it.value == players[playerBuzzerCurrent].nickname }?.key
                 val playerNickname = players.getOrNull(getPlayerBuzzerCurrentID() ?: -1)?.nickname
@@ -1311,7 +1315,7 @@ fun main() = application {
 
     val onKeyEvent: (KeyEvent) -> Boolean =  {
         if (it.type == KeyEventType.KeyDown) {
-            if (roundState.value == RoundGameState.THE_FLOOR || roundState.value == RoundGameState.MINUTE || roundState.value == RoundGameState.M3) {
+            if (roundState.value == RoundGameState.THE_FLOOR || roundState.value == RoundGameState.MINUTE || roundState.value == RoundGameState.M3 || roundState.value == RoundGameState.FINAL) {
                 when(it.key) {
                     //Correct answer
                     Key.One -> {
@@ -1321,6 +1325,14 @@ fun main() = application {
                             RoundGameState.M3 -> {
                                 adminAction.increasePlayerScoreM3(currentPlayerM3.value)
                                 adminAction.nextQuestion()
+                            }
+                            RoundGameState.FINAL -> {
+                                getPlayerBuzzerCurrentID()?.let { buzzerId ->
+                                    val buzzNumber = playerBuzzerOrder.subList(0, playerBuzzerCurrentPosition + 1).count { id -> id == buzzerId }
+                                    adminAction.increasePlayerScoreFINAL(buzzerId, if (buzzNumber < FinalConst.MAX_BUZZER_PER_PLAYER) 2 else 1)
+
+                                    adminAction.clearBuzzers()
+                                }
                             }
                             else -> {}
                         }
@@ -1333,6 +1345,7 @@ fun main() = application {
                             RoundGameState.THE_FLOOR -> adminAction.onTheFloorSkip()
                             RoundGameState.MINUTE -> adminAction.nextQuestion()
                             RoundGameState.M3 -> adminAction.nextQuestion()
+                            RoundGameState.FINAL -> adminAction.nextBuzzer()
                             else -> {}
                         }
                         true
@@ -1346,12 +1359,7 @@ fun main() = application {
 
                     //Next question (THE_FLOOR, MINUTE)
                     Key.Four -> {
-                        when (roundState.value) {
-                            RoundGameState.THE_FLOOR -> adminAction.nextQuestion()
-                            RoundGameState.MINUTE -> adminAction.nextQuestion()
-                            RoundGameState.M3 -> adminAction.nextQuestion()
-                            else -> {}
-                        }
+                        adminAction.nextQuestion()
                         true
                     }
 

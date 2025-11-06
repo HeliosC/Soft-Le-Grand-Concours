@@ -7,6 +7,6 @@ enum class RoundGameState(val title: String, val qualified: Int = Int.MAX_VALUE)
     THE_FLOOR("THE FLOOR", 6),
     MINUTE("MINUTE", 2),
     M3("Manche 3"),
-    FINAL("FINALE"),
+    FINAL("FINALE", 4),
     PODIUM("Podium")
 }

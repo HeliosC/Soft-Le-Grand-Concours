@@ -21,7 +21,6 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.input.pointer.PointerButton
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.TextStyle
@@ -36,6 +35,7 @@ import org.helios.quizlegrandconcours.icons.getPupitreBuzzerSvg
 import org.helios.quizlegrandconcours.icons.getPupitreSvg
 import org.helios.quizlegrandconcours.model.QuizQuestionState
 import org.helios.quizlegrandconcours.model.RoundGameState
+import org.helios.quizlegrandconcours.rounds.FinalConst
 import org.helios.quizlegrandconcours.util.ColorUtil
 import org.jetbrains.compose.resources.InternalResourceApi
 import quizlegrandconcours.composeapp.generated.resources.BD_Cartoon_Shout
@@ -408,27 +408,27 @@ enum class DeskState(
 
     FIRST_BUZZING(IDLE.color, CORRECT_ANSWER.color),
     FIRST_BUZZ_USED(IDLE.color, Color(0xFFFF9700)),
-    SECOND_BUZZING(IDLE.color, Color(0xFFFFBE57)),
+    LAST_BUZZING(IDLE.color, Color(0xFFFFBE57)),
     ALL_BUZZ_USED(IDLE.color, WRONG_ANSWER.color, blackTint = 0.2f);
 
     val colorWithFilter = ColorUtil.applyBlackFilter(color, blackTint)
     val buzzColorWithFilter = ColorUtil.applyBlackFilter(buzzedColor, blackTintBuzzer)
 
     fun isBuzzing() = when(this) {
-        FIRST_BUZZING, SECOND_BUZZING -> true
+        FIRST_BUZZING, LAST_BUZZING -> true
         IDLE, CORRECT_ANSWER, WRONG_ANSWER, NOT_PLAYING, LOCKED, ELIMINATED, FIRST_BUZZ_USED, ALL_BUZZ_USED -> false
     }
 
     fun isLastBuzzing(state: RoundGameState) =
         state == RoundGameState.M2 && this == FIRST_BUZZING ||
-                state == RoundGameState.FINAL && this == SECOND_BUZZING
+                state == RoundGameState.FINAL && this == LAST_BUZZING
 
     fun hasBuzzersRemaining(state: RoundGameState) =
         state == RoundGameState.M2 && this in listOf(IDLE) ||
-                state == RoundGameState.FINAL && this in listOf(IDLE, FIRST_BUZZING, FIRST_BUZZ_USED)
+                state == RoundGameState.FINAL && (this == IDLE || (FinalConst.MAX_BUZZER_PER_PLAYER > 1 && this in listOf(IDLE, FIRST_BUZZING, FIRST_BUZZ_USED))) //removable if last_buzzer ok
 
     fun isInABuzzingOrientedState() = when(this) {
-        FIRST_BUZZING, SECOND_BUZZING, FIRST_BUZZ_USED, ALL_BUZZ_USED -> true
+        FIRST_BUZZING, LAST_BUZZING, FIRST_BUZZ_USED, ALL_BUZZ_USED -> true
         IDLE, CORRECT_ANSWER, WRONG_ANSWER, NOT_PLAYING, LOCKED, ELIMINATED -> false
     }
 }

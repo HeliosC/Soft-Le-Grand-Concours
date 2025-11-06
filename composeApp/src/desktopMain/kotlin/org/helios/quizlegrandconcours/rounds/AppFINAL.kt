@@ -24,6 +24,10 @@ import org.helios.quizlegrandconcours.util.repeatElementHorizontally
 import org.helios.quizlegrandconcours.util.verticalGrid1Layer
 import org.jetbrains.compose.ui.tooling.preview.Preview
 
+object FinalConst {
+    const val MAX_BUZZER_PER_PLAYER = 1
+}
+
 //const val RATIO_TO_1080 = 1.33f
 @Composable
 @Preview
@@ -77,55 +81,13 @@ fun AppFINAL(
                     }
                 }
 
-                val deskOnLine1 = 3
-                val maxDeskOnLine = 7
+                val deskOnLine1 = RoundGameState.FINAL.qualified
 
                 verticalGrid1Layer {
-                    repeatElementHorizontally(deskOnLine1, 4) { index ->
+                    repeatElementHorizontally(deskOnLine1, deskOnLine1 + 1) { index ->
                         getDesk(index)
                     }
                 }
-
-                /*Box(modifier.fillMaxSize()) {
-                    val elementWeight = 0.5f
-                    Column {
-                        Box(Modifier.weight((1-elementWeight)/2))
-
-                        Row(Modifier.weight(elementWeight).background(Color.Transparent)) {
-                            element.invoke(this)
-                        }
-
-                        Box(Modifier.weight((1-elementWeight)/2))
-                    }
-                }*/
-
-                /*var nDesk = 0
-                Column {
-                    Box(Modifier.weight(22f))
-                    Box(Modifier.weight(78f)) {
-                        Row {
-                            Box(Modifier.weight(2f))
-                            repeat(3) {
-                                if (players.size > nDesk) {
-                                    Desk(
-                                        modifier = deskModifier.weight(1f),
-                                        id = players[nDesk].first,
-                                        score = scores[players[nDesk].first] ?: 0,
-                                        answer = null,
-                                        onScoreChangedOnDesk = onScoreChangeOnDesk,
-                                        correctAnswer = 'X',
-                                        gameState = QuizQuestionState.SCORES,
-                                        player = players[nDesk].second,
-                                        deskState = desksState[nDesk],
-                                        iChangeUsername = iChangeUsername
-                                    )
-                                    nDesk++
-                                }
-                            }
-                            Box(Modifier.weight(2f))
-                        }
-                    }
-                }*/
             }
             Box(Modifier.weight(0.5f))
         }
