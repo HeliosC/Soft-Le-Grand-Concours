@@ -329,7 +329,7 @@ fun AppM3(
                     val horizontalOffset = 0.05f
                     Box(Modifier.weight(horizontalOffset))
                     Row(Modifier.weight(1f - 2 * horizontalOffset).border(1.dp, Color.Transparent)) {
-                        repeatElementHorizontally(themes.size, themes.size) { index ->
+                        repeatElementHorizontally(players.size, themes.size) { index ->
                             getDesk(index)
                         }
                     }

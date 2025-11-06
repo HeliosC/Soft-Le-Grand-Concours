@@ -106,7 +106,7 @@ fun Podium(
                 )
             }
 
-            //if (playerM2Ordered.size > 5) {
+            if (allPlayers.size > 5) {
                 Row(Modifier.align(Alignment.BottomCenter).padding(horizontal = 100.dp).padding(bottom = 100.dp).border(1.dp, Color.Transparent)) {
                     for ((id, _) in allPlayers.subList(5, allPlayers.size)) {
                         if (id <= players.lastIndex) { //because score is filled with 0 if players != max players (20)
@@ -118,7 +118,7 @@ fun Podium(
                         }
                     }
                 }
-            //}
+            }
         }
     }
 }
