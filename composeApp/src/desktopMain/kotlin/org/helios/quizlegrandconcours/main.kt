@@ -949,10 +949,38 @@ fun main() = application {
 
             isTransitioning = true
 
-            if (round == RoundGameState.FINAL) {
-                for((id, _) in playersM3) {
-                    desksState[id] = DeskState.IDLE
+            when (round) {
+                RoundGameState.M1 -> {
+                    players.filterIndexed { id, _ -> desksState[id] != DeskState.ELIMINATED }.forEachIndexed { id, _ ->
+                        desksState[id] = DeskState.IDLE
+                    }
                 }
+                RoundGameState.THE_FLOOR -> {
+                    playersTheFloor.filter { desksState[it.first] != DeskState.ELIMINATED }.forEach { (id, _) ->
+                        desksState[id] = DeskState.IDLE
+                    }
+                }
+                RoundGameState.MINUTE -> {
+                    playersMinute.filter { desksState[it.first] != DeskState.ELIMINATED }.forEach { (id, _) ->
+                        desksState[id] = DeskState.IDLE
+                    }
+                }
+                RoundGameState.M3 -> {
+                    playersM3.filter { desksState[it.first] != DeskState.ELIMINATED && desksState[it.first] != DeskState.ALL_BUZZ_USED }.forEach { (id, _) ->
+                        desksState[id] = DeskState.IDLE
+                    }
+                }
+                RoundGameState.FINAL -> { //why ?
+                    playersFINAL.filter { desksState[it.first] != DeskState.ELIMINATED }.forEach { (id, _) ->
+                        desksState[id] = DeskState.IDLE
+                    }
+
+                    //why ?
+                    /*for((id, _) in playersM3) {
+                        desksState[id] = DeskState.IDLE
+                    }*/
+                }
+                else -> {}
             }
 
             /*coroutineScope.launch {
