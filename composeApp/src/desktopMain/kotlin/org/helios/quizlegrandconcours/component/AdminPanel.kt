@@ -148,7 +148,7 @@ fun AdminPanel(
                 else -> return
             }
             LazyVerticalGrid(
-                columns = GridCells.Fixed(6)
+                columns = GridCells.Fixed(4)
             ) {
                 for (theme in themesToDisplay) {
                     item {

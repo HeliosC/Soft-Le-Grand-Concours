@@ -134,9 +134,16 @@ fun AppTheFloor(
                         modifier = Modifier.weight(0.23f).fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceEvenly,
                         verticalArrangement = Arrangement.SpaceEvenly,
-                        rows = GridCells.Fixed(3)
+                        rows = GridCells.Fixed(themes.size / 4)
                     ) {
-                        themes.forEach { theme ->
+                        val themesMirrored = mutableListOf<ThemeTheFloor>().also {
+                            for (column in 0 until (themes.size/3)) {
+                                for (row in 0 until (themes.size/4)) {
+                                    it.add(themes[column + row * themes.size/3])
+                                }
+                            }
+                        }
+                        themesMirrored.forEach { theme ->
                             item {
                                 ThemeButton(
                                     theme = theme,
@@ -144,10 +151,6 @@ fun AppTheFloor(
                                     textUnit = 18.sp,
                                     onClick = { adminAction.selectTheme(themes.indexOf(theme)) },
                                     modifier = Modifier
-                                    //.offset(offset.x, offset.y)
-                                    //.scale(if (id == currentTheme) themeScaleAnim else 1f)
-                                    //.alpha(if (id == currentTheme) 1f else fadeAnim)
-                                    //.zIndex(if (id == currentTheme) 1f else 0f)
                                 )
                             }
                         }
