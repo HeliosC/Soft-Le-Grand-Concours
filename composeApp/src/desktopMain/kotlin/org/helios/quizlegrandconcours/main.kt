@@ -74,6 +74,7 @@ import org.helios.quizlegrandconcours.util.DataFileManager
 import org.helios.quizlegrandconcours.util.NewBuzzData
 import org.helios.quizlegrandconcours.util.RemoveAllBuzzData
 import org.helios.quizlegrandconcours.util.RemoveBuzzData
+import org.helios.quizlegrandconcours.util.ScoreUtil.compareWithSeeding
 import org.jetbrains.compose.resources.ExperimentalResourceApi
 import org.jetbrains.compose.resources.painterResource
 import quizlegrandconcours.composeapp.generated.resources.*
@@ -336,11 +337,11 @@ fun main() = application {
     println("STATE ${state.value}")
 
     val nPlayers = 20
-    var scores by remember { mutableStateOf(listOf<Int>()) }
+    var scoresM1 by remember { mutableStateOf(listOf<Int>()) }
     var scoresM2 by remember { mutableStateOf(listOf<Int>()) }
-    if (scores.isEmpty()) {
+    if (scoresM1.isEmpty()) {
         for (i in 0 until nPlayers) {
-            scores += listOf(0)
+            scoresM1 += listOf(0)
             scoresM2 += listOf(0)
         }
     }
@@ -497,7 +498,7 @@ fun main() = application {
     val adminAction: IAdminAction = object: IAdminAction {
         override fun saveDataToServer() {
             val data = players.mapIndexed { id, player ->
-                PlayerDataServerSaved(player.nickname, scores[id], desksState[id])
+                PlayerDataServerSaved(player.nickname, scoresM1[id], desksState[id])
             }
             val dataM3 = playersM3.map { (id, _) ->
                 PlayerRoundDataServerSaved(id, scoresM3[id] ?: 0)
@@ -586,12 +587,12 @@ fun main() = application {
                             player.copy(nickname = data[id].customName)
                         }
 
-                        scores = data.map {
+                        scoresM1 = data.map {
                             it.score
                         }.toMutableStateList()
 
-                        for(i in scores.size until nPlayers)
-                            scores += listOf(0) //fill all desks
+                        for(i in scoresM1.size until nPlayers)
+                            scoresM1 += listOf(0) //fill all desks
 
                         data.forEachIndexed { id, playerDataServerSaved ->
                             desksState[id] = playerDataServerSaved.state
@@ -781,6 +782,10 @@ fun main() = application {
             }
         }
 
+        override fun setPlayersAfterM1(players: List<Pair<Int, PlayerInfoAPI>>, seeding: Map<Int, Int>) {
+            playersTheFloor = players.compareWithSeeding(scoresM1.mapIndexed { index, score -> index to score }.toMap(), seeding)
+        }
+
         override fun getPointsToAdd(): Int {
             return pointsToAdd
         }
@@ -795,7 +800,7 @@ fun main() = application {
 
         override fun increasePlayerScore(id: Int, points: Int?) {
             if (roundState.value == RoundGameState.M1) {
-                scores = scores.toMutableList().let {
+                scoresM1 = scoresM1.toMutableList().let {
                     it[id] += (points ?: pointsToAdd)
                     it
                 }
@@ -810,7 +815,7 @@ fun main() = application {
 
         override fun decreasePlayerScore(id: Int, points: Int?) {
             if (roundState.value == RoundGameState.M1) {
-                scores = scores.toMutableList().let {
+                scoresM1 = scoresM1.toMutableList().let {
                     it[id] -= (points ?: pointsToAdd)
                     it
                 }
@@ -831,12 +836,11 @@ fun main() = application {
             isM2BonusOn.value = isBonusOn
         }
 
-        override fun setPlayersM3(players: List<Pair<Int, PlayerInfoAPI>>) {
-            playersM3 = players
-        }
-
-        override fun setPlayersFINAL(players: List<Pair<Int, PlayerInfoAPI>>) {
-            playersFINAL = players
+        override fun setPlayersAfterM2(players: List<Pair<Int, PlayerInfoAPI>>, seeding: Map<Int, Int>) {
+            playersM3 = players.compareWithSeeding(
+                scoresM1.mapIndexed { index, scoreM1 -> index to scoreM1 + scoresM2.getOrElse(index) { 0 } }.toMap(),
+                seeding
+            )
         }
 
         override fun increasePlayerScoreM3(id: Int) {
@@ -923,7 +927,10 @@ fun main() = application {
                     StateM3.OVERVIEW
                 }
             }
+        }
 
+        override fun setPlayersAfterM3(players: List<Pair<Int, PlayerInfoAPI>>, seeding: Map<Int, Int>) {
+            playersFINAL = players.compareWithSeeding(scoresM3, seeding).take(RoundGameState.FINAL.qualified)
         }
 
         override fun changeRound(round: RoundGameState) {
@@ -1023,11 +1030,6 @@ fun main() = application {
         }
 
         //THE FLOOR
-        override fun setPlayersTheFloor(players: List<Pair<Int, PlayerInfoAPI>>) {
-            playersTheFloor = players
-
-            print("PLAYERS THE FLOOR $players")
-        }
 
         override fun onTheFloorSelectPlayer(theFloorPlayer: Int, id: Int, isChecked: Boolean) {
             playerStatesTheFloor.value = playerStatesTheFloor.value.copy(
@@ -1284,7 +1286,6 @@ fun main() = application {
 
         override fun setPlayersAfterMinute(players: List<Pair<Int, PlayerInfoAPI>>) {
             playersM3 = playersM3.take(RoundGameState.THE_FLOOR.qualified) + players.sortedByDescending { minuteStopWatches[it.first]?.timeMillis ?: 0 }.take(RoundGameState.MINUTE.qualified)
-            println(playersM3.size)
         }
 
 
@@ -1447,7 +1448,7 @@ fun main() = application {
                 state,
                 answers,
                 correctAnswer,
-                scores,
+                scoresM1,
                 scoresM2,
                 players,
                 adminAction,
@@ -1508,7 +1509,7 @@ fun main() = application {
                     state,
                     answers,
                     correctAnswer,
-                    scores,
+                    scoresM1,
                     scoresM2,
                     players,
                     adminAction,

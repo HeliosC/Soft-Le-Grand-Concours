@@ -66,6 +66,14 @@ data class TheFloorScore(
         fun List<TheFloorScore>.isLocked(player: Int): Boolean {
             return this.getResultAsPlayer(player).let { it.first != null && it.second != null }
         }
+
+        /** Pair<Id, Pair<Wins, TimeDiff>>*/
+        fun List<TheFloorScore>.getPlayerScores(players: List<Int>) = players.map { id ->
+            id to (this.singleOrNull { it.player1 == id } to this.singleOrNull { it.player2 == id })
+        }.map { (id, scores) -> id to
+                (((scores.first?.timeDiff?.compareTo(0) ?: 0) - (scores.second?.timeDiff?.compareTo(0) ?: 0)) to
+                        ((scores.first?.timeDiff ?: 0f) - (scores.second?.timeDiff ?: 0f)))
+        }.sortedWith(compareBy ({ -it.second.first }, { -it.second.second }))
     }
 }
 

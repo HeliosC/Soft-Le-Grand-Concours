@@ -24,6 +24,7 @@ import org.helios.quizlegrandconcours.api.PlayerInfoAPI
 import org.helios.quizlegrandconcours.model.*
 import org.helios.quizlegrandconcours.rounds.TheFloorPlayerStates
 import org.helios.quizlegrandconcours.rounds.TheFloorScore
+import org.helios.quizlegrandconcours.rounds.TheFloorScore.Companion.getPlayerScores
 
 val adminButtonStyle = Modifier.padding(2.dp)
 
@@ -61,13 +62,7 @@ fun AdminPanel(
         answers = mAnswers.toMutableList()
     }
 
-    /** Pair<Id, Pair<Wins, TimeDiff>>*/
-    val playerScoresTheFloor = playersTheFloor.map { (id, _) ->
-        id to (scoresTheFloor.singleOrNull { it.player1 == id } to scoresTheFloor.singleOrNull { it.player2 == id })
-    }.map { (id, scores) -> id to
-            (((scores.first?.timeDiff?.compareTo(0) ?: 0) - (scores.second?.timeDiff?.compareTo(0) ?: 0)) to
-                    ((scores.first?.timeDiff ?: 0f) - (scores.second?.timeDiff ?: 0f)))
-    }.sortedWith(compareBy ({ -it.second.first }, { -it.second.second }))
+    val playerScoresTheFloor = scoresTheFloor.getPlayerScores(playersTheFloor.map { it.first })
 
     Column(Modifier) {
         Row {
@@ -299,18 +294,16 @@ fun AdminPanel(
             }
         }
 
-        var seedings by remember { mutableStateOf(listOf<Int>()) }
-        if (seedings.isEmpty()) {
+        var seedingM1 by remember { mutableStateOf(listOf<Int>()) }
+        if (seedingM1.isEmpty()) {
             val mSeeding = mutableListOf<Int>()
             for (k in players.indices) {
                 mSeeding.add(0)
             }
-            seedings = mSeeding
+            seedingM1 = mSeeding
         }
 
-        val seedingsFINAL = remember { mutableStateMapOf<Int, Int>() }
-
-        println(seedingsFINAL.toMap())
+        val seedingM3 = remember { mutableStateMapOf<Int, Int>() }
 
         val playersWithId = players.mapIndexed { id, playerInfoAPI ->
             id to playerInfoAPI
@@ -449,21 +442,15 @@ fun AdminPanel(
                 onClick = {
                     when(roundState.value) {
                         RoundGameState.M1 -> {
-                            iAdminPanel.setPlayersTheFloor(
-                                playersNotEliminated
-                                    .filterNot { seedings[it.first] == 0 }
-                                    .sortedWith { (id1, _), (id2, _) ->
-                                        seedings[id1].compareTo(seedings[id2])
-                                    }
+                            iAdminPanel.setPlayersAfterM1(
+                                players.mapIndexed { player, data -> player to data },
+                                seedingM1.mapIndexed { player, seed -> player to seed }.toMap()
                             )
                         }
                         RoundGameState.M2 -> {
-                            iAdminPanel.setPlayersM3(
-                                playersNotEliminated
-                                    .filterNot { seedings[it.first] == 0 }
-                                    .sortedWith { (id1, _), (id2, _) ->
-                                    seedings[id1].compareTo(seedings[id2])
-                                }
+                            iAdminPanel.setPlayersAfterM2(
+                                playersNotEliminated,
+                                seedingM1.mapIndexed { player, seed -> player to seed }.toMap()
                             )
                         }
                         RoundGameState.THE_FLOOR -> {
@@ -479,13 +466,7 @@ fun AdminPanel(
                             iAdminPanel.setPlayersAfterMinute(playersMinute.filterNot { desksState[it.first] == DeskState.ELIMINATED })
                         }
                         RoundGameState.M3 -> {
-                            iAdminPanel.setPlayersFINAL(
-                                playersNotEliminated
-                                    .filterNot { (seedingsFINAL[it.first] ?: 0) == 0 }
-                                    .sortedWith { (id1, _), (id2, _) ->
-                                    (seedingsFINAL[id1] ?: 0).compareTo((seedingsFINAL[id2] ?: 0))
-                                }
-                            )
+                            iAdminPanel.setPlayersAfterM3(playersM3, seedingM3)
                         }
                         else -> {}
                     }
@@ -685,26 +666,26 @@ fun AdminPanel(
                         if (roundState.value == RoundGameState.M1 || roundState.value == RoundGameState.M2 || roundState.value == RoundGameState.M3) {
                             BasicTextField(
                                 value = when(roundState.value) {
-                                    RoundGameState.M1 -> seedings.getOrElse(id) { 0 }.toString()
-                                    RoundGameState.M2 -> seedings.getOrElse(id) { 0 }.toString()
-                                    RoundGameState.M3 -> seedingsFINAL.getOrElse(id) { 0 }.toString()
+                                    RoundGameState.M1 -> seedingM1.getOrElse(id) { 0 }.toString()
+                                    RoundGameState.M2 -> seedingM1.getOrElse(id) { 0 }.toString()
+                                    RoundGameState.M3 -> seedingM3.getOrElse(id) { 0 }.toString()
                                     else -> ""
                                 },
                                 onValueChange = { newSeed: String ->
                                     newSeed.toIntOrNull()?.let { newSeedInt ->
                                         when(roundState.value) {
                                             RoundGameState.M1 -> {
-                                                seedings = seedings.toMutableList().also {
+                                                seedingM1 = seedingM1.toMutableList().also {
                                                     it[id] = newSeedInt
                                                 }
                                             }
                                             RoundGameState.M2 -> {
-                                                seedings = seedings.toMutableList().also {
+                                                seedingM1 = seedingM1.toMutableList().also {
                                                     it[id] = newSeedInt
                                                 }
                                             }
                                             RoundGameState.M3 -> {
-                                                seedingsFINAL[id] = newSeedInt
+                                                seedingM3[id] = newSeedInt
                                             }
                                             else -> {}
                                         }

@@ -27,6 +27,7 @@ interface IAdminAction {
     fun displayAnswers()
     fun onAnswerRevealed(answer: Char)
     fun closeM1Question()
+    fun setPlayersAfterM1(players: List<Pair<Int, PlayerInfoAPI>>, seeding: Map<Int, Int>)
 
     //M2
     fun getPointsToAdd(): Int
@@ -36,9 +37,9 @@ interface IAdminAction {
     fun decreasePlayerScore(id: Int, points: Int? = null) //TODO: increase score fonction manche : 1 seule methode
     fun eliminatePlayer(id: Int, isEliminated: Boolean)
     fun activateM2Bonus(isBonusOn: Boolean)
+    fun setPlayersAfterM2(players: List<Pair<Int, PlayerInfoAPI>>, seeding: Map<Int, Int>)
 
     //THE FLOOR
-    fun setPlayersTheFloor(players: List<Pair<Int, PlayerInfoAPI>>)
     fun onTheFloorSelectPlayer(theFloorPlayer: Int, id: Int, isChecked: Boolean)
     fun theFloorSwitchToDuel()
     fun theFloorSwitchState()
@@ -53,7 +54,6 @@ interface IAdminAction {
     fun setPlayersAfterMinute(players: List<Pair<Int, PlayerInfoAPI>>)
 
     //M3
-    fun setPlayersM3(players: List<Pair<Int, PlayerInfoAPI>>)
     fun increasePlayerScoreM3(id: Int)
     fun decreasePlayerScoreM3(id: Int)
     fun selectTheme(id: Int)
@@ -62,9 +62,9 @@ interface IAdminAction {
     fun resetTimer()
     fun playerPlayedM3(id: Int)
     fun switchStateM3(playerM3: Int)
+    fun setPlayersAfterM3(players: List<Pair<Int, PlayerInfoAPI>>, seeding: Map<Int, Int>)
 
     //FINAL
-    fun setPlayersFINAL(players: List<Pair<Int, PlayerInfoAPI>>)
     fun increasePlayerScoreFINAL(id: Int, points: Int)
     fun decreasePlayerScoreFINAL(id: Int, points: Int)
 }
