@@ -92,6 +92,7 @@ import javax.sound.sampled.Clip
 import kotlin.collections.set
 import kotlin.concurrent.timerTask
 import kotlin.math.min
+import kotlin.random.Random.Default.nextInt
 
 const val TEST_DATA = false
 const val N_QUESTIONS_M2 = 30
@@ -119,6 +120,8 @@ fun main() = application {
         )
     }
 
+    var timerStateM3 by remember { mutableStateOf(TimerStateM3.IDLE) }
+
     //******************** THE FLOOR *******************/
     var playerStatesTheFloor = remember { mutableStateOf(TheFloorPlayerStates()) }
 
@@ -141,6 +144,7 @@ fun main() = application {
                 playerStatesTheFloor.value = playerStatesTheFloor.value.copy(
                     states = listOf(TheFloorPlayerState.BLOCKED, TheFloorPlayerState.ANSWERED)
                 )
+                timerStateM3 = TimerStateM3.END
             }
         ) to StopWatch(
             maxTime = if (TEST_DATA) 5_000 else 45_000,
@@ -150,6 +154,7 @@ fun main() = application {
                 playerStatesTheFloor.value = playerStatesTheFloor.value.copy(
                     states = listOf(TheFloorPlayerState.ANSWERED, TheFloorPlayerState.BLOCKED)
                 )
+                timerStateM3 = TimerStateM3.END
             }
         )
     }
@@ -389,9 +394,6 @@ fun main() = application {
     if (desksState.isEmpty()) {
         for (i in 0 until nPlayers) desksState.add(DeskState.IDLE)
     }
-
-    var timerStateM3 by remember { mutableStateOf(TimerStateM3.IDLE) }
-
 
 
     val playerBuzzerWebsiteId = remember { mutableStateMapOf<String, String>() } //Playername in app, Id from buzzer site
@@ -897,6 +899,8 @@ fun main() = application {
             if (roundState.value == RoundGameState.THE_FLOOR) {
                 theFloorStopWatches.first.reset()
                 theFloorStopWatches.second.reset()
+
+                playerStatesTheFloor.value = playerStatesTheFloor.value.copy(states = listOf(TheFloorPlayerState.IDLE, TheFloorPlayerState.IDLE))
             }
         }
 
@@ -1081,6 +1085,8 @@ fun main() = application {
 
             coroutineScope.launch {
                 Timer().schedule(timerTask {
+                    if (timerStateM3 == TimerStateM3.END) return@timerTask
+
                     setTheFloorNextQuestion {
                         playerStatesTheFloor.value = playerStatesTheFloor.value.copy(
                             states = playerStatesTheFloor.value.states.toMutableList().also {
@@ -1108,6 +1114,8 @@ fun main() = application {
 
             coroutineScope.launch {
                 Timer().schedule(timerTask {
+                    if (timerStateM3 == TimerStateM3.END) return@timerTask
+
                     setTheFloorNextQuestion {
                         playerStatesTheFloor.value = playerStatesTheFloor.value.copy(
                             states = playerStatesTheFloor.value.states.toMutableList().also {
@@ -1172,16 +1180,20 @@ fun main() = application {
                     )
                 )
 
-                playerStatesTheFloor.value = playerStatesTheFloor.value.copy(
-                    players = listOf(null, null),
-                    states = listOf(TheFloorPlayerState.IDLE, TheFloorPlayerState.IDLE)
-                )
+                coroutineScope.launch {
+                    Timer().schedule(timerTask {
+                        playerStatesTheFloor.value = playerStatesTheFloor.value.copy(
+                            players = listOf(null, null),
+                            states = listOf(TheFloorPlayerState.IDLE, TheFloorPlayerState.IDLE)
+                        )
+
+                        resetTimer()
+                    }, TheFloorConst.ANIM_DURATION.toLong())
+                }
 
                 themesTheFloor = themesTheFloor.toMutableList().also { themes ->
                     themes[theme] = themes[theme].copy(status = ThemeStatus.DISABLED)
                 }
-
-                resetTimer()
 
                 if (scoresTheFloor.isLocked(player1)) {
                     desksState[player1] = DeskState.LOCKED

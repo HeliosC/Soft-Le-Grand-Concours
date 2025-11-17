@@ -14,14 +14,14 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.ClipOp
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.painter.BitmapPainter
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -32,11 +32,22 @@ import org.helios.quizlegrandconcours.IChangeUserName
 import org.helios.quizlegrandconcours.api.PlayerInfoAPI
 import org.helios.quizlegrandconcours.component.*
 import org.helios.quizlegrandconcours.component.stopwatch.StopWatch
+import org.helios.quizlegrandconcours.component.stopwatch.stopwatchPlayer
+import org.helios.quizlegrandconcours.icons.getTheFloorDuelClueLayout
+import org.helios.quizlegrandconcours.icons.getTheFloorDuelLayout
 import org.helios.quizlegrandconcours.model.*
 import org.helios.quizlegrandconcours.rounds.TheFloorScore.Companion.getScore
+import org.helios.quizlegrandconcours.util.ColorUtil
 import org.helios.quizlegrandconcours.util.repeatElementHorizontally
 import org.helios.quizlegrandconcours.util.verticalGrid2Layers
 import org.jetbrains.compose.ui.tooling.preview.Preview
+import quizlegrandconcours.composeapp.generated.resources.BD_Cartoon_Shout
+import quizlegrandconcours.composeapp.generated.resources.Raleway_Bold
+import quizlegrandconcours.composeapp.generated.resources.Res
+
+object TheFloorConst {
+    const val ANIM_DURATION = 1000
+}
 
 enum class StateTheFloor {
     OVERVIEW,
@@ -104,214 +115,354 @@ fun AppTheFloor(
 
     val duelTransitionProgress by animateFloatAsState(
         targetValue = if (isTransitioning) 1f else 0f,
-        animationSpec = tween(durationMillis = 1000, easing = LinearEasing)
+        animationSpec = tween(durationMillis = TheFloorConst.ANIM_DURATION, easing = LinearEasing)
     )
+
+    val getDesk: @Composable (nDesk: Int, modifier: Modifier) -> Unit = { nDesk, modifier ->
+        if (nDesk <= players.lastIndex) {
+            val id = players[nDesk].first
+
+            Desk(
+                modifier = modifier.wrapContentHeight(),
+                id = id,
+                score = scores.getScore(id),
+                answer = null,
+                onScoreChangedOnDesk = object : OnScoreChangeOnDesk {
+                    override fun onScoreIncrease(id: Int) {}
+                    override fun onScoreDecrease(id: Int) {}
+                },
+                correctAnswer = 'X',
+                gameState = QuizQuestionState.SCORES,
+                player = players[nDesk].second,
+                deskState = desksState[id],
+                iChangeUsername = object : IChangeUserName {
+                    override fun newUsername(id: Int, username: String) {}
+                },
+                deskButtonHeight = deskButtonHeight,
+                deskHeightUpdate = deskHeightUpdate
+            )
+        }
+    }
 
     MaterialTheme {
         Box(Modifier.fillMaxSize()) {
-            //if (state == StateTheFloor.OVERVIEW) {
-                Column(Modifier.fillMaxSize()
-                    .drawWithCache {
-                        val path = Path().apply {
-                            val radius = duelTransitionProgress * size.maxDimension
-                            addOval(
-                                androidx.compose.ui.geometry.Rect(
-                                    center = Offset(size.width / 2, size.height / 2),
-                                    radius = radius
-                                )
+            /** OVERVIEW */
+            Column(Modifier.fillMaxSize()
+                .drawWithCache {
+                    val path = Path().apply {
+                        val radius = duelTransitionProgress * size.maxDimension
+                        addOval(
+                            androidx.compose.ui.geometry.Rect(
+                                center = Offset(size.width / 2, size.height / 2),
+                                radius = radius
                             )
-                        }
-                        onDrawWithContent {
-                            clipPath(path, clipOp = ClipOp.Difference) {
-                                this@onDrawWithContent.drawContent()
-                            }
+                        )
+                    }
+                    onDrawWithContent {
+                        clipPath(path, clipOp = ClipOp.Difference) {
+                            this@onDrawWithContent.drawContent()
                         }
                     }
-                ) {
-                    Spacer(Modifier.weight(0.23f))
-
-                    LazyHorizontalGrid(
-                        modifier = Modifier.weight(0.23f).fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceEvenly,
-                        verticalArrangement = Arrangement.SpaceEvenly,
-                        rows = GridCells.Fixed(themes.size / 4)
-                    ) {
-                        val themesMirrored = mutableListOf<ThemeTheFloor>().also {
-                            for (column in 0 until (themes.size/3)) {
-                                for (row in 0 until (themes.size/4)) {
-                                    it.add(themes[column + row * themes.size/3])
-                                }
-                            }
-                        }
-                        themesMirrored.forEach { theme ->
-                            item {
-                                ThemeButton(
-                                    theme = theme,
-                                    widthRatio = 4.7f,
-                                    textUnit = 18.sp,
-                                    onClick = { adminAction.selectTheme(themes.indexOf(theme)) },
-                                    modifier = Modifier
-                                )
-                            }
-                        }
-                    }
-
-                    Box(Modifier.weight(0.52f)) {
-                        val getDesk: @Composable RowScope.(nDesk: Int, isVisible: Boolean) -> Unit = { nDesk, isVisible ->
-                            if (nDesk <= players.lastIndex) {
-                                val id = players[nDesk].first
-
-                                Desk(
-                                    modifier = deskModifier.weight(1f).wrapContentHeight().alpha(isVisible.toInt().toFloat()),
-                                    id = id,
-                                    score = scores.getScore(id),
-                                    answer = null,
-                                    onScoreChangedOnDesk = object : OnScoreChangeOnDesk {
-                                        override fun onScoreIncrease(id: Int) {}
-                                        override fun onScoreDecrease(id: Int) {}
-                                    },
-                                    correctAnswer = 'X',
-                                    gameState = QuizQuestionState.SCORES,
-                                    player = players[nDesk].second,
-                                    deskState = desksState[id],
-                                    iChangeUsername = object : IChangeUserName {
-                                        override fun newUsername(id: Int, username: String) {}
-                                    },
-                                    deskButtonHeight = deskButtonHeight,
-                                    deskHeightUpdate = deskHeightUpdate
-                                )
-                            }
-                        }
-
-
-                        val deskOnLine1 = 6
-                        val deskOnLine2 = 6
-                        val maxDeskOnLine = 7
-
-                        val elementWeight: Float = 0.55f
-                        val offset: Float = 0.449f
-
-
-                        verticalGrid2Layers(0, elementWeight = elementWeight, offset = offset) {
-                            repeatElementHorizontally(deskOnLine1, maxDeskOnLine) { index ->
-                                getDesk(index, true)
-                            }
-                        }
-
-                        verticalGrid2Layers(1, elementWeight = elementWeight, offset = offset) {
-                            repeatElementHorizontally(deskOnLine2 + 1, maxDeskOnLine) { index ->
-                                if (index == (deskOnLine1 / 2)) {
-                                    getDesk(index + deskOnLine1 - 1, false) //middle offset
-                                } else if (index > deskOnLine1 / 2) {
-                                    getDesk(index + deskOnLine1 - 1, true)
-                                } else {
-                                    getDesk(index + deskOnLine1, true)
-                                }
-                            }
-                        }
-                    }
-
-                    Spacer(Modifier.weight(0.02f))
                 }
-            //}
-            //else if (state == StateTheFloor.DUEL) {
-                Column(Modifier.fillMaxSize()
-                    .drawWithCache {
-                        val path = Path().apply {
-                            val radius = duelTransitionProgress * size.maxDimension
-                            addOval(
-                                androidx.compose.ui.geometry.Rect(
-                                    center = Offset(size.width / 2, size.height / 2),
-                                    radius = radius
-                                )
-                            )
-                        }
-                        onDrawWithContent {
-                            clipPath(path) {
-                                this@onDrawWithContent.drawContent()
+            ) {
+                Spacer(Modifier.weight(0.23f))
+
+                LazyHorizontalGrid(
+                    modifier = Modifier.weight(0.23f).fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceEvenly,
+                    verticalArrangement = Arrangement.SpaceEvenly,
+                    rows = GridCells.Fixed(themes.size / 4)
+                ) {
+                    val themesMirrored = mutableListOf<ThemeTheFloor>().also {
+                        for (column in 0 until (themes.size/3)) {
+                            for (row in 0 until (themes.size/4)) {
+                                it.add(themes[column + row * themes.size/3])
                             }
                         }
                     }
-                ) {
-                    //image
-                    Column(Modifier.weight(0.66f)) {
-                        Spacer(Modifier.weight(0.33f))
-
-                        val imageToDisplay: TheFloorQuestionType? = when(timerState) {
-                            TimerStateM3.IDLE, TimerStateM3.PAUSE -> null
-                            TimerStateM3.START, TimerStateM3.END ->
-                                if (playerStates.value.shouldDisplayAnswer) {
-                                    currentQuestion?.imageAnswer?.let { TheFloorQuestionType.Image(it) } ?: currentQuestion?.imageQuestion
-                                } else {
-                                    currentQuestion?.imageQuestion
-                                }
+                    themesMirrored.forEach { theme ->
+                        item {
+                            ThemeButton(
+                                theme = theme,
+                                widthRatio = 4.7f,
+                                textUnit = 18.sp,
+                                onClick = { adminAction.selectTheme(themes.indexOf(theme)) },
+                                modifier = Modifier
+                            )
                         }
-                        imageToDisplay?.let {
-                            when (imageToDisplay) {
-                                is TheFloorQuestionType.Image -> {
-                                    Image(
-                                        modifier = Modifier.fillMaxSize().weight(0.33f),
-                                        painter = BitmapPainter(imageToDisplay.question),
-                                        contentDescription = ""
-                                    )
-                                }
+                    }
+                }
 
-                                is TheFloorQuestionType.Text -> {
+                Box(Modifier.weight(0.52f)) {
+                    val deskOnLine1 = 6
+                    val deskOnLine2 = 6
+                    val maxDeskOnLine = 7
+
+                    val elementWeight = 0.55f
+                    val offset = 0.449f
+
+
+                    verticalGrid2Layers(0, elementWeight = elementWeight, offset = offset) {
+                        repeatElementHorizontally(deskOnLine1, maxDeskOnLine) { index ->
+                            getDesk(index, deskModifier.weight(1f))
+                        }
+                    }
+
+                    //empty space in the middle
+                    verticalGrid2Layers(1, elementWeight = elementWeight, offset = offset) {
+                        repeatElementHorizontally(deskOnLine2 + 1, maxDeskOnLine) { index ->
+                            if (index == (deskOnLine1 / 2)) {
+                                Spacer(Modifier.weight(1f))
+                            } else if (index > deskOnLine1 / 2) {
+                                getDesk(index + deskOnLine1 - 1, deskModifier.weight(1f))
+                            } else {
+                                getDesk(index + deskOnLine1, deskModifier.weight(1f))
+                            }
+                        }
+                    }
+                }
+
+                Spacer(Modifier.weight(0.02f))
+            }
+
+
+            /** DUEL */
+            Box(Modifier.fillMaxSize()
+                .drawWithCache {
+                    val path = Path().apply {
+                        val radius = duelTransitionProgress * size.maxDimension
+                        addOval(
+                            androidx.compose.ui.geometry.Rect(
+                                center = Offset(size.width / 2, size.height / 2),
+                                radius = radius
+                            )
+                        )
+                    }
+                    onDrawWithContent {
+                        clipPath(path) {
+                            this@onDrawWithContent.drawContent()
+                        }
+                    }
+                }
+            ) {
+
+                //Pupitres
+                Column(Modifier.fillMaxSize()) {
+                    Row(Modifier.weight(975.01f + 75.96f).fillMaxWidth()) {
+                        Box(Modifier.weight(306.86f).fillMaxSize().border(color = Color.Transparent, width = 1.dp)) {
+                            players.indexOfFirst { it.first == playerStates.value.player1 }.takeIf { it != -1 }
+                                ?.let { getDesk(it, Modifier.fillMaxHeight(0.29f * (975.01f + 75.96f)/1080).align(Alignment.BottomCenter)) }
+                        }
+
+                        Spacer(Modifier.weight(1920 - 2 * 306.86f))
+
+                        Box(Modifier.weight(306.86f).fillMaxSize().border(color = Color.Transparent, width = 1.dp)){
+                            players.indexOfFirst { it.first == playerStates.value.player2 }.takeIf { it != -1 }
+                                ?.let { getDesk(it, Modifier.fillMaxHeight(0.29f * (975.01f + 75.96f)/1080).align(Alignment.BottomCenter)) }
+                        }
+                    }
+
+                    Spacer(Modifier.weight(1080f - 975.01f - 75.96f))
+                }
+
+                fun playerTextColor(playerState: TheFloorPlayerState) = when (playerState) {
+                    TheFloorPlayerState.IDLE -> Color.Black
+                    TheFloorPlayerState.ANSWERING -> Color.Black
+                    TheFloorPlayerState.ANSWERED -> Color.White
+                    TheFloorPlayerState.BLOCKED -> Color.White
+                    TheFloorPlayerState.WAITING -> ColorUtil.applyBlackFilter(Color.White, 0.6f)
+                }
+
+                fun playerTextBackgroundColor(playerState: TheFloorPlayerState) = when (playerState) {
+                    TheFloorPlayerState.IDLE -> Color.White
+                    TheFloorPlayerState.ANSWERING -> Color.White
+                    TheFloorPlayerState.ANSWERED -> DeskState.CORRECT_ANSWER.color
+                    TheFloorPlayerState.BLOCKED -> DeskState.WRONG_ANSWER.color
+                    TheFloorPlayerState.WAITING -> ColorUtil.applyBlackFilter(Color.White, 0.4f)
+                }
+
+                Image(
+                    modifier = Modifier.fillMaxSize(),
+                    imageVector = getTheFloorDuelLayout(playerTextBackgroundColor(playerStates.value.player1state), playerTextBackgroundColor(playerStates.value.player2state)),
+                    contentDescription = null
+                )
+
+                val textFont = FontFamily(org.jetbrains.compose.resources.Font(Res.font.Raleway_Bold))
+                val scoreFont = FontFamily(org.jetbrains.compose.resources.Font(Res.font.BD_Cartoon_Shout))
+
+                val textStyle = TextStyle(
+                    fontFamily = textFont,
+                    fontWeight = FontWeight.Bold,
+                    textAlign = TextAlign.Center,
+                    color = Color.Black
+                )
+
+                val imageToDisplay: TheFloorQuestionType? = when(timerState) {
+                    TimerStateM3.IDLE, TimerStateM3.PAUSE -> null
+                    TimerStateM3.START, TimerStateM3.END ->
+                        if (playerStates.value.shouldDisplayAnswer) {
+                            currentQuestion?.imageAnswer?.let { TheFloorQuestionType.Image(it) } ?: currentQuestion?.imageQuestion
+                        } else {
+                            currentQuestion?.imageQuestion
+                        }
+                }
+
+                Column(
+                    Modifier.fillMaxSize(),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Spacer(Modifier.weight(261.78f))
+
+                    //Image + Clue (floating)
+                    Box(Modifier.weight(873.9f - 261.8f).fillMaxWidth(1024.47f/1920).border(color = Color.Transparent, width = 1.dp)) {
+                        //Image
+                        Box(Modifier.aspectRatio(16/9f, matchHeightConstraintsFirst = false).fillMaxSize().align(Alignment.TopCenter).padding(8.dp)
+                            .border(color = Color.Transparent, width = 1.dp)) {
+
+                            imageToDisplay?.let {
+                                when (imageToDisplay) {
+                                    is TheFloorQuestionType.Image -> {
+                                        Image(
+                                            modifier = Modifier.fillMaxSize(),
+                                            painter = BitmapPainter(imageToDisplay.question),
+                                            contentDescription = ""
+                                        )
+                                    }
+
+                                    is TheFloorQuestionType.Text -> {
+                                        Text(
+                                            modifier = Modifier.fillMaxWidth().align(Alignment.Center),
+                                            text = imageToDisplay.question,
+                                            style = textStyle,
+                                            fontSize = 75.sp
+                                        )
+                                    }
+                                }
+                            }
+                        }
+
+                        //Clue
+                        currentQuestion?.takeIf { imageToDisplay != null }?.clue?.let { clue ->
+                            Box(Modifier.fillMaxHeight(79.96f / (873.9f - 261.8f)).fillMaxWidth(842f/1024.47f).align(Alignment.BottomCenter).border(color = Color.Transparent, width = 1.dp)) {
+                                Image(
+                                    modifier = Modifier.fillMaxSize(1f).align(Alignment.Center),
+                                    imageVector = getTheFloorDuelClueLayout(),
+                                    contentDescription = null
+                                )
+
+                                Text(
+                                    modifier = Modifier.fillMaxWidth().align(Alignment.Center),
+                                    text = clue,
+                                    style = textStyle,
+                                    fontSize = 40.sp
+                                )
+                            }
+                        }
+                    }
+
+                    Spacer(Modifier.weight(898.8f - 261.78f - (873.9f - 261.8f)))
+
+                    //Players / timers / answers
+                    Column(Modifier.weight(975.01f - 898.8f + 75.96f).fillMaxWidth(1 - 2*306.86f/1920).border(color = Color.Transparent, width = 1.dp)) {
+
+                        //Players / Theme
+                        Row(
+                            Modifier.weight(975.01f - 898.8f).fillMaxSize().border(color = Color.Transparent, width = 1.dp),
+                            verticalAlignment = Alignment.Bottom
+                        ) {
+                            //Player 1
+                            Box(Modifier.weight(236f).fillMaxHeight(54.4f/75.96f).border(color = Color.Transparent, width = 1.dp)) {
+                                Text(
+                                    modifier = Modifier.fillMaxWidth().align(Alignment.Center),
+                                    text = players.toMap()[playerStates.value.player1]?.nickname ?: "",
+                                    color = playerTextColor(playerStates.value.player1state),
+                                    style = textStyle,
+                                    fontSize = 30.sp
+                                )
+                            }
+
+                            //Theme
+                            Box(Modifier.weight(855f).fillMaxSize().border(color = Color.Transparent, width = 1.dp)) {
+                                Text(
+                                    modifier = Modifier.fillMaxWidth().align(Alignment.Center),
+                                    text = currentTheme?.theme ?: "",
+                                    style = textStyle,
+                                    fontSize = 45.sp
+                                )
+                            }
+
+                            //Player2
+                            Box(Modifier.weight(236f).fillMaxHeight(54.4f/75.96f).border(color = Color.Transparent, width = 1.dp)) {
+                                Text(
+                                    modifier = Modifier.fillMaxWidth().align(Alignment.Center),
+                                    text = players.toMap()[playerStates.value.player2]?.nickname ?: "",
+                                    color = playerTextColor(playerStates.value.player2state),
+                                    style = textStyle,
+                                    fontSize = 30.sp
+                                )
+                            }
+                        }
+
+                        //Timers / answer
+                        Row(Modifier.weight(75.96f).fillMaxSize().border(color = Color.Transparent, width = 1.dp)) {
+                            val getPlayerStopwatch: @Composable BoxScope.(
+                                playerState: TheFloorPlayerState,
+                                stopwatch: StopWatch
+                            ) -> Unit = { playerState, stopwatch ->
+                                stopwatchPlayer(
+                                    modifier = Modifier.align(Alignment.Center),
+                                    stopwatch = stopwatch,
+                                    state = when (timerState) {
+                                        TimerStateM3.IDLE -> timerState
+                                        TimerStateM3.START ->
+                                            if (playerState in listOf(
+                                                    TheFloorPlayerState.ANSWERING,
+                                                    TheFloorPlayerState.BLOCKED
+                                                )
+                                            )
+                                                TimerStateM3.START
+                                            else
+                                                TimerStateM3.PAUSE
+
+                                        TimerStateM3.PAUSE -> timerState
+                                        TimerStateM3.END -> timerState
+                                    }
+                                ) {
                                     Text(
-                                        modifier = Modifier.fillMaxWidth(),
-                                        text = imageToDisplay.question,
-                                        fontSize = 75.sp,
-                                        textAlign = TextAlign.Center
+                                        text = stopwatch.formattedTime,
+                                        color = playerTextColor(playerState),
+                                        textAlign = TextAlign.Center,
+                                        fontFamily = scoreFont,
+                                        fontSize = 46.sp
                                     )
                                 }
                             }
 
-                            Text(
-                                modifier = Modifier.fillMaxWidth(),
-                                text = currentQuestion?.clue ?: "",
-                                fontSize = 42.sp,
-                                textAlign = TextAlign.Center
-                            )
+                            //Time player 1
+                            Box(Modifier.weight(94f).fillMaxSize().border(color = Color.Transparent, width = 1.dp)) {
+                                getPlayerStopwatch(playerStates.value.player1state, playerStopWatches.first)
+                            }
+
+                            //Answer
+                            Box(Modifier.weight(1139f).fillMaxSize().border(color = Color.Transparent, width = 1.dp)) {
+                                Text(
+                                    modifier = Modifier.fillMaxWidth().align(Alignment.Center),
+                                    text = if (playerStates.value.shouldDisplayAnswer) currentQuestion?.answer ?: "" else "",
+                                    style = textStyle,
+                                    fontSize = 45.sp
+                                )
+                            }
+
+                            //Time player 2
+                            Box(Modifier.weight(94f).fillMaxSize().border(color = Color.Transparent, width = 1.dp)) {
+                                getPlayerStopwatch(playerStates.value.player2state, playerStopWatches.second)
+                            }
                         }
                     }
 
-                    //Player info
-                    Row(Modifier.weight(0.34f).border(width = 2.dp, color = Color.Transparent)) {
-                        //Player 1
-                        TheFloorPlayerDesk(
-                            Modifier.weight(1f).align(Alignment.CenterVertically),
-                            players.toMap()[playerStates.value.player1]?.nickname ?: "",
-                            playerStates.value.player1state,
-                            timerState,
-                            playerStopWatches.first
-                        )
-
-                        Column(Modifier.weight(1f).align(Alignment.CenterVertically)) {
-                            Text(
-                                text = currentTheme?.theme ?: "",
-                                fontSize = 50.sp,
-                                modifier = Modifier.align(Alignment.CenterHorizontally),
-                                textAlign = TextAlign.Center
-                            )
-                            Text(
-                                text = if (playerStates.value.shouldDisplayAnswer) currentQuestion?.answer ?: "" else "",
-                                fontSize = 40.sp,
-                                modifier = Modifier.align(Alignment.CenterHorizontally),
-                                textAlign = TextAlign.Center
-                            )
-                        }
-
-                        //Player 2
-                        TheFloorPlayerDesk(
-                            Modifier.weight(1f).align(Alignment.CenterVertically),
-                            players.toMap()[playerStates.value.player2]?.nickname ?: "",
-                            playerStates.value.player2state,
-                            timerState,
-                            playerStopWatches.second
-                        )
-                    }
+                    Spacer(Modifier.weight(1080f - 975.01f - 75.96f))
                 }
-            //}
+            }
         }
     }
 }
