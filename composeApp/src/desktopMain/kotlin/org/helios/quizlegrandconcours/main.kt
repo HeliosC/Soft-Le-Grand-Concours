@@ -81,7 +81,6 @@ import quizlegrandconcours.composeapp.generated.resources.*
 import quizlegrandconcours.composeapp.generated.resources.Res
 import quizlegrandconcours.composeapp.generated.resources.fond
 import quizlegrandconcours.composeapp.generated.resources.titre_manche_2
-import quizlegrandconcours.composeapp.generated.resources.titre_manche_3
 import quizlegrandconcours.composeapp.generated.resources.titre_manche_finale
 import java.io.BufferedInputStream
 import java.io.File
@@ -1649,7 +1648,10 @@ fun displayManche(
 
     modifier: Modifier
 ) {
-    Box(modifier.fillMaxSize()) {
+    Box(
+        modifier.fillMaxSize(),
+        contentAlignment = Alignment.TopCenter
+    ) {
         //if (roundState == RoundGameState.M2)
         /*Image(
             modifier = Modifier.fillMaxSize(),
@@ -1659,15 +1661,15 @@ fun displayManche(
 
         when (roundState) {
             RoundGameState.Home, RoundGameState.PODIUM -> null
-            RoundGameState.M1 -> Res.drawable.titre_manche_1
+            RoundGameState.M1 -> Res.drawable.titre_manche_warmup
             RoundGameState.M2 -> Res.drawable.titre_manche_2
-            RoundGameState.THE_FLOOR -> Res.drawable.titre_manche_2
-            RoundGameState.MINUTE -> Res.drawable.titre_manche_2 //TODO MINUTE
-            RoundGameState.M3 -> Res.drawable.titre_manche_3
+            RoundGameState.THE_FLOOR -> Res.drawable.titre_manche_duels
+            RoundGameState.MINUTE -> Res.drawable.titre_manche_repechages
+            RoundGameState.M3 -> Res.drawable.titre_manche_demifinale
             RoundGameState.FINAL -> Res.drawable.titre_manche_finale
         }?.let {
             Image(
-                modifier = Modifier.fillMaxSize(),
+                modifier = Modifier.padding(top = 16.dp, start = 16.dp).fillMaxHeight(0.22f),
                 painter = painterResource(it),
                 contentDescription = ""
             )
