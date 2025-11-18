@@ -14,6 +14,8 @@ kotlin {
         val desktopMain by getting
         
         commonMain.dependencies {
+            //val composeBom = project.dependencies.platform("androidx.compose:compose-bom:2025.10.01")
+            implementation(project.dependencies.platform(libs.androidx.compose.bom))
 
             implementation(compose.runtime)
             implementation(compose.foundation)
