@@ -54,7 +54,7 @@ fun getTheFloorDuelLayout(player1BackgroundColor: Color, player2BackgroundColor:
             stroke = SolidColor(Color.Black),
             strokeLineWidth = 2f
         ) {
-            moveTo(458.3f, 261.8f)
+            moveTo(447.7f, 261.8f)
             horizontalLineToRelative(1024.5f)
             verticalLineToRelative(576.3f)
             horizontalLineToRelative(-1024.5f)
@@ -68,7 +68,7 @@ fun getTheFloorDuelLayout(player1BackgroundColor: Color, player2BackgroundColor:
             stroke = SolidColor(Color.Black),
             strokeLineWidth = 2f
         ) {
-            moveTo(553.8f, 898.8f)
+            moveTo(543.2f, 898.8f)
             horizontalLineToRelative(833.4f)
             curveToRelative(6f, 0f, 10.9f, 4.9f, 10.9f, 10.9f)
             verticalLineToRelative(65f)
@@ -82,7 +82,7 @@ fun getTheFloorDuelLayout(player1BackgroundColor: Color, player2BackgroundColor:
             stroke = SolidColor(Color.Black),
             strokeLineWidth = 2f
         ) {
-            moveTo(401.1f, 975f)
+            moveTo(390.5f, 975f)
             horizontalLineToRelative(1139f)
             verticalLineToRelative(76f)
             horizontalLineToRelative(-1139f)
@@ -93,7 +93,7 @@ fun getTheFloorDuelLayout(player1BackgroundColor: Color, player2BackgroundColor:
             stroke = SolidColor(Color.Black),
             strokeLineWidth = 2f
         ) {
-            moveTo(317.7f, 920.4f)
+            moveTo(307.1f, 920.4f)
             horizontalLineToRelative(225.1f)
             verticalLineToRelative(54.4f)
             horizontalLineToRelative(-236f)
@@ -106,7 +106,7 @@ fun getTheFloorDuelLayout(player1BackgroundColor: Color, player2BackgroundColor:
             stroke = SolidColor(Color.Black),
             strokeLineWidth = 2f
         ) {
-            moveTo(306.9f, 975f)
+            moveTo(296.3f, 975f)
             horizontalLineToRelative(94f)
             verticalLineToRelative(76f)
             horizontalLineToRelative(-94f)
@@ -117,7 +117,7 @@ fun getTheFloorDuelLayout(player1BackgroundColor: Color, player2BackgroundColor:
             stroke = SolidColor(Color.Black),
             strokeLineWidth = 2f
         ) {
-            moveTo(1398.3f, 920.4f)
+            moveTo(1387.8f, 920.4f)
             horizontalLineToRelative(225.6f)
             curveToRelative(5.8f, 0f, 10.4f, 4.7f, 10.4f, 10.4f)
             verticalLineToRelative(44f)
@@ -131,7 +131,7 @@ fun getTheFloorDuelLayout(player1BackgroundColor: Color, player2BackgroundColor:
             stroke = SolidColor(Color.Black),
             strokeLineWidth = 2f
         ) {
-            moveTo(1540.3f, 975f)
+            moveTo(1529.8f, 975f)
             horizontalLineToRelative(94f)
             verticalLineToRelative(76f)
             horizontalLineToRelative(-94f)

@@ -249,14 +249,14 @@ fun AppTheFloor(
                 //Pupitres
                 Column(Modifier.fillMaxSize()) {
                     Row(Modifier.weight(975.01f + 75.96f).fillMaxWidth()) {
-                        Box(Modifier.weight(306.86f).fillMaxSize().border(color = Color.Transparent, width = 1.dp)) {
+                        Box(Modifier.weight(296.3f).fillMaxSize().border(color = Color.Transparent, width = 1.dp)) {
                             players.indexOfFirst { it.first == playerStates.value.player1 }.takeIf { it != -1 }
                                 ?.let { getDesk(it, Modifier.fillMaxHeight(0.29f * (975.01f + 75.96f)/1080).align(Alignment.BottomCenter)) }
                         }
 
-                        Spacer(Modifier.weight(1920 - 2 * 306.86f))
+                        Spacer(Modifier.weight(1920 - 2 * 296.3f))
 
-                        Box(Modifier.weight(306.86f).fillMaxSize().border(color = Color.Transparent, width = 1.dp)){
+                        Box(Modifier.weight(296.3f).fillMaxSize().border(color = Color.Transparent, width = 1.dp)){
                             players.indexOfFirst { it.first == playerStates.value.player2 }.takeIf { it != -1 }
                                 ?.let { getDesk(it, Modifier.fillMaxHeight(0.29f * (975.01f + 75.96f)/1080).align(Alignment.BottomCenter)) }
                         }
@@ -316,7 +316,7 @@ fun AppTheFloor(
                     //Image + Clue (floating)
                     Box(Modifier.weight(873.9f - 261.8f).fillMaxWidth(1024.47f/1920).border(color = Color.Transparent, width = 1.dp)) {
                         //Image
-                        Box(Modifier.aspectRatio(16/9f, matchHeightConstraintsFirst = false).fillMaxSize().align(Alignment.TopCenter).padding(8.dp)
+                        Box(Modifier.aspectRatio(16/9f, matchHeightConstraintsFirst = false).padding(8.dp).fillMaxSize().align(Alignment.TopCenter)
                             .border(color = Color.Transparent, width = 1.dp)) {
 
                             imageToDisplay?.let {
@@ -363,7 +363,7 @@ fun AppTheFloor(
                     Spacer(Modifier.weight(898.8f - 261.78f - (873.9f - 261.8f)))
 
                     //Players / timers / answers
-                    Column(Modifier.weight(975.01f - 898.8f + 75.96f).fillMaxWidth(1 - 2*306.86f/1920).border(color = Color.Transparent, width = 1.dp)) {
+                    Column(Modifier.weight(975.01f - 898.8f + 75.96f).fillMaxWidth(1 - 2*296.3f/1920).border(color = Color.Transparent, width = 1.dp)) {
 
                         //Players / Theme
                         Row(
