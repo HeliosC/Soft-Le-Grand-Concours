@@ -5,19 +5,12 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.MutableState
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateListOf
-import androidx.compose.runtime.mutableStateMapOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
+import androidx.compose.foundation.layout.padding
+import androidx.compose.runtime.*
 import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.runtime.snapshots.SnapshotStateMap
-import androidx.compose.runtime.toMutableStateList
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
@@ -122,7 +115,7 @@ fun main() = application {
     var timerStateM3 by remember { mutableStateOf(TimerStateM3.IDLE) }
 
     //******************** THE FLOOR *******************/
-    var playerStatesTheFloor = remember { mutableStateOf(TheFloorPlayerStates()) }
+    val playerStatesTheFloor = remember { mutableStateOf(TheFloorPlayerStates()) }
 
     var themesTheFloor by remember { mutableStateOf<List<ThemeTheFloor>>(listOf()) }
     val theFloorDir = File("src/commonMain/composeResources/files/TheFloor/Images" + if (TEST_DATA) "-test" else "")
@@ -288,10 +281,10 @@ fun main() = application {
     var questionsQCM: Iterator<QuestionM1Data> by remember { mutableStateOf(listOf<QuestionM1Data>().iterator()) }
     var currentQuestion by remember { mutableStateOf<QuestionM1Data?>(null) }
 
-    var questionsM2 by remember { mutableStateOf(listOf<QuestionClassicData>()) }
+    val questionsM2 by remember { mutableStateOf(listOf<QuestionClassicData>()) }
     var currentQuestionM2 by remember { mutableStateOf(0) }
     var currentQuestionBonusM2 by remember { mutableStateOf(N_QUESTIONS_M2) }
-    var isM2BonusOn = remember { mutableStateOf(false) }
+    val isM2BonusOn = remember { mutableStateOf(false) }
 
     var themes by remember { mutableStateOf<List<ThemeWithQuestionsData>>(listOf()) }
 
@@ -350,7 +343,7 @@ fun main() = application {
         }
     }
 
-    var scoresTheFloor = remember { mutableStateListOf<TheFloorScore>() }
+    val scoresTheFloor = remember { mutableStateListOf<TheFloorScore>() }
     val scoresM3 = remember { mutableStateMapOf<Int, Int>() }
     val scoresFINAL = remember { mutableStateMapOf<Int, Int>() }
 
@@ -455,9 +448,16 @@ fun main() = application {
 
     }*/
 
-    fun initWS(): WebSocket {
-        return Buzzer.initWebSocket { buzzEvent ->
-            println(buzzEvent)
+    var buzzerWS: WebSocket? by remember { mutableStateOf(null) }
+
+    fun initWS() {
+        val randomId = nextInt(0, 99)
+
+        //buzzerWS?.close(0, "")
+        buzzerWS?.cancel()
+
+        buzzerWS = Buzzer.initWebSocket { buzzEvent ->
+            println("$randomId $buzzEvent")
             when (buzzEvent) {
                 is NewBuzzData -> {
                     //playerBuzzerId[buzzEvent.user] = buzzEvent.name
@@ -489,8 +489,6 @@ fun main() = application {
             }
         }
     }
-
-    var buzzerWS by remember { mutableStateOf(initWS()) }
 
     var transitioningOutRound by remember { mutableStateOf(RoundGameState.Home) }
     var isTransitioning by remember { mutableStateOf(false) }
@@ -671,7 +669,7 @@ fun main() = application {
                 println("CLEAR BUZZ WS ID - $playerBuzzId}")
 
                 //buzzerWS.send("42[\"remove_buzz\",{\"user\":\"$playerBuzzId\"}]")
-                buzzerWS.send("42[\"deletebuzz\",{\"id\":\"$playerBuzzId\",\"room\":\"heliosquiz\"}]")
+                buzzerWS?.send("42[\"deletebuzz\",{\"id\":\"$playerBuzzId\",\"room\":\"heliosquiz\"}]")
                 //clearBuzzerByAdmin(playerBuzzerCurrent)
             }
 
@@ -687,12 +685,12 @@ fun main() = application {
         }
 
         override fun clearBuzzers() {
-            buzzerWS.send("42[\"allcleared\",{\"room\":\"heliosquiz\"}]")
+            buzzerWS?.send("42[\"allcleared\",{\"room\":\"heliosquiz\"}]")
             clearBuzzersByAdmin()
         }
 
         override fun resetWS() {
-            buzzerWS = initWS()
+            initWS()
         }
 
         override fun displayNextM1Question() {
@@ -1225,7 +1223,7 @@ fun main() = application {
         fun initMinutePlayers(players: List<Pair<Int, PlayerInfoAPI>>) {
             playersMinute = players.reversed()
 
-            playersMinute.forEach { (id, player) ->
+            playersMinute.forEach { (id, _) ->
                 minuteStopWatches[id] = getMinutePlayerStopwatch(id)
             }
 
