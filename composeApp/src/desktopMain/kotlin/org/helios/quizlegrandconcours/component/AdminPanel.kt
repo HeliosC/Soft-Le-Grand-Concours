@@ -1,8 +1,6 @@
 package org.helios.quizlegrandconcours.component
 
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
+import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.GridCells
@@ -15,6 +13,7 @@ import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.PointerButton
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -28,10 +27,13 @@ import org.helios.quizlegrandconcours.rounds.TheFloorScore
 import org.helios.quizlegrandconcours.rounds.TheFloorScore.getPlayerScores
 import org.helios.quizlegrandconcours.rounds.TheFloorScore.getPlayerTotal
 import org.helios.quizlegrandconcours.rounds.TheFloorScore.getSortedPlayersTotal
+import org.helios.quizlegrandconcours.util.GlobalConst
+import java.awt.Desktop
+import java.net.URI
 
 val adminButtonStyle = Modifier.padding(2.dp)
 
-@OptIn(ExperimentalMaterialApi::class)
+@OptIn(ExperimentalMaterialApi::class, ExperimentalFoundationApi::class)
 @Composable
 fun AdminPanel(
     iAdminPanel: IAdminAction,
@@ -209,14 +211,44 @@ fun AdminPanel(
             }
         }
 
-        Row(Modifier) {
-            Text(
-                text = currentQuestion?.toAdminPanelDisplay() ?: "Question",
-                modifier = Modifier.weight(1f).padding(2.dp).background(Color.Blue).padding(5.dp),
-                textAlign = TextAlign.Center,
-                color = Color.White,
-                fontSize = 21.sp
-            )
+        var questionDisplayed = currentQuestion?.toAdminPanelDisplay() ?: "Question"
+        /** List<ImageName, Url> */
+        val urlDisplayable: MutableList<Pair<String, String>> = mutableListOf()
+
+        Regex(GlobalConst.QUESTION_INFO_URL_REGEX).findAll(questionDisplayed).forEach { matchResult ->
+            if (matchResult.groupValues.size == 3) {
+                val (match, name, url) = matchResult.groupValues
+                urlDisplayable.add(name to url)
+                questionDisplayed = questionDisplayed.replace(match, "[${name.takeIf { it.isNotBlank() } ?: "Image"}]")
+            }
+        }
+
+
+        Text(
+            text = questionDisplayed,
+            modifier = Modifier.fillMaxWidth().padding(2.dp).background(Color.Blue).padding(5.dp),
+            textAlign = TextAlign.Center,
+            color = Color.White,
+            fontSize = 21.sp
+        )
+
+        Row {
+            urlDisplayable.forEach { urlData ->
+                SmallButton(
+                    modifier = adminButtonStyle.weight(1f).onClick(
+                        matcher = PointerMatcher.mouse(PointerButton.Secondary),
+                        onClick = {
+                            val desktop = Desktop.getDesktop()
+                            if (Desktop.isDesktopSupported() && desktop.isSupported(Desktop.Action.BROWSE)) {
+                                desktop.browse(URI(urlData.second))
+                            }
+                        }
+                    ),
+                    onClick = { iAdminPanel.displayInfoImage(urlData.second) }
+                ) {
+                    Text(urlData.first.takeIf { it.isNotBlank() } ?: "Image")
+                }
+            }
         }
 
         if (roundState.value == RoundGameState.M1) {

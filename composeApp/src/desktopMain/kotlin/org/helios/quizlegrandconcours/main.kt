@@ -4,10 +4,8 @@ import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.runtime.snapshots.SnapshotStateMap
@@ -17,6 +15,8 @@ import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.ClipOp
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.input.key.Key
@@ -33,6 +33,8 @@ import androidx.compose.ui.window.WindowPosition
 import androidx.compose.ui.window.WindowState
 import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
+import androidx.compose.ui.zIndex
+import coil3.compose.AsyncImage
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.cio.CIO
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
@@ -113,6 +115,8 @@ fun main() = application {
     }
 
     var timerStateM3 by remember { mutableStateOf(TimerStateM3.IDLE) }
+
+    var displayedInfoImage: String? by remember { mutableStateOf(null) }
 
     //******************** THE FLOOR *******************/
     val playerStatesTheFloor = remember { mutableStateOf(TheFloorPlayerStates()) }
@@ -691,6 +695,14 @@ fun main() = application {
 
         override fun resetWS() {
             initWS()
+        }
+
+        override fun displayInfoImage(url: String) {
+            if (displayedInfoImage == url) {
+                displayedInfoImage = null
+            } else {
+                displayedInfoImage = url
+            }
         }
 
         override fun displayNextM1Question() {
@@ -1506,6 +1518,7 @@ fun main() = application {
                 mutableStateOf(previousDeskButtonHeight),
                 transitionProgress == 1f, //false
                 currentQuestionOfRound,
+                displayedInfoImage,
                 state,
                 answers,
                 correctAnswer,
@@ -1567,6 +1580,7 @@ fun main() = application {
                     true,
 
                     currentQuestionOfRound,
+                    displayedInfoImage,
                     state,
                     answers,
                     correctAnswer,
@@ -1661,6 +1675,7 @@ fun displayManche(
     deskHeightUpdate: Boolean,
 
     currentQuestionOfRound: IQuestionData?,
+    displayedInfoImage: String?,
     state: MutableState<QuizQuestionState>,
     answers: List<Char?>,
     correctAnswer: MutableState<Char>,
@@ -1702,13 +1717,6 @@ fun displayManche(
         modifier.fillMaxSize(),
         contentAlignment = Alignment.TopCenter
     ) {
-        //if (roundState == RoundGameState.M2)
-        /*Image(
-            modifier = Modifier.fillMaxSize(),
-            painter = org.jetbrains.compose.resources.painterResource(Res.drawable.fond),
-            contentDescription = ""
-        )*/
-
         when (roundState) {
             RoundGameState.Home, RoundGameState.PODIUM -> null
             RoundGameState.M1 -> Res.drawable.titre_manche_warmup
@@ -1725,9 +1733,20 @@ fun displayManche(
             )
         }
 
+        displayedInfoImage?.let {
+            Box(Modifier.zIndex(1f).padding(64.dp).fillMaxSize(0.78f).align(Alignment.BottomCenter)) {
+                AsyncImage(
+                    modifier = Modifier.fillMaxSize().align(Alignment.Center),
+                    model = it,
+                    contentDescription = "Info image",
+                    filterQuality = FilterQuality.High
+                )
+            }
+        }
+
         when(roundState) {
             RoundGameState.Home -> Home()
-            RoundGameState.M1, RoundGameState.M2 -> //, RoundGameState.M2 ->
+            RoundGameState.M1, RoundGameState.M2 ->
                 App(currentQuestionOfRound as? QuestionM1Data, state, answers, correctAnswer, scores, scoresM2, players, adminAction, desksState, roundState, iChangeUsername, isPreviousQuestionDisplayed, deskButtonHeight, deskHeightUpdate)
             RoundGameState.THE_FLOOR ->
                 AppTheFloor(playersTheFloor, desksState, scoresTheFloor, themesTheFloor, playerStatesTheFloor, timerStateM3, theFloorStopWatches, theFloorState, adminAction, deskButtonHeight, deskHeightUpdate)
@@ -1741,5 +1760,4 @@ fun displayManche(
                 Podium(players, playersM3, playersFINAL, scores, scoresM2, scoresM3, scoresFINAL)
         }
     }
-
 }

@@ -11,6 +11,7 @@ interface IAdminAction {
     fun changeRound(round: RoundGameState)
     fun nextQuestion()
     fun previousQuestion()
+    fun displayInfoImage(url: String)
 
     fun onTimerAdd(player: Int, seconds: Int)
     fun selectTheme(id: Int, preselect: Boolean = false)

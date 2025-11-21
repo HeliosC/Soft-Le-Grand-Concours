@@ -10,7 +10,7 @@
     "answer": "Madeline",
     "url": "https://upload.wikimedia.org/wikipedia/commons/0/0f/Celeste_box_art_full.png",
     "imageType": "VERTICAL",
-    "info": "info super pertinente"
+    "info": "info super pertinente\\[testimage]https://artear-tn-prod.web.arc-cdn.net/resizer/v2/SO5IB45JHBGR5CB36RMPDPFC2Q.png?auth=46d097bbea59a1745105d99153f71efd6c074ba39be3f2b2e8667f5c2583d11c&width=767&smart=true\\\\https://fbi.cults3d.com/uploads/collection/shot_en/152/slide_dice_dice_tower_3d_printing_collection.jpg\\"
   },
   {
     "question": "Comment s'appelle le personnage principal du meilleur jeu de tous les temps ?",
@@ -22,7 +22,8 @@
     ],
     "answer": "Madeline",
     "url": "https://img.itch.zone/aW1nLzEwMjQyNTgucG5n/original/kDcm5O.png",
-    "imageType": "HORIZONTAL"
+    "imageType": "HORIZONTAL",
+    "info": "info super pertinente\\https://upload.wikimedia.org/wikipedia/commons/0/0f/Celeste_box_art_full.png\\"
   },
   {
     "question": "Comment s'appelle le personnage principal du meilleur jeu de tous les temps ?",
