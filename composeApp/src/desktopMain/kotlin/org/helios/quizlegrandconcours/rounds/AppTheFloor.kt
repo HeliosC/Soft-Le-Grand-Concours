@@ -194,29 +194,20 @@ fun AppTheFloor(
                 }
 
                 Box(Modifier.weight(0.52f)) {
-                    val deskOnLine1 = 6
-                    val deskOnLine2 = 6
-                    val maxDeskOnLine = 7
-
                     val elementWeight = 0.55f
                     val offset = 0.449f
 
+                    players.splitIndexed(*RoundGameState.THE_FLOOR.playerRows).forEachIndexed { rowIndex, playersRow ->
+                        verticalGrid2Layers(rowIndex, elementWeight = elementWeight, offset = offset) {
+                            repeatElementHorizontally(playersRow.size + if (rowIndex == 1) 1 else 0, RoundGameState.THE_FLOOR.playerRows.max() + 1) { indexInRow ->
+                                //empty space in the middle of the bottom line
+                                if (rowIndex == 1 && indexInRow == (playersRow.size / 2)) {
+                                    Spacer(Modifier.weight(1f))
+                                }
 
-                    verticalGrid2Layers(0, elementWeight = elementWeight, offset = offset) {
-                        repeatElementHorizontally(deskOnLine1, maxDeskOnLine) { index ->
-                            getDesk(index, deskModifier.weight(1f))
-                        }
-                    }
-
-                    //empty space in the middle
-                    verticalGrid2Layers(1, elementWeight = elementWeight, offset = offset) {
-                        repeatElementHorizontally(deskOnLine2 + 1, maxDeskOnLine) { index ->
-                            if (index == (deskOnLine1 / 2)) {
-                                Spacer(Modifier.weight(1f))
-                            } else if (index > deskOnLine1 / 2) {
-                                getDesk(index + deskOnLine1 - 1, deskModifier.weight(1f))
-                            } else {
-                                getDesk(index + deskOnLine1, deskModifier.weight(1f))
+                                if (indexInRow < playersRow.size) {
+                                    getDesk(playersRow[indexInRow].index, deskModifier.weight(1f))
+                                }
                             }
                         }
                     }

@@ -50,8 +50,8 @@ import org.helios.quizlegrandconcours.model.QuestionImageType
 import org.helios.quizlegrandconcours.model.QuizQuestionState
 import org.helios.quizlegrandconcours.model.RoundGameState
 import org.helios.quizlegrandconcours.model.TimerStateM3
+import org.helios.quizlegrandconcours.util.ListUtil.splitIndexed
 import org.helios.quizlegrandconcours.util.repeatElementHorizontally
-import org.helios.quizlegrandconcours.util.verticalGrid2Layers
 import org.helios.quizlegrandconcours.util.verticalGrid3Layers
 import org.jetbrains.compose.ui.tooling.preview.Preview
 import quizlegrandconcours.composeapp.generated.resources.Raleway_Bold
@@ -191,42 +191,11 @@ fun App(
                             }
                         }
 
-                        /*val deskOnLine1 = 6
-                        val deskOnLine2 = 5
-                        val maxDeskOnLine = 7
-
-                        verticalGrid2Layers(0, roundState == RoundGameState.M2) {
-                            repeatElementHorizontally(deskOnLine1, maxDeskOnLine) { index ->
-                                getDesk(index)
-                            }
-                        }
-
-                        verticalGrid2Layers(1, roundState == RoundGameState.M2) {
-                            repeatElementHorizontally(deskOnLine2, maxDeskOnLine) { index ->
-                                getDesk(index + deskOnLine1)
-                            }
-                        }*/
-
-                        val deskOnLine1 = 5
-                        val deskOnLine2 = 4
-                        val deskOnLine3 = 3
-                        val maxDeskOnLine = 6
-
-                        verticalGrid3Layers(0, roundState == RoundGameState.M2) {
-                            repeatElementHorizontally(deskOnLine1, maxDeskOnLine) { index ->
-                                getDesk(index)
-                            }
-                        }
-
-                        verticalGrid3Layers(1, roundState == RoundGameState.M2) {
-                            repeatElementHorizontally(deskOnLine2, maxDeskOnLine) { index ->
-                                getDesk(index + deskOnLine1)
-                            }
-                        }
-
-                        verticalGrid3Layers(2, roundState == RoundGameState.M2) {
-                            repeatElementHorizontally(deskOnLine3, maxDeskOnLine) { index ->
-                                getDesk(index + deskOnLine1 + deskOnLine2)
+                        players.splitIndexed(*RoundGameState.M1.playerRows).forEachIndexed { rowIndex, playersRow ->
+                            verticalGrid3Layers(rowIndex, roundState == RoundGameState.M2) {
+                                repeatElementHorizontally(playersRow.size, RoundGameState.M1.playerRows.max()) { indexInRow ->
+                                    getDesk(playersRow[indexInRow].index)
+                                }
                             }
                         }
 

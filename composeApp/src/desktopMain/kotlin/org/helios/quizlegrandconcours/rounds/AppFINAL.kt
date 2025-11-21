@@ -81,7 +81,7 @@ fun AppFINAL(
                     }
                 }
 
-                val deskOnLine1 = RoundGameState.FINAL.qualified
+                val deskOnLine1 = RoundGameState.FINAL.players
 
                 verticalGrid1Layer {
                     repeatElementHorizontally(deskOnLine1, deskOnLine1 + 1) { index ->

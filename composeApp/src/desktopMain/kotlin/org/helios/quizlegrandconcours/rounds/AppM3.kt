@@ -7,9 +7,6 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.LazyHorizontalGrid
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.material.MaterialTheme
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
@@ -59,7 +56,6 @@ import org.helios.quizlegrandconcours.util.repeatElementHorizontally
 import org.jetbrains.compose.ui.tooling.preview.Preview
 import quizlegrandconcours.composeapp.generated.resources.Raleway_Bold
 import quizlegrandconcours.composeapp.generated.resources.Res
-import java.awt.GridLayout
 import java.io.File
 
 enum class StateM3 {
@@ -289,7 +285,7 @@ fun AppM3(
                     }
                 }
 
-                Box(Modifier.weight(0.07f + deskWeightOffset/2))
+                Box(Modifier.weight(0.05f + deskWeightOffset/2))
 
                 //desks
                 Row(Modifier.weight(baseDeskRowWeight - deskWeightOffset).fillMaxSize().zIndex(0f)) {
@@ -326,16 +322,16 @@ fun AppM3(
                         }
                     }
 
-                    val horizontalOffset = 0.05f
+                    val horizontalOffset = 0.005f
                     Box(Modifier.weight(horizontalOffset))
                     Row(Modifier.weight(1f - 2 * horizontalOffset).border(1.dp, Color.Transparent)) {
-                        repeatElementHorizontally(players.size, themes.size) { index ->
+                        repeatElementHorizontally(players.size, players.size) { index ->
                             getDesk(index)
                         }
                     }
                     Box(Modifier.weight(horizontalOffset))
                 }
-                Box(Modifier.weight(0.02f +  deskWeightOffset/2))
+                Box(Modifier.weight(0.04f + deskWeightOffset/2))
             }
         }
     }

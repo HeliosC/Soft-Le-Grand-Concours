@@ -782,7 +782,11 @@ fun main() = application {
         }
 
         override fun setPlayersAfterM1(players: List<Pair<Int, PlayerInfoAPI>>, seeding: Map<Int, Int>) {
-            playersTheFloor = players.compareWithSeeding(scoresM1.mapIndexed { index, score -> index to score }.toMap(), seeding)
+            if (players.isEmpty()) return
+
+            val sortedPlayers = players.compareWithSeeding(scoresM1.mapIndexed { index, score -> index to score }.toMap(), seeding)
+            playersTheFloor = sortedPlayers.take(RoundGameState.M1.qualified)
+            playersMinute = sortedPlayers.subList(RoundGameState.M1.qualified.coerceAtMost(players.lastIndex), players.size).reversed()
         }
 
         override fun getPointsToAdd(): Int {
@@ -931,7 +935,7 @@ fun main() = application {
         }
 
         override fun setPlayersAfterM3(players: List<Pair<Int, PlayerInfoAPI>>, seeding: Map<Int, Int>) {
-            playersFINAL = players.compareWithSeeding(scoresM3, seeding).take(RoundGameState.FINAL.qualified)
+            playersFINAL = players.compareWithSeeding(scoresM3, seeding).take(RoundGameState.M3.qualified)
         }
 
         override fun changeRound(round: RoundGameState) {
@@ -1218,11 +1222,19 @@ fun main() = application {
             }
         }
 
+        /** [sortedPlayers] must be sorted for this round */
+        override fun setPlayersAfterTheFloor(sortedPlayers: List<Pair<Int, PlayerInfoAPI>>) {
+            if (sortedPlayers.isEmpty()) return
+
+            playersM3 = sortedPlayers.take(RoundGameState.THE_FLOOR.qualified)
+            playersMinute = playersMinute.take((players.size - RoundGameState.M1.qualified).coerceAtLeast(0)) +
+                    sortedPlayers.subList(RoundGameState.THE_FLOOR.qualified.coerceAtMost(sortedPlayers.size), sortedPlayers.size).reversed()
+            initMinutePlayersAndRound()
+        }
+
 
         //MINUTE
-        fun initMinutePlayers(players: List<Pair<Int, PlayerInfoAPI>>) {
-            playersMinute = players.reversed()
-
+        fun initMinutePlayersAndRound() {
             playersMinute.forEach { (id, _) ->
                 minuteStopWatches[id] = getMinutePlayerStopwatch(id)
             }

@@ -35,7 +35,7 @@ fun Podium(
     scoresM3: Map<Int, Int>,
     scoresFINAL: Map<Int, Int>
 ) {
-    val playerFinalOrdered = playersFINAL.sortedByDescending { scoresFINAL.getOrDefault(it.first, 0) }.take(RoundGameState.FINAL.qualified)
+    val playerFinalOrdered = playersFINAL.sortedByDescending { scoresFINAL.getOrDefault(it.first, 0) }.take(RoundGameState.FINAL.players)
     val playerM3Ordered = playersM3.sortedByDescending { scoresM3.getOrDefault(it.first, 0) }.filterNot { it.first in playerFinalOrdered.map { it.first } }
     //val playerM2Ordered = players.mapIndexed { index, player -> index to player }.sortedByDescending { scores[it.first] + scoresM2[it.first] }.filterNot { it.first in playerFinalOrdered.map { it.first } || it.first in playerM3Ordered.take(2).map { it.first } }
     //val playerM2Ordered = playerM3Ordered.takeLast(max(playerM3Ordered.size - 2, 0))

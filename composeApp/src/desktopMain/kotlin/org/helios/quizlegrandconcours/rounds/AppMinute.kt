@@ -24,10 +24,16 @@ import org.helios.quizlegrandconcours.component.stopwatch.StopWatch
 import org.helios.quizlegrandconcours.component.stopwatch.stopwatchPlayer
 import org.helios.quizlegrandconcours.model.QuestionClassicData
 import org.helios.quizlegrandconcours.model.QuizQuestionState
+import org.helios.quizlegrandconcours.model.RoundGameState
 import org.helios.quizlegrandconcours.model.TimerStateM3
+import org.helios.quizlegrandconcours.util.ListUtil.splitIndexed
 import org.helios.quizlegrandconcours.util.repeatElementHorizontally
 import org.helios.quizlegrandconcours.util.verticalGrid3Layers
 import org.jetbrains.compose.ui.tooling.preview.Preview
+
+object MinuteConst {
+    const val MAX_TIME = 45_000L
+}
 
 @Composable
 @Preview
@@ -100,26 +106,11 @@ fun AppMinute(
                     }
                 }
 
-                val deskOnLine1 = 3
-                val deskOnLine2 = 2
-                val deskOnLine3 = 1
-                val maxDeskOnLine = 6
-
-                verticalGrid3Layers(0) {
-                    repeatElementHorizontally(deskOnLine1, maxDeskOnLine) { index ->
-                        getDesk(index)
-                    }
-                }
-
-                verticalGrid3Layers(1) {
-                    repeatElementHorizontally(deskOnLine2, maxDeskOnLine) { index ->
-                        getDesk(index + deskOnLine1)
-                    }
-                }
-
-                verticalGrid3Layers(2) {
-                    repeatElementHorizontally(deskOnLine3, maxDeskOnLine) { index ->
-                        getDesk(index + deskOnLine1 + deskOnLine2)
+                players.splitIndexed(*RoundGameState.MINUTE.playerRows).forEachIndexed { rowIndex, playersRow ->
+                    verticalGrid3Layers(rowIndex) {
+                        repeatElementHorizontally(playersRow.size, RoundGameState.MINUTE.playerRows.max() + 2) { indexInRow ->
+                            getDesk(playersRow[indexInRow].index)
+                        }
                     }
                 }
             }
