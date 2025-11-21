@@ -5,8 +5,11 @@ import androidx.compose.ui.graphics.*
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.graphics.vector.*
 import androidx.compose.ui.graphics.vector.path
+import org.helios.quizlegrandconcours.icons.TheFloorDuelLayout.theFloorBackground
 
-private val theFloorBackground = Color(0xFFffd200)
+object TheFloorDuelLayout {
+    val theFloorBackground = Color(0xFFffd200)
+}
 
 @Composable
 fun getTheFloorDuelClueLayout(): ImageVector {

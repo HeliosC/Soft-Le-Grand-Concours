@@ -13,6 +13,7 @@ interface IAdminAction {
     fun previousQuestion()
 
     fun onTimerAdd(player: Int, seconds: Int)
+    fun selectTheme(id: Int, preselect: Boolean = false)
 
     //Buzzer
     fun nextBuzzer()
@@ -40,13 +41,15 @@ interface IAdminAction {
     fun setPlayersAfterM2(players: List<Pair<Int, PlayerInfoAPI>>, seeding: Map<Int, Int>)
 
     //THE FLOOR
+    /** [theFloorPlayer] is player 0 or player 1 */
     fun onTheFloorSelectPlayer(theFloorPlayer: Int, id: Int, isChecked: Boolean)
     fun theFloorSwitchToDuel()
     fun theFloorSwitchState()
     fun onTheFloorCorrectAnswer()
     fun onTheFloorSkip()
     fun onTheFloorAddScore(player1: Int, player2: Int)
-    fun setPlayersAfterTheFloor(players: List<Pair<Int, PlayerInfoAPI>>)
+    fun onTheFloorDeleteDuel(player1: Int, player2: Int)
+    fun setPlayersAfterTheFloor(sortedPlayers: List<Pair<Int, PlayerInfoAPI>>)
 
     //MINUTE
     fun onMinuteSelectPlayer(id: Int)
@@ -56,7 +59,6 @@ interface IAdminAction {
     //M3
     fun increasePlayerScoreM3(id: Int)
     fun decreasePlayerScoreM3(id: Int)
-    fun selectTheme(id: Int)
     fun startTimer()
     fun pauseTimer()
     fun resetTimer()

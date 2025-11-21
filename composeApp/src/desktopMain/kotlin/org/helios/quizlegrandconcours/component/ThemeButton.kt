@@ -1,19 +1,18 @@
 package org.helios.quizlegrandconcours.component
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.Button
 import androidx.compose.material.ButtonDefaults
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -21,6 +20,7 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.TextUnitType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import org.helios.quizlegrandconcours.icons.TheFloorDuelLayout
 import org.helios.quizlegrandconcours.icons.getThemeButtonImage
 import org.helios.quizlegrandconcours.model.ITheme
 import quizlegrandconcours.composeapp.generated.resources.Raleway_Bold
@@ -38,7 +38,8 @@ fun ThemeButton(
     widthRatio: Float? = null,
     textUnit: TextUnit? = null,
     onClick: (ITheme) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    content: @Composable (BoxScope.() -> Unit)? = null
 ) {
     Box(modifier
         .aspectRatio(widthRatio ?: (385.74f / 125.78f), true)
@@ -54,7 +55,7 @@ fun ThemeButton(
 
         val fontTheme = FontFamily(org.jetbrains.compose.resources.Font(Res.font.Raleway_Bold))
         Column {
-            Box(Modifier.weight(30f))
+            Spacer(Modifier.weight(30f))
             Row(Modifier.weight(84.42f)) {
                 Box(Modifier.weight(27.16f))
                 Button(
@@ -78,7 +79,9 @@ fun ThemeButton(
                 }
                 Box(Modifier.weight(385.74f - 348.48f - 27.16f))
             }
-            Box(Modifier.weight(125.78f - 84.42f - 30f))
+            Spacer(Modifier.weight(125.78f - 84.42f - 30f))
         }
+
+        content?.invoke(this)
     }
 }

@@ -156,7 +156,8 @@ data class ThemeTheFloor(
     val type: ThemeTheFloorType,
     val info: String?,
     override val n: Int,
-    val questions: List<QuestionTheFloorData>
+    val questions: List<QuestionTheFloorData>,
+    val players: List<Int?> = listOf(null, null)
 ): ITheme {
     companion object {
         private const val IMAGE_ANSWER_SUFFIX = "_rp"

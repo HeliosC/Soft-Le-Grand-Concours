@@ -35,7 +35,7 @@ data class PlayerRoundDataServerSaved(
 @Serializable
 data class TheFloorDataServerSaved(
     val players: List<Int>,
-    val scores: List<TheFloorScore>,
+    val scores: List<TheFloorScore.Duel>,
     val themes: List<ThemeDataServerSaved>,
     val playerStates: TheFloorPlayerStates,
     val playerStopWatches: Pair<Long, Long>,

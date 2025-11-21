@@ -22,9 +22,12 @@ import korlibs.math.roundDecimalPlaces
 import org.helios.quizlegrandconcours.IAdminAction
 import org.helios.quizlegrandconcours.api.PlayerInfoAPI
 import org.helios.quizlegrandconcours.model.*
+import org.helios.quizlegrandconcours.rounds.TheFloorConst
 import org.helios.quizlegrandconcours.rounds.TheFloorPlayerStates
 import org.helios.quizlegrandconcours.rounds.TheFloorScore
-import org.helios.quizlegrandconcours.rounds.TheFloorScore.Companion.getPlayerScores
+import org.helios.quizlegrandconcours.rounds.TheFloorScore.getPlayerScores
+import org.helios.quizlegrandconcours.rounds.TheFloorScore.getPlayerTotal
+import org.helios.quizlegrandconcours.rounds.TheFloorScore.getSortedPlayersTotal
 
 val adminButtonStyle = Modifier.padding(2.dp)
 
@@ -46,7 +49,7 @@ fun AdminPanel(
     playerBuzzerCurrent: Int,
     playerBuzzerOrder: SnapshotStateList<Int>,
     playerStatesTheFloor: TheFloorPlayerStates,
-    scoresTheFloor: List<TheFloorScore>,
+    scoresTheFloor: List<TheFloorScore.Duel>,
     timerStateM3: TimerStateM3,
     currentPlayerM3: Int,
     isPreviousQuestionDisplayed: Boolean,
@@ -62,7 +65,8 @@ fun AdminPanel(
         answers = mAnswers.toMutableList()
     }
 
-    val playerScoresTheFloor = scoresTheFloor.getPlayerScores(playersTheFloor.map { it.first })
+    val playerScoresTheFloor: List<TheFloorScore.PlayerTotal> = scoresTheFloor.getSortedPlayersTotal(playersTheFloor.map { it.first })
+    var isPreselectingTheFloorThemes by remember { mutableStateOf(true) }
 
     Column(Modifier) {
         Row {
@@ -154,7 +158,7 @@ fun AdminPanel(
                     item {
                         SmallButton(
                             modifier = adminButtonStyle.weight(1f),
-                            onClick = { iAdminPanel.selectTheme(themesToDisplay.indexOf(theme)) },
+                            onClick = { iAdminPanel.selectTheme(themesToDisplay.indexOf(theme), preselect = isPreselectingTheFloorThemes) },
                             colors = ButtonDefaults.buttonColors(
                                 backgroundColor = when(theme.status) {
                                     ThemeStatus.IDLE -> Color.Blue
@@ -456,8 +460,8 @@ fun AdminPanel(
                         RoundGameState.THE_FLOOR -> {
                             playersWithId.toMap().also { playersWithId ->
                                 iAdminPanel.setPlayersAfterTheFloor(
-                                    playerScoresTheFloor.map {
-                                        it.first to playersWithId[it.first]
+                                    playerScoresTheFloor.map { playerTotal ->
+                                        playerTotal.id to playersWithId[playerTotal.id]
                                     }.filterIsInstance<Pair<Int, PlayerInfoAPI>>() //safe case if playersWithId[it.first] == null (shouldn't happen)
                                 )
                             }
@@ -624,7 +628,7 @@ fun AdminPanel(
                             }
                         }
 
-                        if (roundState.value == RoundGameState.M2) {
+                        if (roundState.value == RoundGameState.M2 || (TheFloorConst.CAN_ELIMINATE_IN_ROUND && roundState.value == RoundGameState.THE_FLOOR)) {
                             CompositionLocalProvider(
                                 LocalMinimumInteractiveComponentEnforcement provides false,
                             ) {
@@ -632,8 +636,8 @@ fun AdminPanel(
                                 Checkbox(
                                     modifier = Modifier.fillMaxHeight().align(Alignment.CenterVertically).weight(1f),
                                     checked = desksState[id] != DeskState.ELIMINATED,
+                                    colors = CheckboxDefaults.colors(checkedColor = Color.Red, uncheckedColor = Color.Red) ,
                                     onCheckedChange = { isChecked ->
-                                        //checked = isChecked
                                         iAdminPanel.eliminatePlayer(id, !isChecked)
                                     }
                                 )
@@ -696,60 +700,45 @@ fun AdminPanel(
 
                         if (roundState.value == RoundGameState.THE_FLOOR) {
                             Row(Modifier.fillMaxHeight().align(Alignment.CenterVertically).weight(1f)) {
-                                scoresTheFloor.singleOrNull { it.player1 == id }?.let { score ->
-                                    Text(
-                                        modifier = Modifier.fillMaxHeight().align(Alignment.CenterVertically).weight(1f),
-                                        textAlign = TextAlign.Center,
-                                        text = playersWithId.toMap()[score.player2]?.nickname +
-                                                "\n" + "theme " + (score.theme + 1) +
-                                                "\n" + (score.timeDiff.roundDecimalPlaces(2)).toString()
-
-                                                //score.timeDiff.roundDecimalPlaces(2).toString()
-                                    )
-                                }
                                 Checkbox(
                                     modifier = Modifier.fillMaxHeight().align(Alignment.CenterVertically).weight(1f),
                                     checked = playerStatesTheFloor.player1 == id,
-                                    enabled = playerStatesTheFloor.player1 == null || playerStatesTheFloor.player1 == id,
                                     onCheckedChange = { isChecked ->
                                         iAdminPanel.onTheFloorSelectPlayer(0, id, isChecked)
                                     }
                                 )
-                            }
 
-                            Row(Modifier.fillMaxHeight().align(Alignment.CenterVertically).weight(1f)) {
-                                scoresTheFloor.singleOrNull { it.player2 == id }?.let { score ->
-                                    Text(
-                                        modifier = Modifier.fillMaxHeight().align(Alignment.CenterVertically).weight(1f),
-                                        textAlign = TextAlign.Center,
-                                        text = playersWithId.toMap()[score.player1]?.nickname +
-                                                "\n" + "theme " + (score.theme + 1) +
-                                                "\n" + (-score.timeDiff.roundDecimalPlaces(2)).toString()
-                                    )
-                                }
                                 Checkbox(
                                     modifier = Modifier.fillMaxHeight().align(Alignment.CenterVertically).weight(1f),
                                     checked = playerStatesTheFloor.player2 == id,
-                                    enabled = playerStatesTheFloor.player1 != null && (playerStatesTheFloor.player2 == null || playerStatesTheFloor.player2 == id),
+                                    enabled = !isPreselectingTheFloorThemes,
                                     onCheckedChange = { isChecked ->
                                         iAdminPanel.onTheFloorSelectPlayer(1, id, isChecked)
                                     }
                                 )
                             }
 
-                            Text(
-                                modifier = Modifier.fillMaxHeight().align(Alignment.CenterVertically).weight(1f),
-                                textAlign = TextAlign.Center,
-                                text = (
-                                        (playerScoresTheFloor.indexOfFirst { it.first == id } + 1).toString() +
+                            playerScoresTheFloor.indexOfFirst { it.id == id }.takeIf { it != -1 }?.let { playerTotalIndex ->
+                                Row(Modifier.fillMaxHeight().align(Alignment.CenterVertically).weight(3f)) {
+                                    scoresTheFloor.getPlayerScores(id).scores.forEach { playerScore ->
+                                        Text(
+                                            modifier = Modifier.fillMaxHeight().align(Alignment.CenterVertically).weight(1f),
+                                            textAlign = TextAlign.Start,
+                                            text = playersWithId.toMap()[playerScore.opponent]?.nickname +
+                                                    "\n" + "theme " + (playerScore.theme + 1) +
+                                                    "\n" + playerScore.timeDiff.roundDecimalPlaces(2).toString() + " p" + (playerScore.asPlayer + 1)
+                                        )
+                                    }
+                                }
 
-                                        "\n" + (scoresTheFloor.singleOrNull { it.player1 == id }?.timeDiff?.let { if (it >= 0) "W" else "L" } ?: "-") +
-                                        " / " +
-                                        (scoresTheFloor.singleOrNull { it.player2 == id }?.timeDiff?.let { if (it <= 0) "W" else "L" } ?: "-")) +
-
-                                        "\n" + ((scoresTheFloor.singleOrNull { it.player1 == id }?.timeDiff ?: 0f) -
-                                        (scoresTheFloor.singleOrNull { it.player2 == id }?.timeDiff ?: 0f)).roundDecimalPlaces(2).toString()
-                            )
+                                Text(
+                                    modifier = Modifier.fillMaxHeight().align(Alignment.CenterVertically).weight(1f),
+                                    textAlign = TextAlign.Center,
+                                    text = (playerTotalIndex + 1).toString() +
+                                            "\n" + scoresTheFloor.getPlayerScores(id).scores.joinToString(separator = " / ") { if (it.won) "W" else "L" } +
+                                            "\n" + scoresTheFloor.getPlayerTotal(id).timeDiff.roundDecimalPlaces(2).toString()
+                                )
+                            }
                         }
 
                         if (roundState.value == RoundGameState.MINUTE) {
@@ -783,6 +772,19 @@ fun AdminPanel(
             if (roundState.value == RoundGameState.THE_FLOOR) {
                 item {
                     Row {
+                        Row(
+                            Modifier.weight(1f),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(text = "Preselect?")
+
+                            Checkbox(
+                                checked = isPreselectingTheFloorThemes,
+                                onCheckedChange = { isChecked ->
+                                    isPreselectingTheFloorThemes = isChecked
+                                }
+                            )
+                        }
                         SmallButton(
                             modifier = adminButtonStyle.weight(1f),
                             onClick = iAdminPanel::theFloorSwitchToDuel
@@ -807,6 +809,17 @@ fun AdminPanel(
                             }
                         ) {
                             Text("SAVE ROUND")
+                        }
+
+                        SmallButton(
+                            modifier = adminButtonStyle.weight(1f),
+                            onClick = {
+                                if (playerStatesTheFloor.player1 != null && playerStatesTheFloor.player2 != null) {
+                                    iAdminPanel.onTheFloorDeleteDuel(playerStatesTheFloor.player1, playerStatesTheFloor.player2)
+                                }
+                            }
+                        ) {
+                            Text("DEL ROUND")
                         }
                     }
                 }

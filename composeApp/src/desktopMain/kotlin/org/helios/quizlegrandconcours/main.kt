@@ -61,7 +61,7 @@ import org.helios.quizlegrandconcours.component.stopwatch.StopWatch
 import org.helios.quizlegrandconcours.model.*
 import org.helios.quizlegrandconcours.model.ITheme.Companion.changeSelectedTheme
 import org.helios.quizlegrandconcours.rounds.*
-import org.helios.quizlegrandconcours.rounds.TheFloorScore.Companion.isLocked
+import org.helios.quizlegrandconcours.rounds.TheFloorScore.isLocked
 import org.helios.quizlegrandconcours.util.Buzzer
 import org.helios.quizlegrandconcours.util.DataFileManager
 import org.helios.quizlegrandconcours.util.NewBuzzData
@@ -343,7 +343,7 @@ fun main() = application {
         }
     }
 
-    val scoresTheFloor = remember { mutableStateListOf<TheFloorScore>() }
+    val scoresTheFloor = remember { mutableStateListOf<TheFloorScore.Duel>() }
     val scoresM3 = remember { mutableStateMapOf<Int, Int>() }
     val scoresFINAL = remember { mutableStateMapOf<Int, Int>() }
 
@@ -862,10 +862,41 @@ fun main() = application {
             scoresFINAL[id] = (scoresFINAL[id] ?: 0) - points
         }
 
-        override fun selectTheme(id: Int) {
+        override fun selectTheme(id: Int, preselect: Boolean) {
             when (roundState.value) {
                 RoundGameState.THE_FLOOR -> {
-                    themesTheFloor = themesTheFloor.changeSelectedTheme(id)
+                    if (preselect) {
+                        playerStatesTheFloor.value.player1?.let { player1 ->
+                            val themePlayers = themesTheFloor[id].players.toMutableList()
+
+                            val indexOfPlayer = themePlayers.indexOf(player1)
+                            if (indexOfPlayer == -1) {
+                                themePlayers.indexOf(null).takeIf { it != -1 }?.let { indexOfNull ->
+                                    themePlayers[indexOfNull] = player1
+                                }
+                            } else {
+                                themePlayers[indexOfPlayer] = null
+                            }
+
+                            themesTheFloor = themesTheFloor.toMutableList().also { it[id] = it[id].copy(players = themePlayers) }
+                        }
+                    } else {
+                        themesTheFloor = themesTheFloor.changeSelectedTheme(id)
+
+                        val themePlayers = themesTheFloor[id].players
+                        when(themesTheFloor[id].status) {
+                            ThemeStatus.IDLE -> {}
+                            ThemeStatus.SELECTED -> {
+                                themePlayers.getOrNull(0)?.let { onTheFloorSelectPlayer(0, it, true) }
+                                themePlayers.getOrNull(1)?.let { onTheFloorSelectPlayer(1, it, true) }
+                            }
+                            ThemeStatus.DISABLED -> {}
+                        }
+
+
+
+                        //playerStatesTheFloor.value = playerStatesTheFloor.value.copy(players = themesTheFloor[id].players)
+                    }
                 }
 
                 RoundGameState.M3 -> {
@@ -881,7 +912,7 @@ fun main() = application {
             if (roundState.value == RoundGameState.THE_FLOOR) {
                 //Player 1 begins
                 playerStatesTheFloor.value = playerStatesTheFloor.value.copy(
-                    states = listOf(TheFloorPlayerState.ANSWERING, TheFloorPlayerState.WAITING)
+                    states = listOf(TheFloorPlayerState.WAITING, TheFloorPlayerState.ANSWERING)
                 )
             }
         }
@@ -1167,19 +1198,25 @@ fun main() = application {
 
         override fun onTheFloorAddScore(player1: Int, player2: Int) {
             //to override a score
-            scoresTheFloor.indexOfFirst { it.player1 == player1 && it.player2 == player2 }.takeIf { it != -1 }?.let {
-                scoresTheFloor.removeAt(it)
-            }
+            val currentDuelIndexIfExist = scoresTheFloor.indexOfFirst { it.player1 == player1 && it.player2 == player2 }.takeIf { it != -1 }
 
             themesTheFloor.indexOfFirst { it.status == ThemeStatus.SELECTED }.takeIf { it != -1 }?.let { theme ->
-                scoresTheFloor.add(
-                    TheFloorScore(
-                        player1,
-                        player2,
-                        (theFloorStopWatches.first.timeMillis - theFloorStopWatches.second.timeMillis) / 1000f,
-                        theme
-                    )
+                val score = TheFloorScore.Duel(
+                    player1,
+                    player2,
+                    (theFloorStopWatches.first.timeMillis - theFloorStopWatches.second.timeMillis) / 1000f,
+                    theme
                 )
+
+                if (currentDuelIndexIfExist != null) {
+                    themesTheFloor = themesTheFloor.toMutableList().also { themes ->
+                        themes[scoresTheFloor[currentDuelIndexIfExist].theme] = themes[scoresTheFloor[currentDuelIndexIfExist].theme].copy(status = ThemeStatus.IDLE)
+                    }
+                    scoresTheFloor[currentDuelIndexIfExist] = score
+                } else {
+                    scoresTheFloor.add(score)
+                }
+
 
                 coroutineScope.launch {
                     Timer().schedule(timerTask {
@@ -1214,11 +1251,14 @@ fun main() = application {
             }
         }
 
-        override fun setPlayersAfterTheFloor(players: List<Pair<Int, PlayerInfoAPI>>) {
-            playersM3 = players.take(RoundGameState.THE_FLOOR.qualified)
+        override fun onTheFloorDeleteDuel(player1: Int, player2: Int) {
+            scoresTheFloor.indexOfFirst { it.player1 == player1 && it.player2 == player2 }.takeIf { it != -1 }?.let {
 
-            if (players.size > RoundGameState.THE_FLOOR.qualified) {
-                initMinutePlayers(players.subList(RoundGameState.THE_FLOOR.qualified, players.size))
+                themesTheFloor = themesTheFloor.toMutableList().also { themes ->
+                    themes[scoresTheFloor[it].theme] = themes[scoresTheFloor[it].theme].copy(status = ThemeStatus.IDLE)
+                }
+
+                scoresTheFloor.removeAt(it)
             }
         }
 
@@ -1246,7 +1286,7 @@ fun main() = application {
 
         fun getMinutePlayerStopwatch(id: Int): StopWatch {
             return StopWatch(
-                maxTime = if (TEST_DATA) 5_000 else 6_000,
+                maxTime = if (TEST_DATA) 5_000 else MinuteConst.MAX_TIME,
                 //timePattern = "ss:SS",
                 format = { seconds, nanoseconds -> "${StopWatch.formatNumber(seconds, 2, 2)}:${StopWatch.formatNumber(nanoseconds, 9, 2)}" },
                 onTimerEnd = {
@@ -1634,7 +1674,7 @@ fun displayManche(
 
     //the floor
     playersTheFloor: List<Pair<Int, PlayerInfoAPI>>,
-    scoresTheFloor: List<TheFloorScore>,
+    scoresTheFloor: List<TheFloorScore.Duel>,
     themesTheFloor: List<ThemeTheFloor>,
     playerStatesTheFloor: MutableState<TheFloorPlayerStates>,
     theFloorStopWatches: Pair<StopWatch, StopWatch>,

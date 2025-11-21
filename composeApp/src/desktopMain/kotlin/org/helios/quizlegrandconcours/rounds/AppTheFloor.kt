@@ -1,13 +1,16 @@
 package org.helios.quizlegrandconcours.rounds
 
+import androidx.annotation.IntRange
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyHorizontalGrid
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.MaterialTheme
 import androidx.compose.material.Text
 import androidx.compose.runtime.*
@@ -25,6 +28,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import korlibs.datastructure.sumOfFloat
 import korlibs.memory.toInt
 import kotlinx.serialization.Serializable
 import org.helios.quizlegrandconcours.IAdminAction
@@ -33,19 +37,24 @@ import org.helios.quizlegrandconcours.api.PlayerInfoAPI
 import org.helios.quizlegrandconcours.component.*
 import org.helios.quizlegrandconcours.component.stopwatch.StopWatch
 import org.helios.quizlegrandconcours.component.stopwatch.stopwatchPlayer
+import org.helios.quizlegrandconcours.icons.TheFloorDuelLayout
 import org.helios.quizlegrandconcours.icons.getTheFloorDuelClueLayout
 import org.helios.quizlegrandconcours.icons.getTheFloorDuelLayout
 import org.helios.quizlegrandconcours.model.*
-import org.helios.quizlegrandconcours.rounds.TheFloorScore.Companion.getScore
+import org.helios.quizlegrandconcours.rounds.TheFloorScore.getPlayerTotal
 import org.helios.quizlegrandconcours.util.ColorUtil
+import org.helios.quizlegrandconcours.util.ListUtil.splitIndexed
 import org.helios.quizlegrandconcours.util.repeatElementHorizontally
 import org.helios.quizlegrandconcours.util.verticalGrid2Layers
+import org.helios.quizlegrandconcours.util.verticalGrid3Layers
 import org.jetbrains.compose.ui.tooling.preview.Preview
 import quizlegrandconcours.composeapp.generated.resources.BD_Cartoon_Shout
 import quizlegrandconcours.composeapp.generated.resources.Raleway_Bold
 import quizlegrandconcours.composeapp.generated.resources.Res
 
 object TheFloorConst {
+    const val MAX_DUELS_PER_PLAYER = 2
+    const val CAN_ELIMINATE_IN_ROUND = false
     const val ANIM_DURATION = 1000
 }
 
@@ -53,47 +62,83 @@ enum class StateTheFloor {
     OVERVIEW,
     DUEL
 }
+object TheFloorScore {
 
-@Serializable
-data class TheFloorScore(
-    val player1: Int,
-    val player2: Int,
-    /** In seconds */
-    val timeDiff: Float,
-    val theme: Int
-) {
+    @Serializable
+    data class Duel(
+        val player1: Int,
+        val player2: Int,
+        /** In seconds */
+        val timeDiff: Float,
+        val theme: Int
+    )
 
-    companion object {
-        fun List<TheFloorScore>.getResultAsPlayer(player: Int): Pair<TheFloorScore?, TheFloorScore?> {
-            return this.firstOrNull { it.player1 == player } to this.firstOrNull { it.player2 == player }
-        }
+    data class PlayerWithScores(
+        val player: Int,
+        val scores: List<PlayerItem>
+    )
 
-        fun List<TheFloorScore>.getScore(player: Int): Int {
-            return this.getResultAsPlayer(player).let {
-                ((it.first?.timeDiff ?: 0f) > 0).toInt() + ((it.second?.timeDiff ?: 0f) < 0).toInt()
-            }
-        }
-
-        fun List<TheFloorScore>.isLocked(player: Int): Boolean {
-            return this.getResultAsPlayer(player).let { it.first != null && it.second != null }
-        }
-
-        /** Pair<Id, Pair<Wins, TimeDiff>>*/
-        fun List<TheFloorScore>.getPlayerScores(players: List<Int>) = players.map { id ->
-            id to (this.singleOrNull { it.player1 == id } to this.singleOrNull { it.player2 == id })
-        }.map { (id, scores) -> id to
-                (((scores.first?.timeDiff?.compareTo(0) ?: 0) - (scores.second?.timeDiff?.compareTo(0) ?: 0)) to
-                        ((scores.first?.timeDiff ?: 0f) - (scores.second?.timeDiff ?: 0f)))
-        }.sortedWith(compareBy ({ -it.second.first }, { -it.second.second }))
+    data class PlayerItem(
+        val opponent: Int,
+        @IntRange(0, 1) val asPlayer: Int,
+        val theme: Int,
+        val timeDiff: Float
+    ) {
+        val won: Boolean
+            get() = timeDiff >= 0
     }
+
+    data class PlayerTotal(
+        val id: Int,
+        val wins: Int,
+        val timeDiff: Float
+    )
+
+
+
+    private fun List<Duel>.getPlayerDuels(playerId: Int): List<Duel> =
+        this.filter {
+            it.player1 == playerId || it.player2 == playerId
+        }
+
+    /** Pair<Id, Pair<Wins, TimeDiff>>*/
+    fun List<Duel>.getPlayerScores(playerId: Int): PlayerWithScores =
+        PlayerWithScores(
+            playerId,
+            this.getPlayerDuels(playerId).mapNotNull {
+                when {
+                    it.player1 == playerId -> PlayerItem(it.player2, 0, it.theme, it.timeDiff)
+                    it.player2 == playerId -> PlayerItem(it.player1, 1, it.theme, -it.timeDiff)
+                    else -> null
+                }
+            }
+        )
+
+    fun List<Duel>.getPlayerTotal(playerId: Int): PlayerTotal =
+        this.getPlayerScores(playerId).let {playerWithScores ->
+            PlayerTotal(
+                playerWithScores.player,
+                playerWithScores.scores.count { it.won },
+                playerWithScores.scores.sumOfFloat { it.timeDiff }
+            )
+        }
+
+    fun List<Duel>.getSortedPlayersTotal(playersId: List<Int>): List<PlayerTotal> =
+        playersId.map { id ->
+            this.getPlayerTotal(id)
+        }.sortedWith(compareBy ({ -it.wins }, { -it.timeDiff }))
+
+    fun List<TheFloorScore.Duel>.isLocked(playerId: Int): Boolean =
+        this.getPlayerDuels(playerId).count() >= TheFloorConst.MAX_DUELS_PER_PLAYER
 }
+
 
 @Composable
 @Preview
 fun AppTheFloor(
     players: List<Pair<Int, PlayerInfoAPI>>,
     desksState: SnapshotStateList<DeskState>,
-    scores: List<TheFloorScore>,
+    scores: List<TheFloorScore.Duel>,
     themes: List<ThemeTheFloor>,
     playerStates: MutableState<TheFloorPlayerStates>,
     timerState: TimerStateM3,
@@ -125,7 +170,7 @@ fun AppTheFloor(
             Desk(
                 modifier = modifier.wrapContentHeight(),
                 id = id,
-                score = scores.getScore(id),
+                score = scores.getPlayerTotal(id).wins,
                 answer = null,
                 onScoreChangedOnDesk = object : OnScoreChangeOnDesk {
                     override fun onScoreIncrease(id: Int) {}
@@ -188,7 +233,35 @@ fun AppTheFloor(
                                 textUnit = 18.sp,
                                 onClick = { adminAction.selectTheme(themes.indexOf(theme)) },
                                 modifier = Modifier
-                            )
+                            ) {
+                                val fontPlayers = FontFamily(org.jetbrains.compose.resources.Font(Res.font.Raleway_Bold))
+                                val stylePlayers = TextStyle(
+                                    fontFamily = fontPlayers,
+                                    fontSize = 14.sp,
+                                    color = Color.Black
+                                )
+                                val modifierPlayers: Modifier.() -> Modifier = {
+                                    this then Modifier.background(color = TheFloorDuelLayout.theFloorBackground, CircleShape)
+                                        .border(1.dp, Color.Black, CircleShape)
+                                        .padding(4.dp)
+                                }
+
+                                theme.players.getOrNull(0)?.let { player1 ->
+                                    Text(
+                                        modifier = Modifier.modifierPlayers().align(Alignment.BottomStart),
+                                        text = players.toMap()[player1]?.nickname ?: "",
+                                        style = stylePlayers
+                                    )
+                                }
+
+                                theme.players.getOrNull(1)?.let { player2 ->
+                                    Text(
+                                        modifier = Modifier.modifierPlayers().align(Alignment.BottomEnd),
+                                        text = players.toMap()[player2]?.nickname ?: "",
+                                        style = stylePlayers
+                                    )
+                                }
+                            }
                         }
                     }
                 }
