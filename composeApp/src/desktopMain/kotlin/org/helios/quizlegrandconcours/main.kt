@@ -310,11 +310,11 @@ fun main() = application {
                 ThemeWithQuestionsData(it)
             }
 
-            questionsMinute = DataFileManager.loadList<QuestionClassicJson>("files/questions/questions-Minute$questionFileSuffix.json").shuffled().mapIndexed { index, question ->
+            questionsMinute = DataFileManager.loadList<QuestionClassicJson>("files/questions/questions-Minute$questionFileSuffix.json").mapIndexed { index, question ->
                 QuestionClassicData(index + 1, question)
             }
 
-            questionsFINAL = DataFileManager.loadList<QuestionClassicJson>("files/questions/questions-Final$questionFileSuffix.json").shuffled().mapIndexed { index, question ->
+            questionsFINAL = DataFileManager.loadList<QuestionClassicJson>("files/questions/questions-Final$questionFileSuffix.json").mapIndexed { index, question ->
                 QuestionClassicData(index + 1, question)
             }
 

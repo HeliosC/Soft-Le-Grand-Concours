@@ -135,7 +135,7 @@ data class ThemeWithQuestionsData(
         data.theme,
         ThemeStatus.IDLE,
         0,
-        data.questions.shuffled().mapIndexed { index, question ->
+        data.questions.mapIndexed { index, question ->
             QuestionClassicData(index + 1, question.question, null, question.answer)
         }
     )
@@ -179,7 +179,7 @@ data class ThemeTheFloor(
         data.type,
         data.info,
         0,
-        data.images.shuffled().sortedBy { it.difficulty }.mapIndexed { index, image ->
+        data.images.sortedBy { it.difficulty }.mapIndexed { index, image ->
             QuestionTheFloorData(
                 n = index + 1,
                 imageQuestion = when (data.type){
