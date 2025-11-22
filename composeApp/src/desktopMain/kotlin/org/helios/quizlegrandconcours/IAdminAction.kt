@@ -49,6 +49,8 @@ interface IAdminAction {
     fun onTheFloorCorrectAnswer()
     fun onTheFloorSkip()
     fun onTheFloorAddScore(player1: Int, player2: Int)
+    /** [theFloorPlayer] is player 0 or player 1 */
+    fun onTheFloorEditScore(theFloorPlayer: Int, scoreDiff: Int)
     fun onTheFloorDeleteDuel(player1: Int, player2: Int)
     fun setPlayersAfterTheFloor(sortedPlayers: List<Pair<Int, PlayerInfoAPI>>)
 

@@ -1,4 +1,4 @@
-package org.helios.quizlegrandconcours.component
+package org.helios.quizlegrandconcours.component.theFloor
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material.Text

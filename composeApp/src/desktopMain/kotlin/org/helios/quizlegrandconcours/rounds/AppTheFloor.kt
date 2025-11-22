@@ -29,7 +29,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import korlibs.datastructure.sumOfFloat
-import korlibs.memory.toInt
 import kotlinx.serialization.Serializable
 import org.helios.quizlegrandconcours.IAdminAction
 import org.helios.quizlegrandconcours.IChangeUserName
@@ -46,7 +45,6 @@ import org.helios.quizlegrandconcours.util.ColorUtil
 import org.helios.quizlegrandconcours.util.ListUtil.splitIndexed
 import org.helios.quizlegrandconcours.util.repeatElementHorizontally
 import org.helios.quizlegrandconcours.util.verticalGrid2Layers
-import org.helios.quizlegrandconcours.util.verticalGrid3Layers
 import org.jetbrains.compose.ui.tooling.preview.Preview
 import quizlegrandconcours.composeapp.generated.resources.BD_Cartoon_Shout
 import quizlegrandconcours.composeapp.generated.resources.Raleway_Bold
@@ -70,7 +68,9 @@ object TheFloorScore {
         val player2: Int,
         /** In seconds */
         val timeDiff: Float,
-        val theme: Int
+        val theme: Int,
+        val scorePlayer1: Int,
+        val scorePlayer2: Int
     )
 
     data class PlayerWithScores(
@@ -82,7 +82,8 @@ object TheFloorScore {
         val opponent: Int,
         @IntRange(0, 1) val asPlayer: Int,
         val theme: Int,
-        val timeDiff: Float
+        val timeDiff: Float,
+        val score: Int
     ) {
         val won: Boolean
             get() = timeDiff >= 0
@@ -91,10 +92,9 @@ object TheFloorScore {
     data class PlayerTotal(
         val id: Int,
         val wins: Int,
-        val timeDiff: Float
+        val timeDiff: Float,
+        val score: Int
     )
-
-
 
     private fun List<Duel>.getPlayerDuels(playerId: Int): List<Duel> =
         this.filter {
@@ -107,8 +107,8 @@ object TheFloorScore {
             playerId,
             this.getPlayerDuels(playerId).mapNotNull {
                 when {
-                    it.player1 == playerId -> PlayerItem(it.player2, 0, it.theme, it.timeDiff)
-                    it.player2 == playerId -> PlayerItem(it.player1, 1, it.theme, -it.timeDiff)
+                    it.player1 == playerId -> PlayerItem(it.player2, 0, it.theme, it.timeDiff, it.scorePlayer1)
+                    it.player2 == playerId -> PlayerItem(it.player1, 1, it.theme, -it.timeDiff, it.scorePlayer2)
                     else -> null
                 }
             }
@@ -119,7 +119,8 @@ object TheFloorScore {
             PlayerTotal(
                 playerWithScores.player,
                 playerWithScores.scores.count { it.won },
-                playerWithScores.scores.sumOfFloat { it.timeDiff }
+                playerWithScores.scores.sumOfFloat { it.timeDiff },
+                playerWithScores.scores.sumOf { it.score }
             )
         }
 
@@ -128,7 +129,7 @@ object TheFloorScore {
             this.getPlayerTotal(id)
         }.sortedWith(compareBy ({ -it.wins }, { -it.timeDiff }))
 
-    fun List<TheFloorScore.Duel>.isLocked(playerId: Int): Boolean =
+    fun List<Duel>.isLocked(playerId: Int): Boolean =
         this.getPlayerDuels(playerId).count() >= TheFloorConst.MAX_DUELS_PER_PLAYER
 }
 
@@ -539,10 +540,12 @@ enum class TheFloorPlayerState {
     WAITING //waiting opponent to answer
 }
 
+//TODO: use array instead of list?
 @Serializable
 data class TheFloorPlayerStates(
     val states: List<TheFloorPlayerState> = listOf(TheFloorPlayerState.IDLE, TheFloorPlayerState.IDLE),
-    val players: List<Int?> = listOf(null, null)
+    val players: List<Int?> = listOf(null, null),
+    val scores: List<Int> = listOf(0, 0)
 ) {
     val player1 = players[0]
     val player2 = players[1]

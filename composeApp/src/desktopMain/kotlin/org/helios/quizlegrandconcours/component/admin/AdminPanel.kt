@@ -1,4 +1,4 @@
-package org.helios.quizlegrandconcours.component
+package org.helios.quizlegrandconcours.component.admin
 
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
@@ -21,6 +21,11 @@ import androidx.compose.ui.unit.sp
 import korlibs.math.roundDecimalPlaces
 import org.helios.quizlegrandconcours.IAdminAction
 import org.helios.quizlegrandconcours.api.PlayerInfoAPI
+import org.helios.quizlegrandconcours.component.AnswerEnum
+import org.helios.quizlegrandconcours.component.DeskState
+import org.helios.quizlegrandconcours.component.SmallButton
+import org.helios.quizlegrandconcours.component.ThemeStatus
+import org.helios.quizlegrandconcours.component.theFloor.TheFloorAddAndRemoveButtonPlayers
 import org.helios.quizlegrandconcours.model.*
 import org.helios.quizlegrandconcours.rounds.TheFloorConst
 import org.helios.quizlegrandconcours.rounds.TheFloorPlayerStates
@@ -439,35 +444,19 @@ fun AdminPanel(
         }
 
         if (roundState.value == RoundGameState.THE_FLOOR) {
-            Row {
-                SmallButton(
-                    modifier = adminButtonStyle.weight(1f),
-                    onClick = { iAdminPanel.onTimerAdd(0, 1) }
-                ) {
-                    Text("+ 1s")
-                }
+            TheFloorAddAndRemoveButtonPlayers(
+                modifier = Modifier,
+                baseScore = 1,
+                getText = { _, seconds ->  "$seconds s" },
+                onClick = { theFloorPlayer, seconds -> iAdminPanel.onTimerAdd(theFloorPlayer, seconds) }
+            )
 
-                SmallButton(
-                    modifier = adminButtonStyle.weight(1f),
-                    onClick = { iAdminPanel.onTimerAdd(0, -1) }
-                ) {
-                    Text("- 1 s")
-                }
-
-                SmallButton(
-                    modifier = adminButtonStyle.weight(1f),
-                    onClick = { iAdminPanel.onTimerAdd(1, 1) }
-                ) {
-                    Text("+ 1s")
-                }
-
-                SmallButton(
-                    modifier = adminButtonStyle.weight(1f),
-                    onClick = { iAdminPanel.onTimerAdd(1, -1) }
-                ) {
-                    Text("- 1 s")
-                }
-            }
+            TheFloorAddAndRemoveButtonPlayers(
+                modifier = Modifier,
+                baseScore = 1,
+                getText = { theFloorPlayer, score ->  "$score (=${playerStatesTheFloor.scores[theFloorPlayer]})" },
+                onClick = { theFloorPlayer, score -> iAdminPanel.onTheFloorEditScore(theFloorPlayer, score) }
+            )
         }
 
         if (roundState.value == RoundGameState.M1 ||

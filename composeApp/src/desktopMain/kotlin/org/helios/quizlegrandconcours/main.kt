@@ -4,7 +4,6 @@ import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.snapshots.SnapshotStateList
@@ -15,7 +14,6 @@ import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.ClipOp
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.clipPath
@@ -56,7 +54,7 @@ import org.helios.quizlegrandconcours.api.PlayerInfoAPI
 import org.helios.quizlegrandconcours.api.QuestionResponseAPI
 import org.helios.quizlegrandconcours.api.ResultCall
 import org.helios.quizlegrandconcours.api.toResource
-import org.helios.quizlegrandconcours.component.AdminPanel
+import org.helios.quizlegrandconcours.component.admin.AdminPanel
 import org.helios.quizlegrandconcours.component.DeskState
 import org.helios.quizlegrandconcours.component.ThemeStatus
 import org.helios.quizlegrandconcours.component.stopwatch.StopWatch
@@ -922,7 +920,7 @@ fun main() = application {
             timerStateM3 = TimerStateM3.START
 
             if (roundState.value == RoundGameState.THE_FLOOR) {
-                //Player 1 begins
+                //Player 2 begins
                 playerStatesTheFloor.value = playerStatesTheFloor.value.copy(
                     states = listOf(TheFloorPlayerState.WAITING, TheFloorPlayerState.ANSWERING)
                 )
@@ -944,7 +942,10 @@ fun main() = application {
                 theFloorStopWatches.first.reset()
                 theFloorStopWatches.second.reset()
 
-                playerStatesTheFloor.value = playerStatesTheFloor.value.copy(states = listOf(TheFloorPlayerState.IDLE, TheFloorPlayerState.IDLE))
+                playerStatesTheFloor.value = playerStatesTheFloor.value.copy(
+                    states = listOf(TheFloorPlayerState.IDLE, TheFloorPlayerState.IDLE),
+                    scores = listOf(0, 0)
+                )
             }
         }
 
@@ -1124,6 +1125,9 @@ fun main() = application {
             playerStatesTheFloor.value = playerStatesTheFloor.value.copy(
                 states = playerStatesTheFloor.value.states.toMutableList().also {
                     it[currentPlayer] = TheFloorPlayerState.ANSWERED
+                },
+                scores = playerStatesTheFloor.value.scores.toMutableList().also {
+                    it[currentPlayer] += 1
                 }
             )
 
@@ -1217,7 +1221,9 @@ fun main() = application {
                     player1,
                     player2,
                     (theFloorStopWatches.first.timeMillis - theFloorStopWatches.second.timeMillis) / 1000f,
-                    theme
+                    theme,
+                    playerStatesTheFloor.value.scores[0],
+                    playerStatesTheFloor.value.scores[1]
                 )
 
                 if (currentDuelIndexIfExist != null) {
@@ -1234,7 +1240,8 @@ fun main() = application {
                     Timer().schedule(timerTask {
                         playerStatesTheFloor.value = playerStatesTheFloor.value.copy(
                             players = listOf(null, null),
-                            states = listOf(TheFloorPlayerState.IDLE, TheFloorPlayerState.IDLE)
+                            states = listOf(TheFloorPlayerState.IDLE, TheFloorPlayerState.IDLE),
+                            scores = listOf(0, 0)
                         )
 
                         resetTimer()
@@ -1261,6 +1268,14 @@ fun main() = application {
 
                 theFloorState.value = StateTheFloor.OVERVIEW
             }
+        }
+
+        override fun onTheFloorEditScore(theFloorPlayer: Int, scoreDiff: Int) {
+            playerStatesTheFloor.value = playerStatesTheFloor.value.copy(
+                scores = playerStatesTheFloor.value.scores.toMutableList().also {
+                    it[theFloorPlayer] += scoreDiff
+                }
+            )
         }
 
         override fun onTheFloorDeleteDuel(player1: Int, player2: Int) {
@@ -1757,7 +1772,7 @@ fun displayManche(
             RoundGameState.FINAL ->
                 AppFINAL(scoresFINAL, playersFINAL, adminAction, desksState, iChangeUsername, playerBuzzerOrder, deskButtonHeight, deskHeightUpdate)
             RoundGameState.PODIUM ->
-                Podium(players, playersM3, playersFINAL, scores, scoresM2, scoresM3, scoresFINAL)
+                Podium(players,playersTheFloor, playersM3, playersFINAL, scores, scoresM2, scoresTheFloor, scoresM3, scoresFINAL)
         }
     }
 }
