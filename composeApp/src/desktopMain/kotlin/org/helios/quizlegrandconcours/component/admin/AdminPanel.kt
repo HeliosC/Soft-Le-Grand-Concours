@@ -12,6 +12,7 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.PointerButton
 import androidx.compose.ui.text.style.TextAlign
@@ -31,7 +32,8 @@ import org.helios.quizlegrandconcours.util.GlobalConst
 import java.awt.Desktop
 import java.net.URI
 
-val adminButtonStyle = Modifier.padding(2.dp)
+val adminButtonStyle = Modifier.padding(2.dp).focusProperties { canFocus = false }
+val adminCheckboxStyle = Modifier.focusProperties { canFocus = false }
 
 @OptIn(ExperimentalMaterialApi::class, ExperimentalFoundationApi::class)
 @Composable
@@ -666,7 +668,7 @@ fun AdminPanel(
                             ) {
                                 //var checked by remember { mutableStateOf(true) }
                                 Checkbox(
-                                    modifier = Modifier.fillMaxHeight().align(Alignment.CenterVertically).weight(1f),
+                                    modifier = adminCheckboxStyle.fillMaxHeight().align(Alignment.CenterVertically).weight(1f),
                                     checked = desksState[id] != DeskState.ELIMINATED,
                                     colors = CheckboxDefaults.colors(checkedColor = Color.Red, uncheckedColor = Color.Red) ,
                                     onCheckedChange = { isChecked ->
@@ -690,7 +692,7 @@ fun AdminPanel(
                                 LocalMinimumInteractiveComponentEnforcement provides false,
                             ) {
                                 Checkbox(
-                                    modifier = Modifier.fillMaxHeight().align(Alignment.CenterVertically).weight(1f),
+                                    modifier = adminCheckboxStyle.fillMaxHeight().align(Alignment.CenterVertically).weight(1f),
                                     checked = desksState[id] == DeskState.ALL_BUZZ_USED,
                                     onCheckedChange = { _ ->
                                         iAdminPanel.playerPlayedM3(id)
@@ -733,7 +735,7 @@ fun AdminPanel(
                         if (roundState.value == RoundGameState.THE_FLOOR) {
                             Row(Modifier.fillMaxHeight().align(Alignment.CenterVertically).weight(1f)) {
                                 Checkbox(
-                                    modifier = Modifier.fillMaxHeight().align(Alignment.CenterVertically).weight(1f),
+                                    modifier = adminCheckboxStyle.fillMaxHeight().align(Alignment.CenterVertically).weight(1f),
                                     checked = playerStatesTheFloor.player1 == id,
                                     onCheckedChange = { isChecked ->
                                         iAdminPanel.onTheFloorSelectPlayer(0, id, isChecked)
@@ -741,7 +743,7 @@ fun AdminPanel(
                                 )
 
                                 Checkbox(
-                                    modifier = Modifier.fillMaxHeight().align(Alignment.CenterVertically).weight(1f),
+                                    modifier = adminCheckboxStyle.fillMaxHeight().align(Alignment.CenterVertically).weight(1f),
                                     checked = playerStatesTheFloor.player2 == id,
                                     enabled = !isPreselectingTheFloorThemes,
                                     onCheckedChange = { isChecked ->
@@ -811,6 +813,7 @@ fun AdminPanel(
                             Text(text = "Preselect?")
 
                             Checkbox(
+                                modifier = adminCheckboxStyle,
                                 checked = isPreselectingTheFloorThemes,
                                 onCheckedChange = { isChecked ->
                                     isPreselectingTheFloorThemes = isChecked
