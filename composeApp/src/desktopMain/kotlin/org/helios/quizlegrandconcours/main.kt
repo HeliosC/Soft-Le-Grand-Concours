@@ -116,6 +116,9 @@ fun main() = application {
 
     var displayedInfoImage: String? by remember { mutableStateOf(null) }
 
+    val tieBreakData = remember { mutableStateOf(TieBreakData()) }
+    var questionsBonus by remember { mutableStateOf(listOf<QuestionClassicData>()) }
+
     //******************** THE FLOOR *******************/
     val playerStatesTheFloor = remember { mutableStateOf(TheFloorPlayerStates()) }
 
@@ -324,6 +327,10 @@ fun main() = application {
                 ThemeTheFloor(theme, theFloorImages)
             }
 
+            questionsBonus = DataFileManager.loadList<QuestionClassicJson>("files/questions/questions-Bonus$questionFileSuffix.json").mapIndexed { index, question ->
+                QuestionClassicData(index + 1, question)
+            }
+
 
             //println("THE FLOOR THEMES ${themesTheFloor.map { it.theme to it.questions.size }}")
             println("QUESTIONS MINUTE ${questionsMinute.size}")
@@ -403,10 +410,14 @@ fun main() = application {
     println(playerBuzzerOrder.toList())
     getPlayerBuzzerCurrentID()?.let { id ->
         val buzzNumber = playerBuzzerOrder.subList(0, playerBuzzerCurrentPosition + 1).count { it == id }
-        when (roundState.value) {
-            RoundGameState.M2 -> desksState[id] = DeskState.LAST_BUZZING
-            RoundGameState.FINAL -> desksState[id] = if (buzzNumber < FinalConst.MAX_BUZZER_PER_PLAYER) DeskState.FIRST_BUZZING else DeskState.LAST_BUZZING
-            else -> {}
+        if (tieBreakData.value.isTieBreakOn) {
+            desksState[id] = DeskState.LAST_BUZZING
+        } else {
+            when (roundState.value) {
+                RoundGameState.M2 -> desksState[id] = DeskState.LAST_BUZZING
+                RoundGameState.FINAL -> desksState[id] = if (buzzNumber < FinalConst.MAX_BUZZER_PER_PLAYER) DeskState.FIRST_BUZZING else DeskState.LAST_BUZZING
+                else -> {}
+            }
         }
     }
 
@@ -418,7 +429,9 @@ fun main() = application {
 
                 //player is not currently buzzing
                 if (id != getPlayerBuzzerCurrentID()) {
-                    if (roundState.value == RoundGameState.M2) {
+                    if (tieBreakData.value.isTieBreakOn) {
+                        desksState[id] = DeskState.ALL_BUZZ_USED
+                    } else if (roundState.value == RoundGameState.M2) {
                         desksState[id] = DeskState.ALL_BUZZ_USED
                     } else if (roundState.value == RoundGameState.FINAL) {
                         if (subList.count { it == id } < FinalConst.MAX_BUZZER_PER_PLAYER) {
@@ -471,7 +484,9 @@ fun main() = application {
                     val id = players.indexOfFirst { it.nickname.equals(player, ignoreCase = true) }
                     print("ID BUZZED $id")
 
-                    if (desksState[id] != DeskState.ELIMINATED) {
+                    if (id == -1) return@initWebSocket
+
+                    if (desksState[id].hasBuzzersRemaining(roundState.value, tieBreakData.value, id)) {
                         playerBuzzerOrder.add(id)
                     }
                 }
@@ -984,6 +999,8 @@ fun main() = application {
 
         override fun changeRound(round: RoundGameState) {
             println("CHANGE ROUND $round")
+            tieBreakData.value = tieBreakData.value.copy(isTieBreakOn = false)
+
             transitioningOutRound = roundState.value
             roundState.value = round
 
@@ -1031,50 +1048,58 @@ fun main() = application {
         }
 
         override fun nextQuestion() {
-            when(roundState.value) {
-                RoundGameState.Home, RoundGameState.PODIUM -> {}
-                RoundGameState.M1 -> {}
-                RoundGameState.M2 -> if (isM2BonusOn.value) currentQuestionBonusM2++ else currentQuestionM2++
-                RoundGameState.THE_FLOOR -> {
-                    setTheFloorNextQuestion {}
-                }
-                RoundGameState.MINUTE -> {
-                    currentQuestionMinute++
-                }
-                RoundGameState.M3 -> {
-                    themes.indexOfFirst { it.status == ThemeStatus.SELECTED }.takeIf { it != -1 }?.let { index ->
-                        themes = themes.toMutableList().also { themes ->
-                            themes[index] = themes[index].copy(n = themes[index].n + 1)
+            if (tieBreakData.value.isTieBreakOn) {
+                tieBreakData.value = tieBreakData.value.copy(currentQuestion = tieBreakData.value.currentQuestion + 1)
+            } else {
+                when(roundState.value) {
+                    RoundGameState.Home, RoundGameState.PODIUM -> {}
+                    RoundGameState.M1 -> {}
+                    RoundGameState.M2 -> if (isM2BonusOn.value) currentQuestionBonusM2++ else currentQuestionM2++
+                    RoundGameState.THE_FLOOR -> {
+                        setTheFloorNextQuestion {}
+                    }
+                    RoundGameState.MINUTE -> {
+                        currentQuestionMinute++
+                    }
+                    RoundGameState.M3 -> {
+                        themes.indexOfFirst { it.status == ThemeStatus.SELECTED }.takeIf { it != -1 }?.let { index ->
+                            themes = themes.toMutableList().also { themes ->
+                                themes[index] = themes[index].copy(n = themes[index].n + 1)
+                            }
                         }
                     }
+                    RoundGameState.FINAL -> currentQuestionFINAL++
                 }
-                RoundGameState.FINAL -> currentQuestionFINAL++
             }
         }
 
         override fun previousQuestion() {
-            when(roundState.value) {
-                RoundGameState.Home, RoundGameState.PODIUM -> {}
-                RoundGameState.M1 -> {}
-                RoundGameState.M2 -> if (isM2BonusOn.value) currentQuestionBonusM2-- else currentQuestionM2--
-                RoundGameState.THE_FLOOR -> {
-                    themesTheFloor.indexOfFirst { it.status == ThemeStatus.SELECTED }.takeIf { it != -1 }?.let { index ->
-                        themesTheFloor = themesTheFloor.toMutableList().also { themes ->
-                            themes[index] = themes[index].copy(n = themes[index].n - 1)
+            if (tieBreakData.value.isTieBreakOn) {
+                tieBreakData.value = tieBreakData.value.copy(currentQuestion = tieBreakData.value.currentQuestion - 1)
+            } else {
+                when(roundState.value) {
+                    RoundGameState.Home, RoundGameState.PODIUM -> {}
+                    RoundGameState.M1 -> {}
+                    RoundGameState.M2 -> if (isM2BonusOn.value) currentQuestionBonusM2-- else currentQuestionM2--
+                    RoundGameState.THE_FLOOR -> {
+                        themesTheFloor.indexOfFirst { it.status == ThemeStatus.SELECTED }.takeIf { it != -1 }?.let { index ->
+                            themesTheFloor = themesTheFloor.toMutableList().also { themes ->
+                                themes[index] = themes[index].copy(n = themes[index].n - 1)
+                            }
                         }
                     }
-                }
-                RoundGameState.MINUTE -> {
-                    currentQuestionMinute--
-                }
-                RoundGameState.M3 -> {
-                    themes.indexOfFirst { it.status == ThemeStatus.SELECTED }.takeIf { it != -1 }?.let { index ->
-                        themes = themes.toMutableList().also { themes ->
-                            themes[index] = themes[index].copy(n = themes[index].n - 1)
+                    RoundGameState.MINUTE -> {
+                        currentQuestionMinute--
+                    }
+                    RoundGameState.M3 -> {
+                        themes.indexOfFirst { it.status == ThemeStatus.SELECTED }.takeIf { it != -1 }?.let { index ->
+                            themes = themes.toMutableList().also { themes ->
+                                themes[index] = themes[index].copy(n = themes[index].n - 1)
+                            }
                         }
                     }
+                    RoundGameState.FINAL -> currentQuestionFINAL--
                 }
-                RoundGameState.FINAL -> currentQuestionFINAL--
             }
         }
 
@@ -1417,10 +1442,12 @@ fun main() = application {
 
     val onKeyEvent: (KeyEvent) -> Boolean =  {
         if (it.type == KeyEventType.KeyDown) {
-            if (roundState.value == RoundGameState.THE_FLOOR || roundState.value == RoundGameState.MINUTE || roundState.value == RoundGameState.M3 || roundState.value == RoundGameState.FINAL) {
-                when(it.key) {
-                    //Correct answer
-                    Key.One -> {
+            when(it.key) {
+                //Correct answer
+                Key.One -> {
+                    if (tieBreakData.value.isTieBreakOn) {
+                        adminAction.clearBuzzers()
+                    } else {
                         when (roundState.value) {
                             RoundGameState.THE_FLOOR -> adminAction.onTheFloorCorrectAnswer()
                             RoundGameState.MINUTE -> adminAction.onMinuteCorrectAnswer()
@@ -1438,11 +1465,15 @@ fun main() = application {
                             }
                             else -> {}
                         }
-                        true
                     }
+                    true
+                }
 
-                    //Wrong answer
-                    Key.Two -> {
+                //Wrong answer
+                Key.Two -> {
+                    if (tieBreakData.value.isTieBreakOn) {
+                        adminAction.nextBuzzer()
+                    } else {
                         when (roundState.value) {
                             RoundGameState.THE_FLOOR -> adminAction.onTheFloorSkip()
                             RoundGameState.MINUTE -> adminAction.nextQuestion()
@@ -1450,62 +1481,66 @@ fun main() = application {
                             RoundGameState.FINAL -> adminAction.nextBuzzer()
                             else -> {}
                         }
-                        true
                     }
-
-                    //Previous Question
-                    Key.Three -> {
-                        adminAction.previousQuestion()
-                        true
-                    }
-
-                    //Next question (THE_FLOOR, MINUTE)
-                    Key.Four -> {
-                        adminAction.nextQuestion()
-                        true
-                    }
-
-                    //Remove point (M3)
-                    Key.A -> {
-                        when (roundState.value) {
-                            RoundGameState.M3 -> adminAction.decreasePlayerScoreM3(currentPlayerM3.value)
-                            else -> {}
-                        }
-                        true
-                    }
-
-                    //Timer
-                    Key.Spacebar -> {
-                        when (timerStateM3) {
-                            TimerStateM3.IDLE -> adminAction.startTimer()
-                            TimerStateM3.START -> adminAction.pauseTimer()
-                            TimerStateM3.PAUSE -> adminAction.pauseTimer()
-                            TimerStateM3.END -> adminAction.startTimer()
-                        }
-                        true
-                    }
-                    else -> false
+                    true
                 }
-            } else {
-                false
+
+                //Previous Question
+                Key.Three -> {
+                    adminAction.previousQuestion()
+                    true
+                }
+
+                //Next question (THE_FLOOR, MINUTE)
+                Key.Four -> {
+                    adminAction.nextQuestion()
+                    true
+                }
+
+                //Remove point (M3)
+                Key.A -> {
+                    when (roundState.value) {
+                        RoundGameState.M3 -> adminAction.decreasePlayerScoreM3(currentPlayerM3.value)
+                        else -> {}
+                    }
+                    true
+                }
+
+                //Timer
+                Key.Spacebar -> {
+                    when (timerStateM3) {
+                        TimerStateM3.IDLE -> adminAction.startTimer()
+                        TimerStateM3.START -> adminAction.pauseTimer()
+                        TimerStateM3.PAUSE -> adminAction.pauseTimer()
+                        TimerStateM3.END -> adminAction.startTimer()
+                    }
+                    true
+                }
+                else -> false
             }
         } else {
             false
         }
     }
 
-    val currentQuestionOfRound = when (roundState.value) {
-        RoundGameState.Home, RoundGameState.PODIUM -> null
-        RoundGameState.M1 -> currentQuestion
-        RoundGameState.M2 -> questionsM2.getOrNull(if (isM2BonusOn.value) currentQuestionBonusM2 else currentQuestionM2)
-        RoundGameState.THE_FLOOR -> {
-            themesTheFloor.singleOrNull { it.status == ThemeStatus.SELECTED }?.currentQuestion
+    val currentQuestionOfRound = if (tieBreakData.value.isTieBreakOn) {
+        questionsBonus.getOrNull(tieBreakData.value.currentQuestion)
+    } else {
+        when (roundState.value) {
+            RoundGameState.Home, RoundGameState.PODIUM -> null
+            RoundGameState.M1 -> currentQuestion
+            RoundGameState.M2 -> questionsM2.getOrNull(if (isM2BonusOn.value) currentQuestionBonusM2 else currentQuestionM2)
+            RoundGameState.THE_FLOOR -> {
+                themesTheFloor.singleOrNull { it.status == ThemeStatus.SELECTED }?.currentQuestion
+            }
+
+            RoundGameState.MINUTE -> questionsMinute.getOrNull(currentQuestionMinute)
+            RoundGameState.M3 -> {
+                themes.singleOrNull { it.status == ThemeStatus.SELECTED }?.currentQuestion
+            }
+
+            RoundGameState.FINAL -> questionsFINAL.getOrNull(currentQuestionFINAL)
         }
-        RoundGameState.MINUTE -> questionsMinute.getOrNull(currentQuestionMinute)
-        RoundGameState.M3 -> {
-            themes.singleOrNull { it.status == ThemeStatus.SELECTED }?.currentQuestion
-        }
-        RoundGameState.FINAL -> questionsFINAL.getOrNull(currentQuestionFINAL)
     }
 
     val mainWindowState = rememberWindowState(
@@ -1529,9 +1564,9 @@ fun main() = application {
             displayManche(
                 transitioningOutRound,
                 mainWindowState,
-
                 mutableStateOf(previousDeskButtonHeight),
                 transitionProgress == 1f, //false
+                tieBreakData.value,
                 currentQuestionOfRound,
                 displayedInfoImage,
                 state,
@@ -1594,6 +1629,7 @@ fun main() = application {
                     deskButtonHeight,
                     true,
 
+                    tieBreakData.value,
                     currentQuestionOfRound,
                     displayedInfoImage,
                     state,
@@ -1676,7 +1712,8 @@ fun main() = application {
             isPreviousQuestionDisplayed,
             answers,
             correctAnswer.value,
-            isM2BonusOn.value
+            isM2BonusOn.value,
+            tieBreakData
         )
     }
 }
@@ -1688,6 +1725,8 @@ fun displayManche(
 
     deskButtonHeight: MutableState<Int>,
     deskHeightUpdate: Boolean,
+
+    tieBreakData: TieBreakData,
 
     currentQuestionOfRound: IQuestionData?,
     displayedInfoImage: String?,
@@ -1762,13 +1801,13 @@ fun displayManche(
         when(roundState) {
             RoundGameState.Home -> Home()
             RoundGameState.M1, RoundGameState.M2 ->
-                App(currentQuestionOfRound as? QuestionM1Data, state, answers, correctAnswer, scores, scoresM2, players, adminAction, desksState, roundState, iChangeUsername, isPreviousQuestionDisplayed, deskButtonHeight, deskHeightUpdate)
+                App(currentQuestionOfRound as? QuestionM1Data, state, answers, correctAnswer, scores, scoresM2, players, adminAction, desksState, roundState, iChangeUsername, isPreviousQuestionDisplayed, tieBreakData, deskButtonHeight, deskHeightUpdate)
             RoundGameState.THE_FLOOR ->
                 AppTheFloor(playersTheFloor, desksState, scoresTheFloor, themesTheFloor, playerStatesTheFloor, timerStateM3, theFloorStopWatches, theFloorState, adminAction, deskButtonHeight, deskHeightUpdate)
             RoundGameState.MINUTE ->
                 AppMinute(playersMinute, currentPlayerMinute, desksState, minuteStopWatches, timerStateM3, deskButtonHeight, deskHeightUpdate)
             RoundGameState.M3 ->
-                AppM3(scoresM3, playersM3, adminAction, desksState, iChangeUsername, themes, timerStateM3, mainWindowState, stateM3, currentPlayerM3, deskButtonHeight, deskHeightUpdate, currentQuestionOfRound)
+                AppM3(scoresM3, playersM3, adminAction, desksState, iChangeUsername, themes, timerStateM3, mainWindowState, stateM3, currentPlayerM3, tieBreakData, deskButtonHeight, deskHeightUpdate, currentQuestionOfRound)
             RoundGameState.FINAL ->
                 AppFINAL(scoresFINAL, playersFINAL, adminAction, desksState, iChangeUsername, playerBuzzerOrder, deskButtonHeight, deskHeightUpdate)
             RoundGameState.PODIUM ->

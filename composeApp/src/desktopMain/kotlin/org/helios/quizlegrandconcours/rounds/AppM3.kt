@@ -48,10 +48,7 @@ import org.helios.quizlegrandconcours.component.ThemeButton
 import org.helios.quizlegrandconcours.component.ThemeStatus
 import org.helios.quizlegrandconcours.component.deskModifier
 import org.helios.quizlegrandconcours.icons.getQuestionM3
-import org.helios.quizlegrandconcours.model.IQuestionData
-import org.helios.quizlegrandconcours.model.QuizQuestionState
-import org.helios.quizlegrandconcours.model.ThemeWithQuestionsData
-import org.helios.quizlegrandconcours.model.TimerStateM3
+import org.helios.quizlegrandconcours.model.*
 import org.helios.quizlegrandconcours.util.repeatElementHorizontally
 import org.jetbrains.compose.ui.tooling.preview.Preview
 import quizlegrandconcours.composeapp.generated.resources.Raleway_Bold
@@ -77,6 +74,7 @@ fun AppM3(
     mainWindowState: WindowState,
     stateM3: StateM3,
     currentPlayerM3: Int,
+    tieBreakData: TieBreakData,
     deskButtonHeight: MutableState<Int>,
     deskHeightUpdate: Boolean,
     currentQuestionOfRound: IQuestionData?
@@ -317,7 +315,10 @@ fun AppM3(
                                 deskState = desksState[id],
                                 iChangeUsername = iChangeUsername,
                                 deskButtonHeight = deskButtonHeight,
-                                deskHeightUpdate = deskHeightUpdate
+                                deskHeightUpdate = deskHeightUpdate,
+                                withBuzzer = tieBreakData.isTieBreakOn && id in tieBreakData.players,
+                                isOnePlayerBuzzing = desksState.any { it.isBuzzing() },
+                                hasBuzzersRemaining = desksState[nDesk].hasBuzzersRemaining(RoundGameState.M3, tieBreakData, id)
                             )
                         }
                     }

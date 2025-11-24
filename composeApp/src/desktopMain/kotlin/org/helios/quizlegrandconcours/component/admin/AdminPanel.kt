@@ -64,7 +64,8 @@ fun AdminPanel(
     isPreviousQuestionDisplayed: Boolean,
     mAnswers: List<Char?>,
     correctAnswer: Char,
-    isM2BonusOn: Boolean
+    isM2BonusOn: Boolean,
+    tieBreakData: MutableState<TieBreakData>
 ) {
     var showEliminated by remember { mutableStateOf(false) }
     var showBuzzer by remember { mutableStateOf(true) }
@@ -187,7 +188,7 @@ fun AdminPanel(
             }
         }
 
-        if (roundState.value != RoundGameState.M1) {
+        if (roundState.value != RoundGameState.M1 || tieBreakData.value.isTieBreakOn) {
             Row {
                 SmallButton(
                     modifier = adminButtonStyle.weight(1f),
@@ -459,93 +460,119 @@ fun AdminPanel(
             )
         }
 
-        if (roundState.value == RoundGameState.M1 ||
-            roundState.value == RoundGameState.M2 ||
-            roundState.value == RoundGameState.THE_FLOOR ||
-            roundState.value == RoundGameState.MINUTE ||
-            roundState.value == RoundGameState.M3) {
-            SmallButton(
-                modifier = adminButtonStyle,
-                onClick = {
-                    when(roundState.value) {
-                        RoundGameState.M1 -> {
-                            iAdminPanel.setPlayersAfterM1(
-                                players.mapIndexed { player, data -> player to data },
-                                seedingM1.mapIndexed { player, seed -> player to seed }.toMap()
-                            )
-                        }
-                        RoundGameState.M2 -> {
-                            iAdminPanel.setPlayersAfterM2(
-                                playersNotEliminated,
-                                seedingM1.mapIndexed { player, seed -> player to seed }.toMap()
-                            )
-                        }
-                        RoundGameState.THE_FLOOR -> {
-                            playersWithId.toMap().also { playersWithId ->
-                                iAdminPanel.setPlayersAfterTheFloor(
-                                    playerScoresTheFloor.map { playerTotal ->
-                                        playerTotal.id to playersWithId[playerTotal.id]
-                                    }.filterIsInstance<Pair<Int, PlayerInfoAPI>>() //safe case if playersWithId[it.first] == null (shouldn't happen)
+        Row {
+            //seedings
+            if (roundState.value == RoundGameState.M1 ||
+                roundState.value == RoundGameState.M2 ||
+                roundState.value == RoundGameState.THE_FLOOR ||
+                roundState.value == RoundGameState.MINUTE ||
+                roundState.value == RoundGameState.M3) {
+                SmallButton(
+                    modifier = adminButtonStyle,
+                    onClick = {
+                        when(roundState.value) {
+                            RoundGameState.M1 -> {
+                                iAdminPanel.setPlayersAfterM1(
+                                    players.mapIndexed { player, data -> player to data },
+                                    seedingM1.mapIndexed { player, seed -> player to seed }.toMap()
                                 )
                             }
+                            RoundGameState.M2 -> {
+                                iAdminPanel.setPlayersAfterM2(
+                                    playersNotEliminated,
+                                    seedingM1.mapIndexed { player, seed -> player to seed }.toMap()
+                                )
+                            }
+                            RoundGameState.THE_FLOOR -> {
+                                playersWithId.toMap().also { playersWithId ->
+                                    iAdminPanel.setPlayersAfterTheFloor(
+                                        playerScoresTheFloor.map { playerTotal ->
+                                            playerTotal.id to playersWithId[playerTotal.id]
+                                        }.filterIsInstance<Pair<Int, PlayerInfoAPI>>() //safe case if playersWithId[it.first] == null (shouldn't happen)
+                                    )
+                                }
+                            }
+                            RoundGameState.MINUTE -> {
+                                iAdminPanel.setPlayersAfterMinute(playersMinute.filterNot { desksState[it.first] == DeskState.ELIMINATED })
+                            }
+                            RoundGameState.M3 -> {
+                                iAdminPanel.setPlayersAfterM3(playersM3, seedingM3)
+                            }
+                            else -> {}
                         }
-                        RoundGameState.MINUTE -> {
-                            iAdminPanel.setPlayersAfterMinute(playersMinute.filterNot { desksState[it.first] == DeskState.ELIMINATED })
-                        }
-                        RoundGameState.M3 -> {
-                            iAdminPanel.setPlayersAfterM3(playersM3, seedingM3)
-                        }
-                        else -> {}
                     }
+                ) {
+                    Text(
+                        text = when(roundState.value) {
+                            RoundGameState.M1 -> "Generate The Floor seeding"
+                            RoundGameState.M2 -> "Generate M3 seeding"
+                            RoundGameState.THE_FLOOR -> "Génerer qualifiés / repéchage"
+                            RoundGameState.MINUTE -> "Ajouter les repéchés"
+                            RoundGameState.M3 -> "Generate FINAL seeding"
+                            else -> ""
+                        }
+                    )
                 }
-            ) {
-                Text(
-                    text = when(roundState.value) {
-                        RoundGameState.M1 -> "Generate The Floor seeding"
-                        RoundGameState.M2 -> "Generate M3 seeding"
-                        RoundGameState.THE_FLOOR -> "Génerer qualifiés / repéchage"
-                        RoundGameState.MINUTE -> "Ajouter les repéchés"
-                        RoundGameState.M3 -> "Generate FINAL seeding"
-                        else -> ""
+            }
+
+            //TieBreak
+            if (roundState.value.isTieBreakable) {
+                SmallButton(
+                    modifier = adminButtonStyle,
+                    colors = ButtonDefaults.buttonColors(backgroundColor = if (tieBreakData.value.isTieBreakOn) Color.Green else Color.Gray, contentColor = Color.White),
+                    onClick = {
+                        tieBreakData.value = tieBreakData.value.copy(isTieBreakOn = !tieBreakData.value.isTieBreakOn)
                     }
-                )
+                ) {
+                    Text("TieBreak ${if (tieBreakData.value.isTieBreakOn) "ON" else "Off" }")
+                }
             }
         }
 
         //Buzzers
-        if (roundState.value == RoundGameState.M2 || roundState.value == RoundGameState.FINAL) {
-            Row {
-                Button(
-                    modifier = adminButtonStyle,
-                    onClick = iAdminPanel::nextBuzzer
-                ) {
-                    Text("NEXT")
+        if (tieBreakData.value.isTieBreakOn || roundState.value == RoundGameState.M2 || roundState.value == RoundGameState.FINAL) {
+            Column(Modifier.padding(4.dp).border(width = 2.dp, color = Color.Gray).padding(4.dp)) {
+                Row {
+                    Text(
+                        modifier = Modifier.align(Alignment.CenterVertically),
+                        text = "BUZZERS: "
+                    )
+
+                    Button(
+                        modifier = adminButtonStyle,
+                        onClick = iAdminPanel::nextBuzzer
+                    ) {
+                        Text("NEXT")
+                    }
+
+                    Text(
+                        modifier = Modifier.align(Alignment.CenterVertically),
+                        text = playerBuzzerCurrent.toString()
+                    )
+
+                    Button(
+                        modifier = adminButtonStyle,
+                        onClick = iAdminPanel::previousBuzzer
+                    ) {
+                        Text("PREVIOUS")
+                    }
+
+                    Button(
+                        modifier = adminButtonStyle,
+                        onClick = iAdminPanel::clearBuzzers
+                    ) {
+                        Text("CLEAR")
+                    }
                 }
 
-                Text(playerBuzzerCurrent.toString())
-
-                Button(
-                    modifier = adminButtonStyle,
-                    onClick = iAdminPanel::previousBuzzer
-                ) {
-                    Text("PREVIOUS")
-                }
-
-                Button(
-                    modifier = adminButtonStyle,
-                    onClick = iAdminPanel::clearBuzzers
-                ) {
-                    Text("CLEAR")
-                }
-            }
-
-            Column {
-                playerBuzzerOrder.forEach { id ->
-                    if (showBuzzer || playerBuzzerOrder.getOrNull(playerBuzzerCurrent) == id) {
-                        Row(
-                            Modifier.border(1.dp, if (playerBuzzerOrder.getOrNull(playerBuzzerCurrent) == id) Color.Green else Color.Transparent)
-                        ) {
-                            Text(players[id].nickname)
+                Column {
+                    playerBuzzerOrder.forEach { id ->
+                        if (showBuzzer || playerBuzzerOrder.getOrNull(playerBuzzerCurrent) == id) {
+                            Row(
+                                Modifier.border(2.dp, if (playerBuzzerOrder.getOrNull(playerBuzzerCurrent) == id) Color.Green else Color.Transparent)
+                            ) {
+                                Text(players[id].nickname)
+                            }
                         }
                     }
                 }
@@ -690,6 +717,27 @@ fun AdminPanel(
                             }
                         }
 
+                        //TieBreak
+                        if (roundState.value.isTieBreakable && tieBreakData.value.isTieBreakOn) {
+                            CompositionLocalProvider(
+                                LocalMinimumInteractiveComponentEnforcement provides false,
+                            ) {
+                                Checkbox(
+                                    modifier = adminCheckboxStyle.fillMaxHeight().align(Alignment.CenterVertically).weight(1f),
+                                    colors = CheckboxDefaults.colors(uncheckedColor = Color.Green),
+                                    checked = id in tieBreakData.value.players,
+                                    onCheckedChange = { isChecked ->
+                                        if (isChecked) {
+                                            tieBreakData.value = tieBreakData.value.copy(players = tieBreakData.value.players.toMutableSet().also { it.add(id) })
+                                        } else {
+                                            tieBreakData.value = tieBreakData.value.copy(players = tieBreakData.value.players.toMutableSet().also { it.remove(id) })
+                                        }
+                                    }
+                                )
+                            }
+                        }
+
+                        //seeding
                         if (roundState.value == RoundGameState.M1 || roundState.value == RoundGameState.M2 || roundState.value == RoundGameState.M3) {
                             BasicTextField(
                                 value = when(roundState.value) {

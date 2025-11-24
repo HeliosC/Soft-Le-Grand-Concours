@@ -45,11 +45,7 @@ import org.helios.quizlegrandconcours.component.OnScoreChangeOnDesk
 import org.helios.quizlegrandconcours.component.answerModifier
 import org.helios.quizlegrandconcours.component.deskModifier
 import org.helios.quizlegrandconcours.icons.getQuestion
-import org.helios.quizlegrandconcours.model.QuestionM1Data
-import org.helios.quizlegrandconcours.model.QuestionImageType
-import org.helios.quizlegrandconcours.model.QuizQuestionState
-import org.helios.quizlegrandconcours.model.RoundGameState
-import org.helios.quizlegrandconcours.model.TimerStateM3
+import org.helios.quizlegrandconcours.model.*
 import org.helios.quizlegrandconcours.util.ListUtil.splitIndexed
 import org.helios.quizlegrandconcours.util.repeatElementHorizontally
 import org.helios.quizlegrandconcours.util.verticalGrid3Layers
@@ -75,6 +71,7 @@ fun App(
     roundState: RoundGameState,
     iChangeUsername: IChangeUserName,
     isPreviousQuestionDisplayed: Boolean,
+    tieBreakData: TieBreakData,
     deskButtonHeight: MutableState<Int>,
     deskHeightUpdate: Boolean
 ) {
@@ -184,9 +181,9 @@ fun App(
                                     iChangeUsername = iChangeUsername,
                                     deskButtonHeight = deskButtonHeight,
                                     deskHeightUpdate = deskHeightUpdate,
-                                    withBuzzer = roundState == RoundGameState.M2,
+                                    withBuzzer = (tieBreakData.isTieBreakOn && nDesk in tieBreakData.players) || roundState == RoundGameState.M2,
                                     isOnePlayerBuzzing = desksState.any { it.isBuzzing() },
-                                    hasBuzzersRemaining = desksState[nDesk].hasBuzzersRemaining(roundState)
+                                    hasBuzzersRemaining = desksState[nDesk].hasBuzzersRemaining(roundState, tieBreakData, nDesk)
                                 )
                             }
                         }

@@ -35,6 +35,7 @@ import org.helios.quizlegrandconcours.icons.getPupitreBuzzerSvg
 import org.helios.quizlegrandconcours.icons.getPupitreSvg
 import org.helios.quizlegrandconcours.model.QuizQuestionState
 import org.helios.quizlegrandconcours.model.RoundGameState
+import org.helios.quizlegrandconcours.model.TieBreakData
 import org.helios.quizlegrandconcours.rounds.FinalConst
 import org.helios.quizlegrandconcours.util.ColorUtil
 import org.jetbrains.compose.resources.InternalResourceApi
@@ -424,8 +425,19 @@ enum class DeskState(
                 state == RoundGameState.FINAL && this == LAST_BUZZING
 
     fun hasBuzzersRemaining(state: RoundGameState) =
-        state == RoundGameState.M2 && this in listOf(IDLE) ||
-                state == RoundGameState.FINAL && (this == IDLE || (FinalConst.MAX_BUZZER_PER_PLAYER > 1 && this in listOf(IDLE, FIRST_BUZZING, FIRST_BUZZ_USED))) //removable if last_buzzer ok
+        when(state) {
+            RoundGameState.M2 -> this in listOf(IDLE)
+            RoundGameState.FINAL -> (this == IDLE || (FinalConst.MAX_BUZZER_PER_PLAYER > 1 && this in listOf(IDLE, FIRST_BUZZING, FIRST_BUZZ_USED)))
+
+            RoundGameState.Home,RoundGameState.M1, RoundGameState.THE_FLOOR, RoundGameState.MINUTE, RoundGameState.M3, RoundGameState.PODIUM -> false
+        }
+
+    fun hasBuzzersRemaining(state: RoundGameState, tieBreakData: TieBreakData, playerId: Int) =
+        if (tieBreakData.isTieBreakOn) {
+            playerId in tieBreakData.players && this in listOf(IDLE)
+        } else {
+            hasBuzzersRemaining(state)
+        }
 
     fun isInABuzzingOrientedState() = when(this) {
         FIRST_BUZZING, LAST_BUZZING, FIRST_BUZZ_USED, ALL_BUZZ_USED -> true
