@@ -86,7 +86,7 @@ fun AppM3(
     themes.singleOrNull { it.status == ThemeStatus.SELECTED }?.let {
         currentTheme = themes.indexOf(it)
     }
-    println("WINDOWS STAAAAAATE ${mainWindowState.size.height}")
+
     val onScoreChangeOnDesk = object : OnScoreChangeOnDesk {
         override fun onScoreDecrease(id: Int) {
             adminAction.decreasePlayerScoreM3(id)

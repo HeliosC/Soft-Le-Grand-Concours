@@ -263,7 +263,7 @@ fun main() = application {
                     }
                 }
                 is ResultCall.Success -> {
-                    println("GET PLAYERS SUCCESS " + playersResponse.data)
+                    println("GET PLAYERS SUCCESS " + playersResponse.data.map { it.nickname })
 
                     if (TEST_DATA) {
                         val testData = mutableListOf<Pair<Int, PlayerInfoAPI>>()
@@ -296,7 +296,7 @@ fun main() = application {
 
     if (currentQuestion == null && !questionsQCM.hasNext()) {
         coroutineScope.launch {
-            println("GET QUESTIONS")
+            println("GET QUESTIONS...")
 
             val questionFileSuffix = if (TEST_DATA) "-test" else ""
             questionsQCM =
@@ -328,17 +328,12 @@ fun main() = application {
             questionsBonus = DataFileManager.loadList<QuestionClassicJson>("files/questions/questions-Bonus$questionFileSuffix.json").mapIndexed { index, question ->
                 QuestionClassicData(index + 1, question)
             }
-
-
-            //println("THE FLOOR THEMES ${themesTheFloor.map { it.theme to it.questions.size }}")
-            println("QUESTIONS MINUTE ${questionsMinute.size}")
         }
     }
 
     var answers by remember { mutableStateOf<List<Char?>>(listOf()) }
     val state = remember { mutableStateOf(QuizQuestionState.SCORES) }
     val roundState = remember { mutableStateOf(RoundGameState.Home) }
-    println("STATE ${state.value}")
 
     val nPlayers = 20
     var scoresM1 by remember { mutableStateOf(listOf<Int>()) }
@@ -404,8 +399,6 @@ fun main() = application {
     }
 
     //Select current buzzed desk
-    println("PLAYER BUZZ TURN $playerBuzzerCurrentPosition ${getPlayerBuzzerCurrentID()} ${playerBuzzerOrder.toList()}")
-    println(playerBuzzerOrder.toList())
     getPlayerBuzzerCurrentID()?.let { id ->
         val buzzNumber = playerBuzzerOrder.subList(0, playerBuzzerCurrentPosition + 1).count { it == id }
         if (tieBreakData.value.isTieBreakOn) {
@@ -423,8 +416,6 @@ fun main() = application {
     if (playerBuzzerCurrentPosition >= 0) {
         playerBuzzerOrder.subList(0, min(playerBuzzerCurrentPosition, playerBuzzerOrder.size)).let { subList ->
             subList.forEach { id ->
-                println("BUZZ USED $id")
-
                 //player is not currently buzzing
                 if (id != getPlayerBuzzerCurrentID()) {
                     if (tieBreakData.value.isTieBreakOn) {
@@ -464,13 +455,9 @@ fun main() = application {
     var buzzerWS: WebSocket? by remember { mutableStateOf(null) }
 
     fun initWS() {
-        val randomId = nextInt(0, 99)
-
-        //buzzerWS?.close(0, "")
         buzzerWS?.cancel()
 
         buzzerWS = Buzzer.initWebSocket { buzzEvent ->
-            println("$randomId $buzzEvent")
             when (buzzEvent) {
                 is NewBuzzData -> {
                     //playerBuzzerId[buzzEvent.user] = buzzEvent.name
@@ -480,8 +467,6 @@ fun main() = application {
 
                     val player = buzzEvent.name
                     val id = players.indexOfFirst { it.nickname.equals(player, ignoreCase = true) }
-                    print("ID BUZZED $id")
-
                     if (id == -1) return@initWebSocket
 
                     if (desksState[id].hasBuzzersRemaining(roundState.value, tieBreakData.value, id)) {
@@ -559,8 +544,6 @@ fun main() = application {
                     ResultCall.Error(Exception("Failed to save data: $e"))
                 }
 
-                println("response: $response")
-
                 when (response) {
                     is ResultCall.Error -> {
                         println("SAVE DATA FAILED " + response.exception)
@@ -582,21 +565,19 @@ fun main() = application {
                     ResultCall.Error(Exception("Failed to retrieve data: $e"))
                 }
 
-                println("response: $response")
-
                 when (response) {
                     is ResultCall.Error -> {
                         println("RETRIEVE DATA FAILED " + response.exception)
                     }
                     is ResultCall.Success -> {
-                        println("RETRIEVE currentQuestion $currentQuestion --- response ${response.data.nCurrentQuestion}")
+                        println("DATA RETRIEVED")
+
                         for (k in (currentQuestion?.n ?: 0) until (response.data.nCurrentQuestion ?: 0) - 1) {
                             questionsQCM.next()
                         }
                         currentQuestion = questionsQCM.next()
 
                         val data = response.data.playersData
-                        println("DATA RETRIEVED")
                         players = players.mapIndexed { id, player ->
                             player.copy(nickname = data[id].customName)
                         }
@@ -670,18 +651,10 @@ fun main() = application {
 
         //Clear buzzers if needed and increase playerBuzzerCurrent
         override fun nextBuzzer() {
-            println("NEXT BUZZ")
-            println("playerBuzzerId ${playerBuzzerWebsiteId.toList()}")
-
             if (roundState.value == RoundGameState.FINAL && playerBuzzerOrder.count { it == getPlayerBuzzerCurrentID() } < FinalConst.MAX_BUZZER_PER_PLAYER) {
-
                 //val playerBuzzId = playerBuzzerId.entries.find { it.value == players[playerBuzzerCurrent].nickname }?.key
                 val playerNickname = players.getOrNull(getPlayerBuzzerCurrentID() ?: -1)?.nickname
                 val playerBuzzId = playerBuzzerWebsiteId.firstNotNullOfOrNull { (name, wsID) -> wsID.takeIf { name.equals(playerNickname,true) } }
-
-                println("CLEAR BUZZ ID - ${getPlayerBuzzerCurrentID()}")
-                println("CLEAR BUZZNAME - $playerNickname}")
-                println("CLEAR BUZZ WS ID - $playerBuzzId}")
 
                 //buzzerWS.send("42[\"remove_buzz\",{\"user\":\"$playerBuzzId\"}]")
                 buzzerWS?.send("42[\"deletebuzz\",{\"id\":\"$playerBuzzId\",\"room\":\"heliosquiz\"}]")
@@ -750,10 +723,11 @@ fun main() = application {
 
                     when (response) {
                         is ResultCall.Error -> {
-                            println("GET ANSWERS FAILED " + response.exception)
+                            println("GET ANSWERS FAILED: " + response.exception)
                             state.value = QuizQuestionState.QUESTION_DISPLAYED
                         }
                         is ResultCall.Success -> {
+                            println("GET ANSWERS: " + response.data.answers)
                             answers = response.data.answers
                             state.value = QuizQuestionState.ANSWER_CD_END
                         }
@@ -992,7 +966,6 @@ fun main() = application {
         }
 
         override fun changeRound(round: RoundGameState) {
-            println("CHANGE ROUND $round")
             tieBreakData.value = tieBreakData.value.copy(isTieBreakOn = false)
 
             transitioningOutRound = roundState.value
@@ -1363,11 +1336,6 @@ fun main() = application {
             val nextPlayerId = playerNotEliminated[(currentPlayerIndex + 1) % playerNotEliminated.size].first
             currentPlayerMinute.value = nextPlayerId
             desksState[nextPlayerId] = DeskState.IDLE
-
-            println("NEXT PLAYER")
-            println(playerNotEliminated)
-            println(currentPlayerIndex)
-            println(nextPlayerId)
         }
 
         override fun onMinuteSelectPlayer(id: Int) {
@@ -1431,8 +1399,6 @@ fun main() = application {
         previousDeskButtonHeight = deskButtonHeight.value
         transitioningOutRound = roundState.value
     }
-
-    //println("transitioningOutRound $transitioningOutRound - roundState ${roundState.value} - transitionProgress $transitionProgress")
 
     val onKeyEvent: (KeyEvent) -> Boolean =  {
         if (it.type == KeyEventType.KeyDown) {

@@ -77,7 +77,6 @@ fun App(
 ) {
     var isTransitioning by remember { mutableStateOf(false) }
     isTransitioning = state.value != QuizQuestionState.SCORES && state.value != QuizQuestionState.PLAYER_ANSWERS_DISPLAYED || isPreviousQuestionDisplayed
-    println("isTransitioning $isTransitioning")
 
     val onScoreChangeOnDesk = object : OnScoreChangeOnDesk {
         override fun onScoreDecrease(id: Int) {

@@ -74,9 +74,6 @@ fun Desk(
     val fontName = FontFamily(org.jetbrains.compose.resources.Font(Res.font.Raleway_Bold))
     val fontScore = FontFamily(org.jetbrains.compose.resources.Font(Res.font.BD_Cartoon_Shout))
 
-    if (player?.nickname == "Helios1") {
-        println("DESK HELIOS $deskState")
-    }
     //val painter = rememberVectorPainter(PupitreSvg)
 
     //var deskState by remember { mutableStateOf(DeskState.IDLE) } //Todo: handle higher?
@@ -232,14 +229,10 @@ fun Desk(
                     ) {
                         val focusManager = LocalFocusManager.current
 
-                        //println("player?.nickname ${player?.nickname}")
-
                         //var playerName by remember { mutableStateOf("") }
                         //if (playerName == "" && player?.nickname != null) {
                         //    playerName = player.nickname//.uppercase()
                         //}
-
-                        //println("playerName $playerName")
 
 
                         Box(Modifier.weight(1.5f)) {  }

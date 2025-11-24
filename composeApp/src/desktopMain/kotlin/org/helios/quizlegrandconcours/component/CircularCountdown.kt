@@ -53,8 +53,6 @@ fun CircularCountdown(
     if (state == TimerStateM3.END) {
         elapsedTime = totalTime
     }
-    //println("isLoading $isLoading")
-    println("elapsedTime $elapsedTime")
 
     //targetValue = if (isLoading && startLoading) 1f else 0f,
     //animationSpec = tween(durationMillis = if (isLoading && startLoading) progressAnimDuration else 0, easing = LinearEasing),

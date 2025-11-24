@@ -17,13 +17,15 @@ object Buzzer {
 
         val webSocketListener = object : WebSocketListener() {
             override fun onOpen(webSocket: WebSocket, response: Response) {
-                println("Connected to WebSocket!")
+                println("WS: Connected to WebSocket!")
                 // Envoie un message initial pour établir la connexion Socket.IO
                 webSocket.send("40")
             }
 
             override fun onMessage(webSocket: WebSocket, text: String) {
-                println("Received text message: $text")
+                if (text != "2") {
+                    println("WS: Received text message: $text")
+                }
 
                 // Répond au ping avec un pong ("3") pour garder la connexion active
                 if (text == "2") {
@@ -40,8 +42,6 @@ object Buzzer {
                             .split(",", limit = 2)
 
                         val event = textFormatted.first().removePrefix("\"").removeSuffix("\"")
-
-                        println("EVENT: $event")
 
                         when(event) {
                             "newbuzz" -> {
@@ -65,20 +65,20 @@ object Buzzer {
             }
 
             override fun onMessage(webSocket: WebSocket, bytes: ByteString) {
-                println("Received binary message: ${bytes.hex()}")
+                println("WS: Received binary message: ${bytes.hex()}")
             }
 
             override fun onClosing(webSocket: WebSocket, code: Int, reason: String) {
-                println("Closing WebSocket: $code / $reason")
+                println("WS: Closing WebSocket: $code / $reason")
                 webSocket.close(1000, null)
             }
 
             override fun onClosed(webSocket: WebSocket, code: Int, reason: String) {
-                println("WebSocket closed: $code / $reason")
+                println("WS: WebSocket closed: $code / $reason")
             }
 
             override fun onFailure(webSocket: WebSocket, t: Throwable, response: Response?) {
-                println("WebSocket error: ${t.message}")
+                println("WS: WebSocket error: ${t.message}")
             }
         }
 

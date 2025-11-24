@@ -860,7 +860,6 @@ fun AdminPanel(
                         SmallButton(
                             modifier = adminButtonStyle.weight(1f),
                             onClick = {
-                                println("the floor save round $playerStatesTheFloor")
                                 if (playerStatesTheFloor.player1 != null && playerStatesTheFloor.player2 != null) {
                                     iAdminPanel.onTheFloorAddScore(playerStatesTheFloor.player1, playerStatesTheFloor.player2)
                                 }
