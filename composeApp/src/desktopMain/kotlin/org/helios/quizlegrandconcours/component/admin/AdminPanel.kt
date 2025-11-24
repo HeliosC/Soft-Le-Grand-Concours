@@ -64,7 +64,6 @@ fun AdminPanel(
     isPreviousQuestionDisplayed: Boolean,
     mAnswers: List<Char?>,
     correctAnswer: Char,
-    isM2BonusOn: Boolean,
     tieBreakData: MutableState<TieBreakData>
 ) {
     var showEliminated by remember { mutableStateOf(false) }
@@ -202,19 +201,6 @@ fun AdminPanel(
                     onClick = iAdminPanel::nextQuestion
                 ) {
                     Text("Next {4}")
-                }
-
-                if (roundState.value == RoundGameState.M2) {
-                    SmallButton(
-                        modifier = adminButtonStyle.weight(1f),
-                        colors = ButtonDefaults.buttonColors(
-                            backgroundColor = if (isM2BonusOn) Color.Green else Color.Blue,
-                            contentColor = Color.White
-                        ),
-                        onClick = { iAdminPanel.activateM2Bonus(!isM2BonusOn) }
-                    ) {
-                        Text("BONUS")
-                    }
                 }
             }
         }

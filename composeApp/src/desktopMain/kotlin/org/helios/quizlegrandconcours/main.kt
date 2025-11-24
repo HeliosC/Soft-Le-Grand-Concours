@@ -288,8 +288,6 @@ fun main() = application {
 
     val questionsM2 by remember { mutableStateOf(listOf<QuestionClassicData>()) }
     var currentQuestionM2 by remember { mutableStateOf(0) }
-    var currentQuestionBonusM2 by remember { mutableStateOf(N_QUESTIONS_M2) }
-    val isM2BonusOn = remember { mutableStateOf(false) }
 
     var themes by remember { mutableStateOf<List<ThemeWithQuestionsData>>(listOf()) }
 
@@ -860,10 +858,6 @@ fun main() = application {
             desksState[id] = if (isEliminated) DeskState.ELIMINATED else DeskState.IDLE
         }
 
-        override fun activateM2Bonus(isBonusOn: Boolean) {
-            isM2BonusOn.value = isBonusOn
-        }
-
         override fun setPlayersAfterM2(players: List<Pair<Int, PlayerInfoAPI>>, seeding: Map<Int, Int>) {
             playersM3 = players.compareWithSeeding(
                 scoresM1.mapIndexed { index, scoreM1 -> index to scoreM1 + scoresM2.getOrElse(index) { 0 } }.toMap(),
@@ -1054,7 +1048,7 @@ fun main() = application {
                 when(roundState.value) {
                     RoundGameState.Home, RoundGameState.PODIUM -> {}
                     RoundGameState.M1 -> {}
-                    RoundGameState.M2 -> if (isM2BonusOn.value) currentQuestionBonusM2++ else currentQuestionM2++
+                    RoundGameState.M2 -> currentQuestionM2++
                     RoundGameState.THE_FLOOR -> {
                         setTheFloorNextQuestion {}
                     }
@@ -1080,7 +1074,7 @@ fun main() = application {
                 when(roundState.value) {
                     RoundGameState.Home, RoundGameState.PODIUM -> {}
                     RoundGameState.M1 -> {}
-                    RoundGameState.M2 -> if (isM2BonusOn.value) currentQuestionBonusM2-- else currentQuestionM2--
+                    RoundGameState.M2 -> currentQuestionM2--
                     RoundGameState.THE_FLOOR -> {
                         themesTheFloor.indexOfFirst { it.status == ThemeStatus.SELECTED }.takeIf { it != -1 }?.let { index ->
                             themesTheFloor = themesTheFloor.toMutableList().also { themes ->
@@ -1529,7 +1523,7 @@ fun main() = application {
         when (roundState.value) {
             RoundGameState.Home, RoundGameState.PODIUM -> null
             RoundGameState.M1 -> currentQuestion
-            RoundGameState.M2 -> questionsM2.getOrNull(if (isM2BonusOn.value) currentQuestionBonusM2 else currentQuestionM2)
+            RoundGameState.M2 -> questionsM2.getOrNull(currentQuestionM2)
             RoundGameState.THE_FLOOR -> {
                 themesTheFloor.singleOrNull { it.status == ThemeStatus.SELECTED }?.currentQuestion
             }
@@ -1712,7 +1706,6 @@ fun main() = application {
             isPreviousQuestionDisplayed,
             answers,
             correctAnswer.value,
-            isM2BonusOn.value,
             tieBreakData
         )
     }
