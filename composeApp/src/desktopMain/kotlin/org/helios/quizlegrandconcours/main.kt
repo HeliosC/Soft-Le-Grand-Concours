@@ -102,10 +102,12 @@ fun main() {
         val soundPlayer = remember { SoundPlayer() }
         var ambientMusic: Clip? by remember { mutableStateOf(null) }
 
+        val roundState = remember { mutableStateOf(RoundGameState.Home) }
         var timerStateM3 by remember { mutableStateOf(TimerStateM3.IDLE) }
 
         var displayedInfoImage: String? by remember { mutableStateOf(null) }
 
+        //******************** TIE BREAK *******************/
         val tieBreakData = remember { mutableStateOf(TieBreakData()) }
         var questionsBonus by remember { mutableStateOf(listOf<QuestionClassicData>()) }
 
@@ -167,65 +169,67 @@ fun main() {
         //********
 
 
-        //var players = remember { mutableStateListOf<PlayerInfoAPI>() }
         var players by remember { mutableStateOf(listOf<PlayerInfoAPI>()) }
         var playersTheFloor by remember { mutableStateOf(listOf<Pair<Int, PlayerInfoAPI>>()) }
         var playersMinute by remember { mutableStateOf(listOf<Pair<Int, PlayerInfoAPI>>()) }
         var playersM3 by remember { mutableStateOf(listOf<Pair<Int, PlayerInfoAPI>>()) }
         var playersFINAL by remember { mutableStateOf(listOf<Pair<Int, PlayerInfoAPI>>()) }
 
-        if (players.isEmpty()) {
-            coroutineScope.launch {
-                val playersResponse: ResultCall<List<PlayerInfoAPI>> =
-                    try {
-                        client.get("http://localhost:3000/players") {
-                            contentType(ContentType.Application.Json)
-                        }.toResource()
-                    } catch (e: Exception) {
-                        ResultCall.Error(Exception("CALL FAILED $e"))
-                    }
-
-                val mockedPlayers =
-                    listOf(
-                        0 to PlayerInfoAPI("Aodrenn", null),
-                        1 to PlayerInfoAPI("Blaw", null),
-                        2 to PlayerInfoAPI("Helios", null),
-                        3 to PlayerInfoAPI("Tat", null),
-                        4 to PlayerInfoAPI("Poui", null),
-                        5 to PlayerInfoAPI("TheIpple", null),
-                        6 to PlayerInfoAPI("Antho", null),
-                        7 to PlayerInfoAPI("Helios2", null),
-                        8 to PlayerInfoAPI("Tat2", null),
-                        9 to PlayerInfoAPI("Poui2", null),
-                        10 to PlayerInfoAPI("Blaw2", null),
-                        11 to PlayerInfoAPI("Antho2", null),
-                    )
-
-                when (playersResponse) {
-                    is ResultCall.Error -> {
-                        println("GET PLAYERS ERROR " + playersResponse.exception)
-
-                        if (TEST_DATA) {
-                            players = mockedPlayers.map { it.second }
-                            playersM3 = mockedPlayers.subList(0,5)
-                            playersFINAL = mockedPlayers.subList(0,3)
+        //Get Players from api
+        LaunchedEffect(roundState.value) {
+            if (players.isEmpty()) {
+                coroutineScope.launch {
+                    val playersResponse: ResultCall<List<PlayerInfoAPI>> =
+                        try {
+                            client.get("http://localhost:3000/players") {
+                                contentType(ContentType.Application.Json)
+                            }.toResource()
+                        } catch (e: Exception) {
+                            ResultCall.Error(Exception("CALL FAILED $e"))
                         }
-                    }
-                    is ResultCall.Success -> {
-                        println("GET PLAYERS SUCCESS " + playersResponse.data.map { it.nickname })
 
-                        if (TEST_DATA) {
-                            val testData = mutableListOf<Pair<Int, PlayerInfoAPI>>()
+                    val mockedPlayers =
+                        listOf(
+                            0 to PlayerInfoAPI("Aodrenn", null),
+                            1 to PlayerInfoAPI("Blaw", null),
+                            2 to PlayerInfoAPI("Helios", null),
+                            3 to PlayerInfoAPI("Tat", null),
+                            4 to PlayerInfoAPI("Poui", null),
+                            5 to PlayerInfoAPI("TheIpple", null),
+                            6 to PlayerInfoAPI("Antho", null),
+                            7 to PlayerInfoAPI("Helios2", null),
+                            8 to PlayerInfoAPI("Tat2", null),
+                            9 to PlayerInfoAPI("Poui2", null),
+                            10 to PlayerInfoAPI("Blaw2", null),
+                            11 to PlayerInfoAPI("Antho2", null),
+                        )
 
-                            for (i in 1..4)
-                                testData.addAll(playersResponse.data.mapIndexed { id, playerInfoAPI ->
-                                    id to playerInfoAPI.copy(nickname = playerInfoAPI.nickname.split(" ")[0] + i)
-                                })
-                            players = testData.map { it.second }
-                            playersM3 = testData.subList(0,5)
-                            playersFINAL = testData.subList(0,3)
-                        } else {
-                            players = playersResponse.data
+                    when (playersResponse) {
+                        is ResultCall.Error -> {
+                            println("GET PLAYERS ERROR " + playersResponse.exception)
+
+                            if (TEST_DATA) {
+                                players = mockedPlayers.map { it.second }
+                                playersM3 = mockedPlayers.subList(0,5)
+                                playersFINAL = mockedPlayers.subList(0,3)
+                            }
+                        }
+                        is ResultCall.Success -> {
+                            println("GET PLAYERS SUCCESS " + playersResponse.data.map { it.nickname })
+
+                            if (TEST_DATA) {
+                                val testData = mutableListOf<Pair<Int, PlayerInfoAPI>>()
+
+                                for (i in 1..4)
+                                    testData.addAll(playersResponse.data.mapIndexed { id, playerInfoAPI ->
+                                        id to playerInfoAPI.copy(nickname = playerInfoAPI.nickname.split(" ")[0] + i)
+                                    })
+                                players = testData.map { it.second }
+                                playersM3 = testData.subList(0,5)
+                                playersFINAL = testData.subList(0,3)
+                            } else {
+                                players = playersResponse.data
+                            }
                         }
                     }
                 }
@@ -282,13 +286,11 @@ fun main() {
 
         var answers by remember { mutableStateOf<List<Char?>>(listOf()) }
         val state = remember { mutableStateOf(QuizQuestionState.SCORES) }
-        val roundState = remember { mutableStateOf(RoundGameState.Home) }
 
-        val nPlayers = 20
         var scoresM1 by remember { mutableStateOf(listOf<Int>()) }
         var scoresM2 by remember { mutableStateOf(listOf<Int>()) }
         if (scoresM1.isEmpty()) {
-            for (i in 0 until nPlayers) {
+            for (i in 0 until RoundGameState.M1.players) {
                 scoresM1 += listOf(0)
                 scoresM2 += listOf(0)
             }
@@ -333,7 +335,7 @@ fun main() {
         var pointsToAdd by remember { mutableStateOf(1) }
         val desksState = remember { mutableStateListOf<DeskState>() }
         if (desksState.isEmpty()) {
-            for (i in 0 until nPlayers) desksState.add(DeskState.IDLE)
+            for (i in 0 until RoundGameState.M1.players) desksState.add(DeskState.IDLE)
         }
 
 
@@ -533,7 +535,7 @@ fun main() {
                                 it.score
                             }.toMutableStateList()
 
-                            for(i in scoresM1.size until nPlayers)
+                            for(i in scoresM1.size until RoundGameState.M1.players)
                                 scoresM1 += listOf(0) //fill all desks
 
                             data.forEachIndexed { id, playerDataServerSaved ->
