@@ -54,12 +54,18 @@ object TheFloorConst {
     const val MAX_DUELS_PER_PLAYER = 2
     const val CAN_ELIMINATE_IN_ROUND = false
     const val ANIM_DURATION = 1000
+
+    object Sound {
+        const val CORRECT = "files/TheFloor/sound/the_floor_correct.wav"
+        const val INCORRECT = "files/TheFloor/sound/the_floor_incorrect.wav"
+    }
 }
 
 enum class StateTheFloor {
     OVERVIEW,
     DUEL
 }
+
 object TheFloorScore {
 
     @Serializable
@@ -366,7 +372,7 @@ fun AppTheFloor(
                     TimerStateM3.IDLE, TimerStateM3.PAUSE -> null
                     TimerStateM3.START, TimerStateM3.END ->
                         if (playerStates.value.shouldDisplayAnswer) {
-                            currentQuestion?.imageAnswer?.let { TheFloorQuestionType.Image(it) } ?: currentQuestion?.imageQuestion
+                            currentQuestion?.imageAnswer ?: currentQuestion?.imageQuestion
                         } else {
                             currentQuestion?.imageQuestion
                         }
@@ -389,7 +395,7 @@ fun AppTheFloor(
                                     is TheFloorQuestionType.Image -> {
                                         Image(
                                             modifier = Modifier.fillMaxSize(),
-                                            painter = BitmapPainter(imageToDisplay.question),
+                                            painter = BitmapPainter(imageToDisplay.bitmap),
                                             contentDescription = ""
                                         )
                                     }

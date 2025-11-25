@@ -56,6 +56,12 @@ import quizlegrandconcours.composeapp.generated.resources.fond
 
 const val RATIO_TO_1080 = 1.33f
 
+object ConstQCM {
+    object Sound {
+        const val END_TIMER = "files/questionCD.wav"
+    }
+}
+
 @Composable
 @Preview
 fun App(

@@ -32,9 +32,6 @@ import androidx.compose.ui.unit.TextUnitType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.WindowState
 import androidx.compose.ui.zIndex
-import korlibs.audio.sound.playAndWait
-import korlibs.audio.sound.readAudioStream
-import korlibs.io.file.std.toVfs
 import kotlinx.coroutines.launch
 import org.helios.quizlegrandconcours.IAdminAction
 import org.helios.quizlegrandconcours.IChangeUserName
@@ -49,6 +46,7 @@ import org.helios.quizlegrandconcours.component.ThemeStatus
 import org.helios.quizlegrandconcours.component.deskModifier
 import org.helios.quizlegrandconcours.icons.getQuestionM3
 import org.helios.quizlegrandconcours.model.*
+import org.helios.quizlegrandconcours.util.SoundPlayer
 import org.helios.quizlegrandconcours.util.repeatElementHorizontally
 import org.jetbrains.compose.ui.tooling.preview.Preview
 import quizlegrandconcours.composeapp.generated.resources.Raleway_Bold
@@ -58,6 +56,12 @@ import java.io.File
 enum class StateM3 {
     OVERVIEW,
     QUESTIONS
+}
+
+object ConstM3 {
+    object Sound {
+        const val END_TIMER = "files/m3_end_timer.wav"
+    }
 }
 
 //const val RATIO_TO_1080 = 1.33f
@@ -79,7 +83,7 @@ fun AppM3(
     deskHeightUpdate: Boolean,
     currentQuestionOfRound: IQuestionData?
 ) {
-    val soundEndTimerM3 by remember { mutableStateOf(File("src/commonMain/composeResources/files/m3_end_timer.mp3").toVfs()) }
+    val soundPlayer = remember { SoundPlayer() }
     val coroutineScope = rememberCoroutineScope()
 
     var currentTheme by remember { mutableStateOf<Int?>(null) }
@@ -174,7 +178,7 @@ fun AppM3(
                 scale = 1.10f //old = 0.60f
             ) {
                 coroutineScope.launch {
-                    soundEndTimerM3.readAudioStream().playAndWait()
+                    soundPlayer.play(ConstM3.Sound.END_TIMER)
                 }
             }
 

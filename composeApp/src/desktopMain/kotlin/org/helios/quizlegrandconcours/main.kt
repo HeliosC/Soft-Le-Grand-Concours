@@ -21,7 +21,6 @@ import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.input.key.*
-import androidx.compose.ui.res.loadImageBitmap
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.*
@@ -33,14 +32,6 @@ import io.ktor.client.plugins.contentnegotiation.*
 import io.ktor.client.request.*
 import io.ktor.http.*
 import io.ktor.serialization.kotlinx.json.*
-import korlibs.audio.format.MP3
-import korlibs.audio.sound.Sound
-import korlibs.audio.sound.playAndWait
-import korlibs.audio.sound.readAudioStream
-import korlibs.audio.sound.toSound
-import korlibs.io.file.std.toVfs
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.Json
 import okhttp3.WebSocket
@@ -58,16 +49,10 @@ import org.helios.quizlegrandconcours.rounds.*
 import org.helios.quizlegrandconcours.rounds.TheFloorScore.isLocked
 import org.helios.quizlegrandconcours.util.*
 import org.helios.quizlegrandconcours.util.ScoreUtil.compareWithSeeding
-import org.jetbrains.compose.resources.ExperimentalResourceApi
 import org.jetbrains.compose.resources.painterResource
 import quizlegrandconcours.composeapp.generated.resources.*
 import java.awt.*
-import java.io.BufferedInputStream
-import java.io.File
-import java.io.InputStream
 import java.util.*
-import javax.sound.sampled.AudioSystem
-import javax.sound.sampled.Clip
 import kotlin.collections.set
 import kotlin.concurrent.timerTask
 import kotlin.math.min
@@ -113,6 +98,8 @@ fun main() {
             )
         }
 
+        val soundPlayer = remember { SoundPlayer() }
+
         var timerStateM3 by remember { mutableStateOf(TimerStateM3.IDLE) }
 
         var displayedInfoImage: String? by remember { mutableStateOf(null) }
@@ -124,14 +111,6 @@ fun main() {
         val playerStatesTheFloor = remember { mutableStateOf(TheFloorPlayerStates()) }
 
         var themesTheFloor by remember { mutableStateOf<List<ThemeTheFloor>>(listOf()) }
-        val theFloorDir = File("src/commonMain/composeResources/files/TheFloor/Images" + if (TEST_DATA) "-test" else "")
-        val theFloorImages: TheFloorImageBitmaps = remember(theFloorDir) {
-            theFloorDir.listFiles()?.filter { it.isDirectory }?.associate { themesDir ->
-                themesDir.name to (themesDir.listFiles()?.filter { !it.isDirectory }?.associate { file ->
-                    file.nameWithoutExtension to loadImageBitmap(file.inputStream())
-                } ?: emptyMap())
-            }
-        } ?: emptyMap()
 
         val theFloorStopWatches = remember {
             StopWatch(
@@ -158,51 +137,6 @@ fun main() {
         }
 
         val theFloorState = remember { mutableStateOf(StateTheFloor.OVERVIEW) }
-
-
-        val soundTheFloorCorrect by remember { mutableStateOf(
-            File("src/commonMain/composeResources/files/TheFloor/sound/the_floor_correct.mp3").toVfs()
-        ) }
-
-        val soundTheFloorIncorrect by remember { mutableStateOf(
-            File("src/commonMain/composeResources/files/TheFloor/sound/the_floor_incorrect.mp3").toVfs()
-        ) }
-
-        /*lateinit var soundTheFloorCorrectStream: AudioStream
-        coroutineScope.launch {
-            soundTheFloorCorrectStream = soundTheFloorCorrect.readAudioStream()
-        }*/
-
-        class SoundPlayer {
-            private val cachedSound = mutableMapOf<String, Sound?>()
-            @OptIn(ExperimentalResourceApi::class)
-            suspend fun play(relativeUri: String) {
-                val file = File(relativeUri)
-                println("SOUND PLAYER : $file")
-                val bytes = file.readBytes()
-                println("SOUND PLAYER : $bytes")
-                val mp3 = MP3.decode(bytes)
-                println("SOUND PLAYER : $mp3")
-
-                mp3?.toSound()?.play()
-
-
-
-                cachedSound.getOrPut(relativeUri) {
-                    MP3.decode(File(relativeUri).readBytes())?.toSound()
-                }.also { println("SOUND PLAYER : $it") }?.play()
-
-                val bufferedIn: InputStream = BufferedInputStream(file.inputStream()) // adding buffer for mark/reset support
-                val audioInputStream = AudioSystem.getAudioInputStream(bufferedIn)
-                val clip: Clip = AudioSystem.getClip()
-                clip.open(audioInputStream)
-                clip.start()
-
-            }
-        }
-
-        val relativeTileMoveFilePath = "src/commonMain/composeResources/files/TheFloor/sound/the_floor_correct.mp3"
-        val soundPlayer = SoundPlayer()
 
 
         //******************** MINUTE *******************/
@@ -301,7 +235,7 @@ fun main() {
 
                 val questionFileSuffix = if (TEST_DATA) "-test" else ""
                 questionsQCM =
-                    DataFileManager.loadList<QuestionQCMJsonData>(("files/questions/questions-QCM$questionFileSuffix.json"))
+                    DataFileManager.loadList<QuestionQCMJsonData>(Res.readBytes("files/questions/questions-QCM$questionFileSuffix.json"))
                         .mapIndexed { index, questionJsonData ->
                             QuestionM1Data.from(questionJsonData, index + 1)
                         }.iterator()
@@ -310,23 +244,23 @@ fun main() {
                     QuestionClassicData(index + 1, question, null, null)
                 }*/
 
-                themes = DataFileManager.loadList<ThemeWithQuestionsJson>("files/questions/questions-Theme$questionFileSuffix.json").map {
+                themes = DataFileManager.loadList<ThemeWithQuestionsJson>(Res.readBytes("files/questions/questions-Theme$questionFileSuffix.json")).map {
                     ThemeWithQuestionsData(it)
                 }
 
-                questionsMinute = DataFileManager.loadList<QuestionClassicJson>("files/questions/questions-Minute$questionFileSuffix.json").mapIndexed { index, question ->
+                questionsMinute = DataFileManager.loadList<QuestionClassicJson>(Res.readBytes("files/questions/questions-Minute$questionFileSuffix.json")).mapIndexed { index, question ->
                     QuestionClassicData(index + 1, question)
                 }
 
-                questionsFINAL = DataFileManager.loadList<QuestionClassicJson>("files/questions/questions-Final$questionFileSuffix.json").mapIndexed { index, question ->
+                questionsFINAL = DataFileManager.loadList<QuestionClassicJson>(Res.readBytes("files/questions/questions-Final$questionFileSuffix.json")).mapIndexed { index, question ->
                     QuestionClassicData(index + 1, question)
                 }
 
-                themesTheFloor = DataFileManager.loadList<ThemeTheFloorJson>("files/TheFloor/theFloor$questionFileSuffix.json").mapIndexed { index, theme ->
-                    ThemeTheFloor(theme, theFloorImages)
+                themesTheFloor = DataFileManager.loadList<ThemeTheFloorJson>(Res.readBytes("files/TheFloor/theFloor$questionFileSuffix.json")).mapIndexed { index, theme ->
+                    ThemeTheFloor.fromJson(theme)
                 }
 
-                questionsBonus = DataFileManager.loadList<QuestionClassicJson>("files/questions/questions-Bonus$questionFileSuffix.json").mapIndexed { index, question ->
+                questionsBonus = DataFileManager.loadList<QuestionClassicJson>(Res.readBytes("files/questions/questions-Bonus$questionFileSuffix.json")).mapIndexed { index, question ->
                     QuestionClassicData(index + 1, question)
                 }
             }
@@ -354,8 +288,6 @@ fun main() {
         val currentPlayerM3 = remember { mutableStateOf(0) }
 
         val correctAnswer = remember { mutableStateOf('X')} //nullable?
-
-        val soundTimerM1 by remember { mutableStateOf(File("src/commonMain/composeResources/files/questionCD.mp3").toVfs()) }
 
         val iChangeUsername = object: IChangeUserName {
             override fun newUsername(id: Int, username: String) {
@@ -707,7 +639,7 @@ fun main() {
                 if (state.value == QuizQuestionState.QUESTION_DISPLAYED) {
                     state.value = QuizQuestionState.QUESTION_CD
                     coroutineScope.launch {
-                        soundTimerM1.readAudioStream().playAndWait()
+                        soundPlayer.play(ConstQCM.Sound.END_TIMER)
                     }
 
                     coroutineScope.launch {
@@ -1106,11 +1038,8 @@ fun main() {
             }
 
             override fun onTheFloorCorrectAnswer() {
-                //coroutineScope
-                CoroutineScope(Dispatchers.Main).launch {
-                    soundTheFloorCorrect.readAudioStream().playAndWait()
-//                soundTheFloorCorrectStream.playAndWait()
-                    //soundPlayer.play(relativeTileMoveFilePath)
+                coroutineScope.launch {
+                    soundPlayer.play(TheFloorConst.Sound.CORRECT)
                 }
 
                 val currentPlayer = playerStatesTheFloor.value.currentAnsweringPlayer ?: return
@@ -1142,7 +1071,7 @@ fun main() {
 
             override fun onTheFloorSkip() {
                 coroutineScope.launch {
-                    soundTheFloorIncorrect.readAudioStream().playAndWait()
+                    soundPlayer.play(TheFloorConst.Sound.INCORRECT)
                 }
 
                 val currentPlayer = playerStatesTheFloor.value.currentAnsweringPlayer ?: return

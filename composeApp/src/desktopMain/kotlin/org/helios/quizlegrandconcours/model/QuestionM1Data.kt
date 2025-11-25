@@ -1,8 +1,10 @@
 package org.helios.quizlegrandconcours.model
 
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.decodeToImageBitmap
 import kotlinx.serialization.Serializable
 import org.helios.quizlegrandconcours.component.ThemeStatus
+import quizlegrandconcours.composeapp.generated.resources.Res
 
 interface IQuestionData {
     val n: Int
@@ -141,8 +143,6 @@ data class ThemeWithQuestionsData(
     )
 }
 
-
-
 //***** THE FLOOR ******
 typealias TheFloorImageBitmaps = Map<String, Map<String, ImageBitmap>>
 
@@ -161,6 +161,48 @@ data class ThemeTheFloor(
 ): ITheme {
     companion object {
         private const val IMAGE_ANSWER_SUFFIX = "_rp"
+        private const val IMAGE_FOLDER = "files/TheFloor/Images/"
+
+        private suspend fun findImageResourceWithoutExtension(pathWithoutExtension: String): ByteArray? {
+            val extensions = listOf("jpg", "png", "jpeg", "webp")
+
+            for (ext in extensions) {
+                val pathWithExtension = "$pathWithoutExtension.$ext"
+                try {
+                    return Res.readBytes(pathWithExtension)
+                } catch (_: Exception) { }
+            }
+
+            return null
+        }
+
+        suspend fun fromJson(data: ThemeTheFloorJson) =
+            ThemeTheFloor(
+                data.theme,
+                ThemeStatus.IDLE,
+                data.type,
+                data.info,
+                0,
+                data.images.sortedBy { it.difficulty }.mapIndexed { index, image ->
+                    QuestionTheFloorData(
+                        n = index + 1,
+                        imageQuestion = when (data.type){
+                            ThemeTheFloorType.Photos -> TheFloorQuestionType.Image(
+                                (findImageResourceWithoutExtension("${IMAGE_FOLDER}${data.folder}/${image.name}") ?: throw Exception("Cannot find resource for path: ${IMAGE_FOLDER}${data.folder}/${image.name}")).decodeToImageBitmap()
+                            )
+                            ThemeTheFloorType.Texte -> TheFloorQuestionType.Text(image.name)
+                        },
+                        imageAnswer = when (data.type){
+                            ThemeTheFloorType.Photos -> findImageResourceWithoutExtension("${IMAGE_FOLDER}${data.folder}/${image.name + IMAGE_ANSWER_SUFFIX}")?.let { TheFloorQuestionType.Image(it.decodeToImageBitmap()) }
+                            ThemeTheFloorType.Texte -> null
+                        },
+                        difficulty = image.difficulty,
+                        clue = image.clue,
+                        answer = image.answer ?: image.name
+                    )
+                }
+            )
+
     }
 
     override fun copyTheme(status: ThemeStatus): ITheme {
@@ -169,40 +211,13 @@ data class ThemeTheFloor(
 
     val currentQuestion: QuestionTheFloorData?
         get() = questions.getOrNull(n)
-
-    constructor(
-        data: ThemeTheFloorJson,
-        bitmaps: TheFloorImageBitmaps
-    ): this(
-        data.theme,
-        ThemeStatus.IDLE,
-        data.type,
-        data.info,
-        0,
-        data.images.sortedBy { it.difficulty }.mapIndexed { index, image ->
-            QuestionTheFloorData(
-                n = index + 1,
-                imageQuestion = when (data.type){
-                    ThemeTheFloorType.Photos -> TheFloorQuestionType.Image(bitmaps.getValue(data.folder).getValue(image.name))
-                    ThemeTheFloorType.Texte -> TheFloorQuestionType.Text(image.name)
-                },
-                imageAnswer = when (data.type){
-                    ThemeTheFloorType.Photos -> bitmaps.getValue(data.folder)[image.name + IMAGE_ANSWER_SUFFIX]
-                    ThemeTheFloorType.Texte -> null
-                },
-                difficulty = image.difficulty,
-                clue = image.clue,
-                answer = image.answer ?: image.name
-            )
-        }
-    )
 }
 
 @Serializable
 data class QuestionTheFloorData (
     override val n: Int,
     val imageQuestion: TheFloorQuestionType,
-    val imageAnswer: ImageBitmap?,
+    val imageAnswer: TheFloorQuestionType.Image?,
     val difficulty: Int?,
     val clue: String?,
     override val answer: String
@@ -218,10 +233,11 @@ data class QuestionTheFloorData (
                 (clue?.let { "\n\n$it" } ?: "")
 }
 
+@Serializable
 sealed interface TheFloorQuestionType {
-    //val answer: T
 
-    data class Image(val question: ImageBitmap): TheFloorQuestionType
+    @Serializable
+    data class Image(val bitmap: ImageBitmap): TheFloorQuestionType
     data class Text(val question: String): TheFloorQuestionType
 }
 

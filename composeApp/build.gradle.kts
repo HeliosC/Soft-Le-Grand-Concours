@@ -59,7 +59,7 @@ compose.desktop {
         mainClass = "org.helios.quizlegrandconcours.MainKt"
 
         nativeDistributions {
-            targetFormats(TargetFormat.Exe)
+            targetFormats(TargetFormat.Msi, TargetFormat.Exe)
             packageName = "org.helios.quizlegrandconcours"
             packageVersion = "1.0.0"
         }
