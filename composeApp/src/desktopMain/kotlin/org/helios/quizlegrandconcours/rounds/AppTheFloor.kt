@@ -42,6 +42,7 @@ import org.helios.quizlegrandconcours.icons.getTheFloorDuelLayout
 import org.helios.quizlegrandconcours.model.*
 import org.helios.quizlegrandconcours.rounds.TheFloorScore.getPlayerTotal
 import org.helios.quizlegrandconcours.util.ColorUtil
+import org.helios.quizlegrandconcours.util.GlobalConst
 import org.helios.quizlegrandconcours.util.ListUtil.splitIndexed
 import org.helios.quizlegrandconcours.util.repeatElementHorizontally
 import org.helios.quizlegrandconcours.util.verticalGrid2Layers
@@ -56,8 +57,10 @@ object TheFloorConst {
     const val ANIM_DURATION = 1000
 
     object Sound {
-        const val CORRECT = "files/TheFloor/sound/the_floor_correct.wav"
-        const val INCORRECT = "files/TheFloor/sound/the_floor_incorrect.wav"
+        const val CORRECT = "files/sound/the_floor_correct.wav"
+        const val INCORRECT = "files/sound/the_floor_incorrect.wav"
+        const val COUNTDOWN = "files/sound/the_floor_countdown.wav"
+        const val TIMEOUT = GlobalConst.Sound.TIMEOUT
     }
 }
 

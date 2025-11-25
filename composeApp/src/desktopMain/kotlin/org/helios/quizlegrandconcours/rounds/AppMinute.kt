@@ -22,10 +22,10 @@ import org.helios.quizlegrandconcours.component.OnScoreChangeOnDesk
 import org.helios.quizlegrandconcours.component.deskModifier
 import org.helios.quizlegrandconcours.component.stopwatch.StopWatch
 import org.helios.quizlegrandconcours.component.stopwatch.stopwatchPlayer
-import org.helios.quizlegrandconcours.model.QuestionClassicData
 import org.helios.quizlegrandconcours.model.QuizQuestionState
 import org.helios.quizlegrandconcours.model.RoundGameState
 import org.helios.quizlegrandconcours.model.TimerStateM3
+import org.helios.quizlegrandconcours.util.GlobalConst
 import org.helios.quizlegrandconcours.util.ListUtil.splitIndexed
 import org.helios.quizlegrandconcours.util.repeatElementHorizontally
 import org.helios.quizlegrandconcours.util.verticalGrid3Layers
@@ -33,6 +33,10 @@ import org.jetbrains.compose.ui.tooling.preview.Preview
 
 object MinuteConst {
     const val MAX_TIME = 45_000L
+
+    object Sound {
+        const val TIMEOUT = GlobalConst.Sound.TIMEOUT
+    }
 }
 
 @Composable

@@ -10,16 +10,16 @@ import javax.sound.sampled.Clip
 class SoundPlayer {
     private val cachedSound = mutableMapOf<String, ByteArray>()
 
-    suspend fun play(path: String) {
+    suspend fun getClip(path: String): Clip {
         val audioData = cachedSound.getOrPut(path) {
             Res.readBytes(path)
         }
 
-         withContext(Dispatchers.IO) {
+        return withContext(Dispatchers.IO) {
             val audioInputStream = AudioSystem.getAudioInputStream(ByteArrayInputStream(audioData))
-            val clip: Clip = AudioSystem.getClip()
-            clip.open(audioInputStream)
-            clip.start()
+            AudioSystem.getClip().also { clip ->
+                clip.open(audioInputStream)
+            }
         }
     }
 }

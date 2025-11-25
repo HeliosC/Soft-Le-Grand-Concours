@@ -60,7 +60,7 @@ enum class StateM3 {
 
 object ConstM3 {
     object Sound {
-        const val END_TIMER = "files/m3_end_timer.wav"
+        const val END_TIMER = "files/sound/m3_end_timer.wav"
     }
 }
 
@@ -178,7 +178,7 @@ fun AppM3(
                 scale = 1.10f //old = 0.60f
             ) {
                 coroutineScope.launch {
-                    soundPlayer.play(ConstM3.Sound.END_TIMER)
+                    soundPlayer.getClip(ConstM3.Sound.END_TIMER).start()
                 }
             }
 

@@ -58,7 +58,7 @@ const val RATIO_TO_1080 = 1.33f
 
 object ConstQCM {
     object Sound {
-        const val END_TIMER = "files/questionCD.wav"
+        const val COUNTDOWN = "files/sound/QCM_question_countdown.wav"
     }
 }
 

@@ -53,6 +53,7 @@ import org.jetbrains.compose.resources.painterResource
 import quizlegrandconcours.composeapp.generated.resources.*
 import java.awt.*
 import java.util.*
+import javax.sound.sampled.Clip
 import kotlin.collections.set
 import kotlin.concurrent.timerTask
 import kotlin.math.min
@@ -99,6 +100,7 @@ fun main() {
         }
 
         val soundPlayer = remember { SoundPlayer() }
+        var ambientMusic: Clip? by remember { mutableStateOf(null) }
 
         var timerStateM3 by remember { mutableStateOf(TimerStateM3.IDLE) }
 
@@ -122,6 +124,12 @@ fun main() {
                         states = listOf(TheFloorPlayerState.BLOCKED, TheFloorPlayerState.ANSWERED)
                     )
                     timerStateM3 = TimerStateM3.END
+
+                    ambientMusic?.stop()
+                    ambientMusic = null
+                    coroutineScope.launch {
+                        soundPlayer.getClip(TheFloorConst.Sound.TIMEOUT).start()
+                    }
                 }
             ) to StopWatch(
                 maxTime = if (TEST_DATA) 5_000 else 45_000,
@@ -132,6 +140,12 @@ fun main() {
                         states = listOf(TheFloorPlayerState.ANSWERED, TheFloorPlayerState.BLOCKED)
                     )
                     timerStateM3 = TimerStateM3.END
+
+                    ambientMusic?.stop()
+                    ambientMusic = null
+                    coroutineScope.launch {
+                        soundPlayer.getClip(TheFloorConst.Sound.TIMEOUT).start()
+                    }
                 }
             )
         }
@@ -639,7 +653,7 @@ fun main() {
                 if (state.value == QuizQuestionState.QUESTION_DISPLAYED) {
                     state.value = QuizQuestionState.QUESTION_CD
                     coroutineScope.launch {
-                        soundPlayer.play(ConstQCM.Sound.END_TIMER)
+                        soundPlayer.getClip(ConstQCM.Sound.COUNTDOWN).start()
                     }
 
                     coroutineScope.launch {
@@ -833,9 +847,14 @@ fun main() {
             }
 
             override fun startTimer() {
+                ambientMusic = null
                 timerStateM3 = TimerStateM3.START
 
                 if (roundState.value == RoundGameState.THE_FLOOR) {
+                    coroutineScope.launch {
+                        ambientMusic = soundPlayer.getClip(TheFloorConst.Sound.COUNTDOWN)
+                        ambientMusic?.loop(2)
+                    }
                     //Player 2 begins
                     playerStatesTheFloor.value = playerStatesTheFloor.value.copy(
                         states = listOf(TheFloorPlayerState.WAITING, TheFloorPlayerState.ANSWERING)
@@ -846,13 +865,16 @@ fun main() {
             override fun pauseTimer() {
                 if (timerStateM3 == TimerStateM3.PAUSE) {
                     timerStateM3 = TimerStateM3.START
+                    ambientMusic?.start()
                 } else if (timerStateM3 == TimerStateM3.START) {
                     timerStateM3 = TimerStateM3.PAUSE
+                    ambientMusic?.stop()
                 }
             }
 
             override fun resetTimer() {
                 timerStateM3 = TimerStateM3.IDLE
+                ambientMusic = null
 
                 if (roundState.value == RoundGameState.THE_FLOOR) {
                     theFloorStopWatches.first.reset()
@@ -1039,7 +1061,7 @@ fun main() {
 
             override fun onTheFloorCorrectAnswer() {
                 coroutineScope.launch {
-                    soundPlayer.play(TheFloorConst.Sound.CORRECT)
+                    soundPlayer.getClip(TheFloorConst.Sound.CORRECT).start()
                 }
 
                 val currentPlayer = playerStatesTheFloor.value.currentAnsweringPlayer ?: return
@@ -1071,7 +1093,7 @@ fun main() {
 
             override fun onTheFloorSkip() {
                 coroutineScope.launch {
-                    soundPlayer.play(TheFloorConst.Sound.INCORRECT)
+                    soundPlayer.getClip(TheFloorConst.Sound.INCORRECT).start()
                 }
 
                 val currentPlayer = playerStatesTheFloor.value.currentAnsweringPlayer ?: return
@@ -1247,6 +1269,12 @@ fun main() {
             fun onMinutePlayerEliminated(id: Int) {
                 minuteSkipToNextPlayer()
                 desksState[id] = DeskState.ELIMINATED
+
+                ambientMusic?.stop()
+                ambientMusic = null
+                coroutineScope.launch {
+                    soundPlayer.getClip(MinuteConst.Sound.TIMEOUT).start()
+                }
             }
 
             fun minuteSkipToNextPlayer() {
