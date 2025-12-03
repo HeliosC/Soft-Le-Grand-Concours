@@ -872,6 +872,7 @@ fun main() {
             }
 
             override fun startTimer() {
+                ambientMusic?.stop()
                 ambientMusic = null
                 timerStateM3 = TimerStateM3.START
 
@@ -1184,10 +1185,13 @@ fun main() {
             }
 
             override fun onTheFloorAddScore(player1: Int, player2: Int) {
-                //to override a score
-                val currentDuelIndexIfExist = scoresTheFloor.indexOfFirst { it.player1 == player1 && it.player2 == player2 }.takeIf { it != -1 }
+                ambientMusic?.stop()
+                ambientMusic = null
 
                 themesTheFloor.indexOfFirst { it.status == ThemeStatus.SELECTED }.takeIf { it != -1 }?.let { theme ->
+                    //to override a score
+                    val currentDuelIndexIfExist = scoresTheFloor.indexOfFirst { it.player1 == player1 && it.player2 == player2 && it.theme == theme }.takeIf { it != -1 }
+
                     val score = TheFloorScore.Duel(
                         player1,
                         player2,
@@ -1252,13 +1256,15 @@ fun main() {
             }
 
             override fun onTheFloorDeleteDuel(player1: Int, player2: Int) {
-                scoresTheFloor.indexOfFirst { it.player1 == player1 && it.player2 == player2 }.takeIf { it != -1 }?.let {
+                themesTheFloor.indexOfFirst { it.status == ThemeStatus.SELECTED }.takeIf { it != -1 }?.let { theme ->
+                    scoresTheFloor.indexOfFirst { it.player1 == player1 && it.player2 == player2 && it.theme == theme }.takeIf { it != -1 }?.let { scoreIndex ->
 
-                    themesTheFloor = themesTheFloor.toMutableList().also { themes ->
-                        themes[scoresTheFloor[it].theme] = themes[scoresTheFloor[it].theme].copy(status = ThemeStatus.IDLE)
+                        themesTheFloor = themesTheFloor.toMutableList().also { themes ->
+                            themes[scoresTheFloor[scoreIndex].theme] = themes[scoresTheFloor[scoreIndex].theme].copy(status = ThemeStatus.IDLE)
+                        }
+
+                        scoresTheFloor.removeAt(scoreIndex)
                     }
-
-                    scoresTheFloor.removeAt(it)
                 }
             }
 
@@ -1457,11 +1463,16 @@ fun main() {
 
                     //Timer
                     Key.Spacebar -> {
-                        when (timerStateM3) {
-                            TimerStateM3.IDLE -> adminAction.startTimer()
-                            TimerStateM3.START -> adminAction.pauseTimer()
-                            TimerStateM3.PAUSE -> adminAction.pauseTimer()
-                            TimerStateM3.END -> adminAction.startTimer()
+                        when (roundState.value) {
+                            RoundGameState.Home, RoundGameState.M1, RoundGameState.M2, RoundGameState.FINAL, RoundGameState.PODIUM -> TODO()
+                            RoundGameState.THE_FLOOR,RoundGameState.MINUTE,RoundGameState.M3 -> {
+                                when (timerStateM3) {
+                                    TimerStateM3.IDLE -> adminAction.startTimer()
+                                    TimerStateM3.START -> adminAction.pauseTimer()
+                                    TimerStateM3.PAUSE -> adminAction.pauseTimer()
+                                    TimerStateM3.END -> adminAction.startTimer()
+                                }
+                            }
                         }
                         true
                     }
