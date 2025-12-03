@@ -38,6 +38,7 @@ import okhttp3.WebSocket
 import org.helios.quizlegrandconcours.api.PlayerInfoAPI
 import org.helios.quizlegrandconcours.api.QuestionResponseAPI
 import org.helios.quizlegrandconcours.api.ResultCall
+import org.helios.quizlegrandconcours.api.server.*
 import org.helios.quizlegrandconcours.api.toResource
 import org.helios.quizlegrandconcours.component.DeskState
 import org.helios.quizlegrandconcours.component.ThemeStatus
@@ -59,20 +60,23 @@ import kotlin.concurrent.timerTask
 import kotlin.math.min
 
 const val TEST_DATA = false
+const val ERROR_IN_DIALOG = true
 const val N_QUESTIONS_M2 = 30
 
 fun main() {
-    Thread.setDefaultUncaughtExceptionHandler { _, e ->
-        Dialog(Frame(), e.message ?: "Error").apply {
-            layout = FlowLayout()
-            val label = Label(e.message)
-            add(label)
-            val button = Button("OK").apply {
-                addActionListener { dispose() }
+    if (ERROR_IN_DIALOG) {
+        Thread.setDefaultUncaughtExceptionHandler { _, e ->
+            Dialog(Frame(), e.message ?: "Error").apply {
+                layout = FlowLayout()
+                val label = Label(e.message)
+                add(label)
+                val button = Button("OK").apply {
+                    addActionListener { dispose() }
+                }
+                add(button)
+                setSize(300,300)
+                isVisible = true
             }
-            add(button)
-            setSize(300,300)
-            isVisible = true
         }
     }
 
@@ -98,6 +102,8 @@ fun main() {
                 }
             )
         }
+
+
 
         val soundPlayer = remember { SoundPlayer() }
         var ambientMusic: Clip? by remember { mutableStateOf(null) }
@@ -930,6 +936,8 @@ fun main() {
                             }
                         }
                         desksState[currentPlayerM3.value] = DeskState.ALL_BUZZ_USED
+
+                        saveDataToServer()
                         StateM3.OVERVIEW
                     }
                 }
@@ -1231,6 +1239,8 @@ fun main() {
 
                     theFloorState.value = StateTheFloor.OVERVIEW
                 }
+
+                saveDataToServer()
             }
 
             override fun onTheFloorEditScore(theFloorPlayer: Int, scoreDiff: Int) {
@@ -1269,7 +1279,7 @@ fun main() {
                     minuteStopWatches[id] = getMinutePlayerStopwatch(id)
                 }
 
-                currentPlayerMinute.value = playersMinute.first().first
+                currentPlayerMinute.value = playersMinute.firstOrNull()?.first ?: 0
 
                 timerStateM3 = TimerStateM3.IDLE
             }
@@ -1333,6 +1343,8 @@ fun main() {
                     desksState[currentPlayer] = DeskState.CORRECT_ANSWER
 
                     nextQuestion()
+
+                    saveDataToServer()
                 }
             }
 
