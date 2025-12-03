@@ -155,6 +155,7 @@ fun AppTheFloor(
     playerStopWatches: Pair<StopWatch, StopWatch>,
     state: StateTheFloor,
     adminAction: IAdminAction,
+    playerVoiceState : List<Boolean>,
     deskButtonHeight: MutableState<Int>,
     deskHeightUpdate: Boolean
 ) {
@@ -194,7 +195,8 @@ fun AppTheFloor(
                     override fun newUsername(id: Int, username: String) {}
                 },
                 deskButtonHeight = deskButtonHeight,
-                deskHeightUpdate = deskHeightUpdate
+                deskHeightUpdate = deskHeightUpdate,
+                isSpeaking = playerVoiceState[nDesk]
             )
         }
     }

@@ -51,7 +51,6 @@ import org.helios.quizlegrandconcours.util.repeatElementHorizontally
 import org.jetbrains.compose.ui.tooling.preview.Preview
 import quizlegrandconcours.composeapp.generated.resources.Raleway_Bold
 import quizlegrandconcours.composeapp.generated.resources.Res
-import java.io.File
 
 enum class StateM3 {
     OVERVIEW,
@@ -79,6 +78,7 @@ fun AppM3(
     stateM3: StateM3,
     currentPlayerM3: Int,
     tieBreakData: TieBreakData,
+    playerVoiceState : List<Boolean>,
     deskButtonHeight: MutableState<Int>,
     deskHeightUpdate: Boolean,
     currentQuestionOfRound: IQuestionData?
@@ -322,7 +322,8 @@ fun AppM3(
                                 deskHeightUpdate = deskHeightUpdate,
                                 withBuzzer = tieBreakData.isTieBreakOn && id in tieBreakData.players,
                                 isOnePlayerBuzzing = desksState.any { it.isBuzzing() },
-                                hasBuzzersRemaining = desksState[nDesk].hasBuzzersRemaining(RoundGameState.M3, tieBreakData, id)
+                                hasBuzzersRemaining = desksState[nDesk].hasBuzzersRemaining(RoundGameState.M3, tieBreakData, id),
+                                isSpeaking = playerVoiceState[nDesk]
                             )
                         }
                     }

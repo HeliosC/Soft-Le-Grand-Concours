@@ -69,7 +69,8 @@ fun Desk(
     withBuzzer: Boolean = false,
     isOnePlayerBuzzing: Boolean = false,
     hasBuzzersRemaining: Boolean = true,
-    customScreen : (@Composable BoxScope.() -> Unit)? = null
+    isSpeaking: Boolean,
+    customScreen: @Composable() (BoxScope.() -> Unit)? = null
 ) {
     val fontName = FontFamily(org.jetbrains.compose.resources.Font(Res.font.Raleway_Bold))
     val fontScore = FontFamily(org.jetbrains.compose.resources.Font(Res.font.BD_Cartoon_Shout))
@@ -243,14 +244,18 @@ fun Desk(
                             //Box(Modifier.weight(93.79f))
 
                             Box(Modifier.weight(80.8f * 2).fillMaxSize().border(color = Color.Transparent, width = 1.dp)
-                                .border(3.dp, Color.White, CircleShape)
+                                .border(
+                                    width = if (isSpeaking) 8.dp else 3.dp,
+                                    color = if (isSpeaking) Color.Green else Color.White,
+                                    shape = CircleShape
+                                )
                                 .padding(1.5.dp)
                             ) {
                                 AsyncImage(
                                     modifier = Modifier
                                         .wrapContentHeight(Alignment.CenterVertically)
                                         .clip(CircleShape)
-                                        .background(Color.Black),
+                                        .background(if (isSpeaking) Color.Green else Color.Black),
                                         //.border(3.dp, Color.White, CircleShape),
                                     model = player?.avatarURL,
                                     contentDescription = "Player avatar",

@@ -78,6 +78,7 @@ fun App(
     iChangeUsername: IChangeUserName,
     isPreviousQuestionDisplayed: Boolean,
     tieBreakData: TieBreakData,
+    playerVoiceState : List<Boolean>,
     deskButtonHeight: MutableState<Int>,
     deskHeightUpdate: Boolean
 ) {
@@ -188,7 +189,8 @@ fun App(
                                     deskHeightUpdate = deskHeightUpdate,
                                     withBuzzer = (tieBreakData.isTieBreakOn && nDesk in tieBreakData.players) || roundState == RoundGameState.M2,
                                     isOnePlayerBuzzing = desksState.any { it.isBuzzing() },
-                                    hasBuzzersRemaining = desksState[nDesk].hasBuzzersRemaining(roundState, tieBreakData, nDesk)
+                                    hasBuzzersRemaining = desksState[nDesk].hasBuzzersRemaining(roundState, tieBreakData, nDesk),
+                                    isSpeaking = playerVoiceState[nDesk]
                                 )
                             }
                         }

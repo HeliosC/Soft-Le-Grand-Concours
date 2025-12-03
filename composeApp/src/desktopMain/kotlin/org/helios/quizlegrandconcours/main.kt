@@ -190,18 +190,18 @@ fun main() {
 
                     val mockedPlayers =
                         listOf(
-                            0 to PlayerInfoAPI("Aodrenn", null),
-                            1 to PlayerInfoAPI("Blaw", null),
-                            2 to PlayerInfoAPI("Helios", null),
-                            3 to PlayerInfoAPI("Tat", null),
-                            4 to PlayerInfoAPI("Poui", null),
-                            5 to PlayerInfoAPI("TheIpple", null),
-                            6 to PlayerInfoAPI("Antho", null),
-                            7 to PlayerInfoAPI("Helios2", null),
-                            8 to PlayerInfoAPI("Tat2", null),
-                            9 to PlayerInfoAPI("Poui2", null),
-                            10 to PlayerInfoAPI("Blaw2", null),
-                            11 to PlayerInfoAPI("Antho2", null),
+                            0 to PlayerInfoAPI("Aodrenn", null, "243477125653463040"),
+                            1 to PlayerInfoAPI("Blaw", null, "0"),
+                            2 to PlayerInfoAPI("Helios", null, "1386709746559619244"),
+                            3 to PlayerInfoAPI("Tat", null, "0"),
+                            4 to PlayerInfoAPI("Poui", null, "0"),
+                            5 to PlayerInfoAPI("TheIpple", null, "0"),
+                            6 to PlayerInfoAPI("Antho", null, "0"),
+                            7 to PlayerInfoAPI("Helios2", null, "0"),
+                            8 to PlayerInfoAPI("Tat2", null, "0"),
+                            9 to PlayerInfoAPI("Poui2", null, "0"),
+                            10 to PlayerInfoAPI("Blaw2", null, "0"),
+                            11 to PlayerInfoAPI("Antho2", null, "0"),
                         )
 
                     when (playersResponse) {
@@ -235,6 +235,23 @@ fun main() {
                 }
             }
         }
+
+        val playerVoiceState = remember { mutableStateListOf<Boolean>() }
+        if (playerVoiceState.isEmpty()) {
+            for (i in 0 until RoundGameState.M1.players) playerVoiceState.add(false)
+        }
+
+        val server by remember {
+            mutableStateOf(
+                Server.getServer(object : IServer {
+                    override fun onPostVoiceState(data: PlayerVoiceStateAPI) {
+                        val playerUiId = players.indexOfFirst { it.discordId == data.id }.takeIf { it != -1 } ?: return
+                        playerVoiceState[playerUiId] = data.isSpeaking
+                    }
+                }).start(wait = false)
+            )
+        }
+
 
         var questionsQCM: Iterator<QuestionM1Data> by remember { mutableStateOf(listOf<QuestionM1Data>().iterator()) }
         var currentQuestion by remember { mutableStateOf<QuestionM1Data?>(null) }
@@ -1517,6 +1534,7 @@ fun main() {
                     scoresFINAL,
                     playersFINAL,
                     playerBuzzerOrder.subList(0, min(playerBuzzerCurrentPosition + 1, playerBuzzerOrder.size)),
+                    playerVoiceState.toList(),
 
                     Modifier.drawWithCache {
                         val path = Path().apply {
@@ -1580,6 +1598,7 @@ fun main() {
                         scoresFINAL,
                         playersFINAL,
                         playerBuzzerOrder.subList(0, min(playerBuzzerCurrentPosition + 1, playerBuzzerOrder.size)),
+                        playerVoiceState.toList(),
 
                         Modifier.drawWithCache {
                             val path = Path().apply {
@@ -1684,6 +1703,7 @@ fun displayManche(
     scoresFINAL: SnapshotStateMap<Int, Int>, //Inter only getScore
     playersFINAL: List<Pair<Int, PlayerInfoAPI>>,
     playerBuzzerOrder: List<Int>,
+    playerVoiceState: List<Boolean>,
 
     modifier: Modifier
 ) {
@@ -1721,17 +1741,17 @@ fun displayManche(
         when(roundState) {
             RoundGameState.Home -> Home()
             RoundGameState.M1, RoundGameState.M2 ->
-                App(currentQuestionOfRound as? QuestionM1Data, state, answers, correctAnswer, scores, scoresM2, players, adminAction, desksState, roundState, iChangeUsername, isPreviousQuestionDisplayed, tieBreakData, deskButtonHeight, deskHeightUpdate)
+                App(currentQuestionOfRound as? QuestionM1Data, state, answers, correctAnswer, scores, scoresM2, players, adminAction, desksState, roundState, iChangeUsername, isPreviousQuestionDisplayed, tieBreakData, playerVoiceState, deskButtonHeight, deskHeightUpdate)
             RoundGameState.THE_FLOOR ->
-                AppTheFloor(playersTheFloor, desksState, scoresTheFloor, themesTheFloor, playerStatesTheFloor, timerStateM3, theFloorStopWatches, theFloorState, adminAction, deskButtonHeight, deskHeightUpdate)
+                AppTheFloor(playersTheFloor, desksState, scoresTheFloor, themesTheFloor, playerStatesTheFloor, timerStateM3, theFloorStopWatches, theFloorState, adminAction, playerVoiceState, deskButtonHeight, deskHeightUpdate)
             RoundGameState.MINUTE ->
-                AppMinute(playersMinute, currentPlayerMinute, desksState, minuteStopWatches, timerStateM3, deskButtonHeight, deskHeightUpdate)
+                AppMinute(playersMinute, currentPlayerMinute, desksState, minuteStopWatches, timerStateM3, playerVoiceState, deskButtonHeight, deskHeightUpdate)
             RoundGameState.M3 ->
-                AppM3(scoresM3, playersM3, adminAction, desksState, iChangeUsername, themes, timerStateM3, mainWindowState, stateM3, currentPlayerM3, tieBreakData, deskButtonHeight, deskHeightUpdate, currentQuestionOfRound)
+                AppM3(scoresM3, playersM3, adminAction, desksState, iChangeUsername, themes, timerStateM3, mainWindowState, stateM3, currentPlayerM3, tieBreakData, playerVoiceState, deskButtonHeight, deskHeightUpdate, currentQuestionOfRound)
             RoundGameState.FINAL ->
-                AppFINAL(scoresFINAL, playersFINAL, adminAction, desksState, iChangeUsername, playerBuzzerOrder, deskButtonHeight, deskHeightUpdate)
+                AppFINAL(scoresFINAL, playersFINAL, adminAction, desksState, iChangeUsername, playerBuzzerOrder, playerVoiceState, deskButtonHeight, deskHeightUpdate)
             RoundGameState.PODIUM ->
-                Podium(players,playersTheFloor, playersM3, playersFINAL, scores, scoresM2, scoresTheFloor, scoresM3, scoresFINAL)
+                Podium(players,playersTheFloor, playersM3, playersFINAL, scores, scoresM2, scoresTheFloor, scoresM3, scoresFINAL, playerVoiceState)
         }
     }
 }

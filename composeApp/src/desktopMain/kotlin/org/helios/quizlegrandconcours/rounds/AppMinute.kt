@@ -47,6 +47,7 @@ fun AppMinute(
     desksState: SnapshotStateList<DeskState>,
     playerStopWatches: SnapshotStateMap<Int, StopWatch>,
     timerState: TimerStateM3,
+    playerVoiceState : List<Boolean>,
     deskButtonHeight: MutableState<Int>,
     deskHeightUpdate: Boolean,
 
@@ -76,7 +77,8 @@ fun AppMinute(
                             deskState = desksState[id], //Playing / Waiting / eliminated
                             iChangeUsername = object : IChangeUserName { override fun newUsername(id: Int, username: String) {} },
                             deskButtonHeight = deskButtonHeight,
-                            deskHeightUpdate = deskHeightUpdate
+                            deskHeightUpdate = deskHeightUpdate,
+                            isSpeaking = playerVoiceState[nDesk]
                         ) {
                             playerStopWatches[id]?.let {
                                 stopwatchPlayer(

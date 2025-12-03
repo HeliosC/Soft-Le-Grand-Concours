@@ -9,14 +9,12 @@ import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.runtime.snapshots.SnapshotStateMap
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.unit.DpOffset
 import org.helios.quizlegrandconcours.IAdminAction
 import org.helios.quizlegrandconcours.IChangeUserName
 import org.helios.quizlegrandconcours.api.PlayerInfoAPI
 import org.helios.quizlegrandconcours.component.Desk
 import org.helios.quizlegrandconcours.component.DeskState
 import org.helios.quizlegrandconcours.component.OnScoreChangeOnDesk
-import org.helios.quizlegrandconcours.component.ThemeStatus
 import org.helios.quizlegrandconcours.component.deskModifier
 import org.helios.quizlegrandconcours.model.QuizQuestionState
 import org.helios.quizlegrandconcours.model.RoundGameState
@@ -38,6 +36,7 @@ fun AppFINAL(
     desksState: SnapshotStateList<DeskState>,
     iChangeUsername: IChangeUserName,
     playerBuzzerOrder: List<Int>,
+    playerVoiceState : List<Boolean>,
     deskButtonHeight: MutableState<Int>,
     deskHeightUpdate: Boolean
 ) {
@@ -76,7 +75,8 @@ fun AppFINAL(
                             deskHeightUpdate = deskHeightUpdate,
                             withBuzzer = true,
                             isOnePlayerBuzzing = desksState.any { it.isBuzzing() },
-                            hasBuzzersRemaining = desksState[id].hasBuzzersRemaining(RoundGameState.FINAL)
+                            hasBuzzersRemaining = desksState[id].hasBuzzersRemaining(RoundGameState.FINAL),
+                            isSpeaking = playerVoiceState[nDesk]
                         )
                     }
                 }

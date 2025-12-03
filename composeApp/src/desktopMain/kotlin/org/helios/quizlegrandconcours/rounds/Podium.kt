@@ -14,7 +14,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.min
 import org.helios.quizlegrandconcours.api.PlayerInfoAPI
 import org.helios.quizlegrandconcours.component.PodiumPlayer
 import org.helios.quizlegrandconcours.model.RoundGameState
@@ -22,8 +21,6 @@ import org.helios.quizlegrandconcours.rounds.TheFloorScore.getSortedPlayersTotal
 import org.jetbrains.compose.ui.tooling.preview.Preview
 import quizlegrandconcours.composeapp.generated.resources.Res
 import quizlegrandconcours.composeapp.generated.resources.podium
-import kotlin.math.max
-import kotlin.math.min
 
 @Composable
 @Preview
@@ -36,7 +33,8 @@ fun Podium(
     scoresM2: List<Int>,
     scoresTheFloor: List<TheFloorScore.Duel>,
     scoresM3: Map<Int, Int>,
-    scoresFINAL: Map<Int, Int>
+    scoresFINAL: Map<Int, Int>,
+    playerVoiceState: List<Boolean>
 ) {
     val playerFinalOrdered = playersFINAL.map { it.first }.sortedByDescending { scoresFINAL.getOrDefault(it, 0) }.take(RoundGameState.FINAL.players)
     val playerM3Ordered = playersM3.map { it.first }.sortedByDescending { scoresM3.getOrDefault(it, 0) }.filterNot { it in playerFinalOrdered}
@@ -72,7 +70,8 @@ fun Podium(
                 PodiumPlayer(
                     Modifier.align(Alignment.Center).offset(x = 5.dp, y = (-170).dp),
                     players[it],
-                    getTotalScore(it)
+                    getTotalScore(it),
+                    playerVoiceState[it]
                 )
             }
 
@@ -81,7 +80,8 @@ fun Podium(
                 PodiumPlayer(
                     Modifier.align(Alignment.Center).offset(x = (-315).dp, y = (-130).dp),
                     players[it],
-                    getTotalScore(it)
+                    getTotalScore(it),
+                    playerVoiceState[it]
                 )
             }
 
@@ -90,7 +90,8 @@ fun Podium(
                 PodiumPlayer(
                     Modifier.align(Alignment.Center).offset(x = 315.dp, y = (-100).dp),
                     players[it],
-                    getTotalScore(it)
+                    getTotalScore(it),
+                    playerVoiceState[it]
                 )
             }
 
@@ -99,7 +100,8 @@ fun Podium(
                 PodiumPlayer(
                     Modifier.align(Alignment.Center).offset(x = (-695).dp, y = (-65).dp),
                     players[it],
-                    getTotalScore(it)
+                    getTotalScore(it),
+                    playerVoiceState[it]
                 )
             }
 
@@ -108,7 +110,8 @@ fun Podium(
                 PodiumPlayer(
                     Modifier.align(Alignment.Center).offset(x = 695.dp, y = (-65).dp),
                     players[it],
-                    getTotalScore(it)
+                    getTotalScore(it),
+                    playerVoiceState[it]
                 )
             }
 
@@ -119,7 +122,8 @@ fun Podium(
                             PodiumPlayer(
                                 Modifier.weight(1f).scale(0.8f),
                                 players[id],
-                                getTotalScore(id)
+                                getTotalScore(id),
+                                playerVoiceState[id]
                             )
                         }
                     }
