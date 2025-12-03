@@ -52,8 +52,10 @@ import quizlegrandconcours.composeapp.generated.resources.Raleway_Bold
 import quizlegrandconcours.composeapp.generated.resources.Res
 
 object TheFloorConst {
+    val FORMAT: TheFloorFormat = TheFloorFormat.CUP
     const val MAX_DUELS_PER_PLAYER = 2
     const val CAN_ELIMINATE_IN_ROUND = false
+
     const val ANIM_DURATION = 1000
 
     object Sound {
@@ -61,6 +63,13 @@ object TheFloorConst {
         const val INCORRECT = "files/sound/the_floor_incorrect.wav"
         const val COUNTDOWN = "files/sound/the_floor_countdown.wav"
         const val TIMEOUT = GlobalConst.Sound.TIMEOUT
+    }
+
+    enum class TheFloorFormat {
+        /** [MAX_DUELS_PER_PLAYER] duels for everyone, Top N qualified */
+        CHAMPIONSHIP,
+        /** 1 duel lose = eliminate, 2 rounds */
+        CUP
     }
 }
 
@@ -139,7 +148,10 @@ object TheFloorScore {
         }.sortedWith(compareBy ({ -it.wins }, { -it.timeDiff }))
 
     fun List<Duel>.isLocked(playerId: Int): Boolean =
-        this.getPlayerDuels(playerId).count() >= TheFloorConst.MAX_DUELS_PER_PLAYER
+        when (TheFloorConst.FORMAT) {
+            TheFloorConst.TheFloorFormat.CHAMPIONSHIP -> this.getPlayerDuels(playerId).count() >= TheFloorConst.MAX_DUELS_PER_PLAYER
+            TheFloorConst.TheFloorFormat.CUP -> this.getPlayerScores(playerId).scores.any { !it.won }
+        }
 }
 
 

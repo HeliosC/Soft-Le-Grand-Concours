@@ -32,7 +32,7 @@ import org.helios.quizlegrandconcours.util.verticalGrid3Layers
 import org.jetbrains.compose.ui.tooling.preview.Preview
 
 object MinuteConst {
-    const val MAX_TIME = 45_000L
+    const val MAX_TIME = 40_000L
 
     object Sound {
         const val TIMEOUT = GlobalConst.Sound.TIMEOUT

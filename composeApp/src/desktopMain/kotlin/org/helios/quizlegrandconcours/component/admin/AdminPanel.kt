@@ -442,7 +442,7 @@ fun AdminPanel(
                 modifier = Modifier,
                 baseScore = 1,
                 getText = { theFloorPlayer, score ->  "$score (=${playerStatesTheFloor.scores[theFloorPlayer]})" },
-                onClick = { theFloorPlayer, score -> iAdminPanel.onTheFloorEditScore(theFloorPlayer, score) }
+                onClick = { theFloorPlayer, score -> iAdminPanel.onTheFloorEditPlayerScoreInDuel(theFloorPlayer, score) }
             )
         }
 

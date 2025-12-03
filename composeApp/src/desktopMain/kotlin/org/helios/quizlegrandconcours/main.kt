@@ -1243,7 +1243,7 @@ fun main() {
                 saveDataToServer()
             }
 
-            override fun onTheFloorEditScore(theFloorPlayer: Int, scoreDiff: Int) {
+            override fun onTheFloorEditPlayerScoreInDuel(theFloorPlayer: Int, scoreDiff: Int) {
                 playerStatesTheFloor.value = playerStatesTheFloor.value.copy(
                     scores = playerStatesTheFloor.value.scores.toMutableList().also {
                         it[theFloorPlayer] += scoreDiff
