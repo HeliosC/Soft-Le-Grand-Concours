@@ -755,7 +755,7 @@ fun main() {
 
                 val sortedPlayers = players.compareWithSeeding(scoresM1.mapIndexed { index, score -> index to score }.toMap(), seeding)
                 playersTheFloor = sortedPlayers.take(RoundGameState.M1.qualified)
-                playersMinute = sortedPlayers.subList(RoundGameState.M1.qualified.coerceAtMost(players.lastIndex), players.size).reversed()
+                playersMinute = sortedPlayers.takeLast((sortedPlayers.size - RoundGameState.M1.qualified).coerceAtLeast(0)).reversed()
             }
 
             override fun getPointsToAdd(): Int {
@@ -1268,7 +1268,7 @@ fun main() {
 
                 playersM3 = sortedPlayers.take(RoundGameState.THE_FLOOR.qualified)
                 playersMinute = playersMinute.take((players.size - RoundGameState.M1.qualified).coerceAtLeast(0)) +
-                        sortedPlayers.subList(RoundGameState.THE_FLOOR.qualified.coerceAtMost(sortedPlayers.size), sortedPlayers.size).reversed()
+                        sortedPlayers.takeLast((sortedPlayers.size - RoundGameState.THE_FLOOR.qualified).coerceAtLeast(0)).reversed()
                 initMinutePlayersAndRound()
             }
 
