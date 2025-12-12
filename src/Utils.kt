@@ -6,7 +6,7 @@ import kotlin.io.path.readText
 /**
  * Reads lines from the given input txt file.
  */
-fun readInput(day: String, year: Int, testData: Boolean = false) = Path("src/year$year/day$day/Day$day${if (testData) "_test" else ""}.txt").readText().trim().lines()
+fun readInput(day: String, year: Int, testData: Boolean = false, suffix: String = "") = Path("src/year$year/day$day/Day$day${if (testData) "_test" else ""}$suffix.txt").readText().trim().lines()
 
 /**
  * Converts string to md5 hash.
