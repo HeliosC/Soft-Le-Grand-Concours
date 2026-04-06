@@ -60,7 +60,7 @@ import kotlin.concurrent.timerTask
 import kotlin.math.min
 
 const val TEST_DATA = false
-const val ERROR_IN_DIALOG = true
+const val ERROR_IN_DIALOG = false
 const val N_QUESTIONS_M2 = 30
 
 fun main() {
@@ -208,6 +208,10 @@ fun main() {
                             9 to PlayerInfoAPI("Poui2", null, "0"),
                             10 to PlayerInfoAPI("Blaw2", null, "0"),
                             11 to PlayerInfoAPI("Antho2", null, "0"),
+                            12 to PlayerInfoAPI("Tat3", null, "0"),
+                            13 to PlayerInfoAPI("Poui3", null, "0"),
+                            14 to PlayerInfoAPI("Blaw3", null, "0"),
+                            15 to PlayerInfoAPI("Antho3", null, "0")
                         )
 
                     when (playersResponse) {
