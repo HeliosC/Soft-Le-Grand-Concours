@@ -1,193 +1,254 @@
 [
   {
     "question": "Comment s'appelle le personnage principal du meilleur jeu de tous les temps ?",
-    "a": "Madeline",
-    "b": "Celeste",
-    "c": "Théo",
-    "d": "Oshiro",
+    "answers": [
+      "Madeline",
+      "Celeste",
+      "Théo",
+      "Oshiro"
+    ],
+    "answer": "Madeline",
     "url": "https://upload.wikimedia.org/wikipedia/commons/0/0f/Celeste_box_art_full.png",
     "imageType": "VERTICAL",
-    "info": "info super pertinente"
+    "info": "info super pertinente\\[testimage]https://artear-tn-prod.web.arc-cdn.net/resizer/v2/SO5IB45JHBGR5CB36RMPDPFC2Q.png?auth=46d097bbea59a1745105d99153f71efd6c074ba39be3f2b2e8667f5c2583d11c&width=767&smart=true\\\\https://fbi.cults3d.com/uploads/collection/shot_en/152/slide_dice_dice_tower_3d_printing_collection.jpg\\"
   },
   {
     "question": "Comment s'appelle le personnage principal du meilleur jeu de tous les temps ?",
-    "a": "MadelineB",
-    "b": "Celeste",
-    "c": "Théo",
-    "d": "Oshiro",
+    "answers": [
+      "Madeline",
+      "Celeste",
+      "Théo",
+      "Oshiro"
+    ],
+    "answer": "Madeline",
     "url": "https://img.itch.zone/aW1nLzEwMjQyNTgucG5n/original/kDcm5O.png",
-    "imageType": "HORIZONTAL"
+    "imageType": "HORIZONTAL",
+    "info": "info super pertinente\\https://upload.wikimedia.org/wikipedia/commons/0/0f/Celeste_box_art_full.png\\"
   },
   {
     "question": "Comment s'appelle le personnage principal du meilleur jeu de tous les temps ?",
-    "a": "MadelineC",
-    "b": "Celeste",
-    "c": "Théo",
-    "d": "Oshiro",
+    "answers": [
+      "Madeline",
+      "Celeste",
+      "Théo",
+      "Oshiro"
+    ],
+    "answer": "Madeline",
     "info": "info pas ouf sur la question"
   },
   {
     "question": "çu_ezrhyfçpzqe yhç_zeqp yheçz_iqoup gyhçz_qipohyg zieç iz ?",
-    "a": "Réponse A",
-    "b": "Réponse B",
-    "c": "Réponse C",
-    "d": "Réponse D",
+    "answers": [
+      "Madeline",
+      "Celeste",
+      "Théo",
+      "Oshiro"
+    ],
+    "answer": "Madeline",
     "url": "https://www.le-jardinier.fr/files/2016/07/entretien-passiflore.jpg",
     "imageType": "HORIZONTAL",
     "info": "chanterelle (champi) - passiflore"
   },
   {
     "question": "çu_ezrhyfçpzqe yhç_zeqp yheçz_iqoup gyhçz_qipohyg zieç iz ?",
-    "a": "Réponse A",
-    "b": "Réponse B",
-    "c": "Réponse C",
-    "d": "Réponse D",
+    "answers": [
+      "Madeline",
+      "Celeste",
+      "Théo",
+      "Oshiro"
+    ],
+    "answer": "Madeline",
     "url": "https://mapassionleslivres.wordpress.com/wp-content/uploads/2015/08/la-communautc3a9-de-l-anneau.jpg",
     "imageType": "HORIZONTAL",
     "info": "boromir"
   },
   {
     "question": "çu_ezrhyfçpzqe yhç_zeqp yheçz_iqoup gyhçz_qipohyg zieç iz ?",
-    "a": "Réponse A",
-    "b": "Réponse B",
-    "c": "Réponse C",
-    "d": "Réponse D",
+    "answers": [
+      "Madeline",
+      "Celeste",
+      "Théo",
+      "Oshiro"
+    ],
+    "answer": "Madeline",
     "url": "https://static.wikia.nocookie.net/lemondededisney/images/0/0f/Shenzi_Banzai_et_Ed.png/revision/latest?cb=20240704080636&path-prefix=fr",
     "imageType": "HORIZONTAL",
     "info": "Nuka = antagoniste dans Le Roi Lion 2, fils de Zira, tribu alliée de Scar"
   },
   {
     "question": "çu_ezrhyfçpzqe yhç_zeqp yheçz_iqoup gyhçz_qipohyg zieç iz ?",
-    "a": "Réponse A",
-    "b": "Réponse B",
-    "c": "Réponse C",
-    "d": "Réponse D",
+    "answers": [
+      "Madeline",
+      "Celeste",
+      "Théo",
+      "Oshiro"
+    ],
+    "answer": "Madeline",
     "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/ed/Australia_satellite_plane.jpg/1245px-Australia_satellite_plane.jpg",
     "imageType": "HORIZONTAL",
     "info": "Canberra - Sydney, Melbourne, Brisbane = + peuplées, Canberra = 7e, choisi milieu Syndey et Melbourne rivales pour capitale apres l’indépendance -> 1927 offi. Toutes a l’est. 500k contre 5 M"
   },
   {
     "question": "çu_ezrhyfçpzqe yhç_zeqp yheçz_iqoup gyhçz_qipohyg zieç iz ?",
-    "a": "Réponse A",
-    "b": "Réponse B",
-    "c": "Réponse C",
-    "d": "Réponse D",
+    "answers": [
+      "Madeline",
+      "Celeste",
+      "Théo",
+      "Oshiro"
+    ],
+    "answer": "Madeline",
     "url": "https://www.francetvinfo.fr/pictures/PgnpSwgn7ervQAHHFgRgYIPrNVw/fit-in/720x/2019/04/11/suisse_cors_record_-_cor_geant_2013.jpg",
     "imageType": "HORIZONTAL",
     "info": "Saxophone - cuivre = “fanfare”, lèvres. bois = son par lamelles de bois, anche ou biseau"
   },
   {
     "question": "çu_ezrhyfçpzqe yhç_zeqp yheçz_iqoup gyhçz_qipohyg zieç iz ?",
-    "a": "Réponse A",
-    "b": "Réponse B",
-    "c": "Réponse C",
-    "d": "Réponse D",
+    "answers": [
+      "Madeline",
+      "Celeste",
+      "Théo",
+      "Oshiro"
+    ],
+    "answer": "Madeline",
     "info": "Héraclès - Héro de la guerre de Troie. Demi-dieu, Zeus et Alcmène"
   },
   {
     "question": "çu_ezrhyfçpzqe yhç_zeqp yheçz_iqoup gyhçz_qipohyg zieç iz ?",
-    "a": "Réponse A",
-    "b": "Réponse B",
-    "c": "Réponse C",
-    "d": "Réponse D",
+    "answers": [
+      "Madeline",
+      "Celeste",
+      "Théo",
+      "Oshiro"
+    ],
+    "answer": "Madeline",
     "url": "https://upload.wikimedia.org/wikipedia/commons/3/37/Etoiles_streamer_Zack_en_roue_Libre_Janvier_2024.jpg",
     "imageType": "HORIZONTAL",
     "info": "naine jaune - puis Géante Rouge : H -> He (externe = OXY) puis naine blanche"
   },
   {
     "question": "çu_ezrhyfçpzqe yhç_zeqp yheçz_iqoup gyhçz_qipohyg zieç iz ?",
-    "a": "Réponse A",
-    "b": "Réponse B",
-    "c": "Réponse C",
-    "d": "Réponse D",
+    "answers": [
+      "Madeline",
+      "Celeste",
+      "Théo",
+      "Oshiro"
+    ],
+    "answer": "Madeline",
     "url": "https://stadion-actu.fr/wp-content/uploads/2022/07/Kevin-Mayer-champion-du-monde-decathlon-Eugene-2022-athletisme.jpg",
     "imageType": "HORIZONTAL",
     "info": "lancer de marteau - Kevin Mayer, record du monde 2018, 9126 pts. 3 lancers (poids, disque, javelot) 3 saut (hauteur, longueur, perche) 4 courses (100m, 400 m, 110 m haies, 1500 m)"
   },
   {
     "question": "çu_ezrhyfçpzqe yhç_zeqp yheçz_iqoup gyhçz_qipohyg zieç iz ?",
-    "a": "Réponse A",
-    "b": "Réponse B",
-    "c": "Réponse C",
-    "d": "Réponse D",
+    "answers": [
+      "Madeline",
+      "Celeste",
+      "Théo",
+      "Oshiro"
+    ],
+    "answer": "Madeline",
     "url": "https://static.wikia.nocookie.net/game-of-thrones-le-trone-de-fer/images/8/80/Maison_Stark.png/revision/latest/scale-to-width-down/1000?cb=20160713113258&path-prefix=fr",
     "imageType": "HORIZONTAL",
     "info": "les Lannister"
   },
   {
     "question": "çu_ezrhyfçpzqe yhç_zeqp yheçz_iqoup gyhçz_qipohyg zieç iz ?",
-    "a": "Réponse A",
-    "b": "Réponse B",
-    "c": "Réponse C",
-    "d": "Réponse D",
+    "answers": [
+      "Madeline",
+      "Celeste",
+      "Théo",
+      "Oshiro"
+    ],
+    "answer": "Madeline",
     "url": "https://assets.nintendo.com/image/upload/ar_16:9,c_lpad,w_1240/b_white/f_auto/q_auto/ncom/software/switch/70010000006442/691ba3e0801180a9864cc8a7694b6f98097f9d9799bc7e3dc6db92f086759252",
     "imageType": "HORIZONTAL",
     "info": "BG3"
   },
   {
     "question": "çu_ezrhyfçpzqe yhç_zeqp yheçz_iqoup gyhçz_qipohyg zieç iz ?",
-    "a": "Réponse A",
-    "b": "Réponse B",
-    "c": "Réponse C",
-    "d": "Réponse D",
+    "answers": [
+      "Madeline",
+      "Celeste",
+      "Théo",
+      "Oshiro"
+    ],
+    "answer": "Madeline",
     "url": "https://media.ouest-france.fr/v1/pictures/MjAyMjA0NDVmYzFjOWY1MWFlN2Q0ZDBiOTEwZDY4ODBkN2MwOGE?width=1260&height=708&focuspoint=50%2C25&cropresize=1&client_id=bpeditorial&sign=c048b9cc2472140ac047ae2e312eac16f8e6c05ddf7d82aec6b7b8e46e299c8d",
     "imageType": "HORIZONTAL",
     "info": "Worms - 2e édition sans Woms apres 2023 - Lockness06 doublé"
   },
   {
     "question": "çu_ezrhyfçpzqe yhç_zeqp yheçz_iqoup gyhçz_qipohyg zieç iz ?",
-    "a": "Réponse A",
-    "b": "Réponse B",
-    "c": "Réponse C",
-    "d": "Réponse D",
+    "answers": [
+      "Madeline",
+      "Celeste",
+      "Théo",
+      "Oshiro"
+    ],
+    "answer": "Madeline",
     "info": "Gui"
   },
   {
     "question": "çu_ezrhyfçpzqe yhç_zeqp yheçz_iqoup gyhçz_qipohyg zieç iz ?",
-    "a": "Réponse A",
-    "b": "Réponse B",
-    "c": "Réponse C",
-    "d": "Réponse D",
+    "answers": [
+      "Madeline",
+      "Celeste",
+      "Théo",
+      "Oshiro"
+    ],
+    "answer": "Madeline",
     "url": "https://charlesetava.com/wp-content/uploads/2021/12/chocolat-chaud-charles-et-ava.jpg",
     "imageType": "VERTICAL",
     "info": "le lait de poule"
   },
   {
     "question": "çu_ezrhyfçpzqe yhç_zeqp yheçz_iqoup gyhçz_qipohyg zieç iz ?",
-    "a": "Réponse A",
-    "b": "Réponse B",
-    "c": "Réponse C",
-    "d": "Réponse D",
+    "answers": [
+      "Madeline",
+      "Celeste",
+      "Théo",
+      "Oshiro"
+    ],
+    "answer": "Madeline",
     "url": "https://www.decolia.fr/306-large_default/sticker-lulu-la-pieuvre.jpg",
     "imageType": "HORIZONTAL",
     "info": "3 - et 9 cervaux"
   },
   {
     "question": "çu_ezrhyfçpzqe yhç_zeqp yheçz_iqoup gyhçz_qipohyg zieç iz ?",
-    "a": "Réponse A",
-    "b": "Réponse B",
-    "c": "Réponse C",
-    "d": "Réponse D",
+    "answers": [
+      "Madeline",
+      "Celeste",
+      "Théo",
+      "Oshiro"
+    ],
+    "answer": "Madeline",
     "url": "https://histoire-image.org/sites/default/files/2024-02/picasso-guernica.jpg",
     "imageType": "HORIZONTAL",
     "info": "Guernica - Picasso / la Cène = de vinci / la nuit étoilé = van gogh / impression soleil levant = monet"
   },
   {
     "question": "çu_ezrhyfçpzqe yhç_zeqp yheçz_iqoup gyhçz_qipohyg zieç iz ?",
-    "a": "Réponse A",
-    "b": "Réponse B",
-    "c": "Réponse C",
-    "d": "Réponse D",
+    "answers": [
+      "Madeline",
+      "Celeste",
+      "Théo",
+      "Oshiro"
+    ],
+    "answer": "Madeline",
     "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/83/Papageno.jpg/330px-Papageno.jpg",
     "imageType": "VERTICAL",
     "info": "Mozart - opéra. Papageno"
   },
   {
     "question": "çu_ezrhyfçpzqe yhç_zeqp yheçz_iqoup gyhçz_qipohyg zieç iz ?",
-    "a": "Réponse A",
-    "b": "Réponse B",
-    "c": "Réponse C",
-    "d": "Réponse D",
+    "answers": [
+      "Madeline",
+      "Celeste",
+      "Théo",
+      "Oshiro"
+    ],
+    "answer": "Madeline",
     "info": "ONU - SDN 19-49 / OTAN 1991 / UE : 1957 Rome, 1993 Masstricht, 2009 Lisbonne "
   }
 ]

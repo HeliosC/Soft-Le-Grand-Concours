@@ -51,7 +51,8 @@ import quizlegrandconcours.composeapp.generated.resources.Res
 fun PodiumPlayer(
     modifier: Modifier,
     player: PlayerInfoAPI,
-    points: Int
+    points: Int,
+    isSpeaking: Boolean
 ) {
     val fontPodium = FontFamily(org.jetbrains.compose.resources.Font(Res.font.BD_Cartoon_Shout2))
 
@@ -61,7 +62,11 @@ fun PodiumPlayer(
                 modifier = Modifier
                     .size(115.dp)
                     .clip(CircleShape)
-                    .border(3.dp, DeskState.IDLE.color, CircleShape)
+                    .border(
+                        width = if (isSpeaking) 8.dp else 3.dp,
+                        color = if (isSpeaking) Color.Green else DeskState.IDLE.color,
+                        shape = CircleShape
+                    )
                     .background(Color.White),
                 contentScale = ContentScale.Crop,
                 model = player.avatarURL,

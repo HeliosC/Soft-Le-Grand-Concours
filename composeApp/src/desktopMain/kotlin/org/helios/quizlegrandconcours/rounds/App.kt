@@ -45,13 +45,9 @@ import org.helios.quizlegrandconcours.component.OnScoreChangeOnDesk
 import org.helios.quizlegrandconcours.component.answerModifier
 import org.helios.quizlegrandconcours.component.deskModifier
 import org.helios.quizlegrandconcours.icons.getQuestion
-import org.helios.quizlegrandconcours.model.QuestionM1Data
-import org.helios.quizlegrandconcours.model.QuestionImageType
-import org.helios.quizlegrandconcours.model.QuizQuestionState
-import org.helios.quizlegrandconcours.model.RoundGameState
-import org.helios.quizlegrandconcours.model.TimerStateM3
+import org.helios.quizlegrandconcours.model.*
+import org.helios.quizlegrandconcours.util.ListUtil.splitIndexed
 import org.helios.quizlegrandconcours.util.repeatElementHorizontally
-import org.helios.quizlegrandconcours.util.verticalGrid2Layers
 import org.helios.quizlegrandconcours.util.verticalGrid3Layers
 import org.jetbrains.compose.ui.tooling.preview.Preview
 import quizlegrandconcours.composeapp.generated.resources.Raleway_Bold
@@ -59,6 +55,12 @@ import quizlegrandconcours.composeapp.generated.resources.Res
 import quizlegrandconcours.composeapp.generated.resources.fond
 
 const val RATIO_TO_1080 = 1.33f
+
+object ConstQCM {
+    object Sound {
+        const val COUNTDOWN = "files/sound/QCM_question_countdown.wav"
+    }
+}
 
 @Composable
 @Preview
@@ -75,12 +77,13 @@ fun App(
     roundState: RoundGameState,
     iChangeUsername: IChangeUserName,
     isPreviousQuestionDisplayed: Boolean,
+    tieBreakData: TieBreakData,
+    playerVoiceState : List<Boolean>,
     deskButtonHeight: MutableState<Int>,
     deskHeightUpdate: Boolean
 ) {
     var isTransitioning by remember { mutableStateOf(false) }
     isTransitioning = state.value != QuizQuestionState.SCORES && state.value != QuizQuestionState.PLAYER_ANSWERS_DISPLAYED || isPreviousQuestionDisplayed
-    println("isTransitioning $isTransitioning")
 
     val onScoreChangeOnDesk = object : OnScoreChangeOnDesk {
         override fun onScoreDecrease(id: Int) {
@@ -184,49 +187,19 @@ fun App(
                                     iChangeUsername = iChangeUsername,
                                     deskButtonHeight = deskButtonHeight,
                                     deskHeightUpdate = deskHeightUpdate,
-                                    withBuzzer = roundState == RoundGameState.M2,
+                                    withBuzzer = (tieBreakData.isTieBreakOn && nDesk in tieBreakData.players) || roundState == RoundGameState.M2,
                                     isOnePlayerBuzzing = desksState.any { it.isBuzzing() },
-                                    hasBuzzersRemaining = desksState[nDesk].hasBuzzersRemaining(roundState)
+                                    hasBuzzersRemaining = desksState[nDesk].hasBuzzersRemaining(roundState, tieBreakData, nDesk),
+                                    isSpeaking = playerVoiceState[nDesk]
                                 )
                             }
                         }
 
-                        /*val deskOnLine1 = 6
-                        val deskOnLine2 = 5
-                        val maxDeskOnLine = 7
-
-                        verticalGrid2Layers(0, roundState == RoundGameState.M2) {
-                            repeatElementHorizontally(deskOnLine1, maxDeskOnLine) { index ->
-                                getDesk(index)
-                            }
-                        }
-
-                        verticalGrid2Layers(1, roundState == RoundGameState.M2) {
-                            repeatElementHorizontally(deskOnLine2, maxDeskOnLine) { index ->
-                                getDesk(index + deskOnLine1)
-                            }
-                        }*/
-
-                        val deskOnLine1 = 5
-                        val deskOnLine2 = 4
-                        val deskOnLine3 = 3
-                        val maxDeskOnLine = 6
-
-                        verticalGrid3Layers(0, roundState == RoundGameState.M2) {
-                            repeatElementHorizontally(deskOnLine1, maxDeskOnLine) { index ->
-                                getDesk(index)
-                            }
-                        }
-
-                        verticalGrid3Layers(1, roundState == RoundGameState.M2) {
-                            repeatElementHorizontally(deskOnLine2, maxDeskOnLine) { index ->
-                                getDesk(index + deskOnLine1)
-                            }
-                        }
-
-                        verticalGrid3Layers(2, roundState == RoundGameState.M2) {
-                            repeatElementHorizontally(deskOnLine3, maxDeskOnLine) { index ->
-                                getDesk(index + deskOnLine1 + deskOnLine2)
+                        players.splitIndexed(*RoundGameState.M1.playerRows).forEachIndexed { rowIndex, playersRow ->
+                            verticalGrid3Layers(rowIndex, roundState == RoundGameState.M2) {
+                                repeatElementHorizontally(playersRow.size, RoundGameState.M1.playerRows.max()) { indexInRow ->
+                                    getDesk(playersRow[indexInRow].index)
+                                }
                             }
                         }
 

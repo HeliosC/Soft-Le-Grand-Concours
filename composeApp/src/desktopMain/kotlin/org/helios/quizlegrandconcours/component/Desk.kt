@@ -21,7 +21,6 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.input.pointer.PointerButton
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.TextStyle
@@ -36,6 +35,8 @@ import org.helios.quizlegrandconcours.icons.getPupitreBuzzerSvg
 import org.helios.quizlegrandconcours.icons.getPupitreSvg
 import org.helios.quizlegrandconcours.model.QuizQuestionState
 import org.helios.quizlegrandconcours.model.RoundGameState
+import org.helios.quizlegrandconcours.model.TieBreakData
+import org.helios.quizlegrandconcours.rounds.FinalConst
 import org.helios.quizlegrandconcours.util.ColorUtil
 import org.jetbrains.compose.resources.InternalResourceApi
 import quizlegrandconcours.composeapp.generated.resources.BD_Cartoon_Shout
@@ -67,14 +68,13 @@ fun Desk(
     deskHeightUpdate: Boolean = false,
     withBuzzer: Boolean = false,
     isOnePlayerBuzzing: Boolean = false,
-    hasBuzzersRemaining: Boolean = true
+    hasBuzzersRemaining: Boolean = true,
+    isSpeaking: Boolean,
+    customScreen: @Composable() (BoxScope.() -> Unit)? = null
 ) {
     val fontName = FontFamily(org.jetbrains.compose.resources.Font(Res.font.Raleway_Bold))
     val fontScore = FontFamily(org.jetbrains.compose.resources.Font(Res.font.BD_Cartoon_Shout))
 
-    if (player?.nickname == "Helios1") {
-        println("DESK HELIOS $deskState")
-    }
     //val painter = rememberVectorPainter(PupitreSvg)
 
     //var deskState by remember { mutableStateOf(DeskState.IDLE) } //Todo: handle higher?
@@ -230,14 +230,10 @@ fun Desk(
                     ) {
                         val focusManager = LocalFocusManager.current
 
-                        //println("player?.nickname ${player?.nickname}")
-
                         //var playerName by remember { mutableStateOf("") }
                         //if (playerName == "" && player?.nickname != null) {
                         //    playerName = player.nickname//.uppercase()
                         //}
-
-                        //println("playerName $playerName")
 
 
                         Box(Modifier.weight(1.5f)) {  }
@@ -248,14 +244,18 @@ fun Desk(
                             //Box(Modifier.weight(93.79f))
 
                             Box(Modifier.weight(80.8f * 2).fillMaxSize().border(color = Color.Transparent, width = 1.dp)
-                                .border(3.dp, Color.White, CircleShape)
+                                .border(
+                                    width = if (isSpeaking) 8.dp else 3.dp,
+                                    color = if (isSpeaking) Color.Green else Color.White,
+                                    shape = CircleShape
+                                )
                                 .padding(1.5.dp)
                             ) {
                                 AsyncImage(
                                     modifier = Modifier
                                         .wrapContentHeight(Alignment.CenterVertically)
                                         .clip(CircleShape)
-                                        .background(Color.Black),
+                                        .background(if (isSpeaking) Color.Green else Color.Black),
                                         //.border(3.dp, Color.White, CircleShape),
                                     model = player?.avatarURL,
                                     contentDescription = "Player avatar",
@@ -310,40 +310,47 @@ fun Desk(
                             }*/
                         }
 
-                        Button(
-                            modifier = Modifier
-                                .weight(/*if (withBuzzer) 157.89f else */165.36f) //533.95-376.06 //buzz = 157.89 // no =  165,36
-                                .background(color = Color.Transparent)
-                                .onClick(
-                                    matcher = PointerMatcher.mouse(PointerButton.Secondary),
+                        Box(Modifier.weight(165.36f)) {
+                            if (customScreen != null) {
+                                this.customScreen()
+                            } else {
+                                Button(
+                                    modifier = Modifier
+                                        .fillMaxSize()
+                                        //.weight(/*if (withBuzzer) 157.89f else */165.36f) //533.95-376.06 //buzz = 157.89 // no =  165,36
+                                        .background(color = Color.Transparent)
+                                        .onClick(
+                                            matcher = PointerMatcher.mouse(PointerButton.Secondary),
+                                            onClick = {
+                                                onScoreChangedOnDesk.onScoreDecrease(id)
+                                            }
+                                        ).padding(top = 0.dp),
+                                    colors = ButtonDefaults.textButtonColors(Color.Transparent),
+                                    elevation = null,
                                     onClick = {
-                                        onScoreChangedOnDesk.onScoreDecrease(id)
+                                        onScoreChangedOnDesk.onScoreIncrease(id)
                                     }
-                                ).padding(top = 0.dp),
-                            colors = ButtonDefaults.textButtonColors(Color.Transparent),
-                            elevation = null,
-                            onClick = {
-                                onScoreChangedOnDesk.onScoreIncrease(id)
-                            }
-                        ) {
-                            Column(Modifier.onGloballyPositioned {
-                                if (deskHeightUpdate)
-                                    deskButtonHeight.value = it.size.height
-                            }) {
-                                Box(Modifier.weight(0.15f))
+                                ) {
+                                    Column(Modifier.onGloballyPositioned {
+                                        if (deskHeightUpdate)
+                                            deskButtonHeight.value = it.size.height
+                                    }) {
+                                        Box(Modifier.weight(0.15f))
 
-                                Text(
-                                    modifier = Modifier.weight(0.85f).background(color = Color.Transparent), //.scale(buttonHeight / 69f),
-                                    text = (if (gameState == QuizQuestionState.PLAYER_ANSWERS_DISPLAYED || gameState == QuizQuestionState.CORRECT_ANSWER_DISPLAYED) {
-                                        answer ?: ""
-                                    } else {
-                                        score
-                                    }).toString(),
-                                    color = Color.Black,
-                                    fontSize = TextUnit(45f * deskButtonHeight.value / 69, TextUnitType.Sp), //69 = calibration for 1080p in M1
-                                    fontFamily = fontScore,
-                                    textAlign = TextAlign.Center
-                                )
+                                        Text(
+                                            modifier = Modifier.weight(0.85f).background(color = Color.Transparent), //.scale(buttonHeight / 69f),
+                                            text = (if (gameState == QuizQuestionState.PLAYER_ANSWERS_DISPLAYED || gameState == QuizQuestionState.CORRECT_ANSWER_DISPLAYED) {
+                                                answer ?: ""
+                                            } else {
+                                                score
+                                            }).toString(),
+                                            color = Color.Black,
+                                            fontSize = TextUnit(45f * deskButtonHeight.value / 69, TextUnitType.Sp), //69 = calibration for 1080p in M1
+                                            fontFamily = fontScore,
+                                            textAlign = TextAlign.Center
+                                        )
+                                    }
+                                }
                             }
                         }
 
@@ -393,32 +400,46 @@ enum class DeskState(
     CORRECT_ANSWER(Color(0xFF00CE7A)),
     WRONG_ANSWER(Color(0xFFB70009)),
 
+    NOT_PLAYING(IDLE.color, WRONG_ANSWER.color, blackTint = 0.2f),
+    LOCKED(IDLE.color, WRONG_ANSWER.color, blackTint = 0.4f),
+
     ELIMINATED(IDLE.color, WRONG_ANSWER.color, blackTint = 0.6f),
 
     FIRST_BUZZING(IDLE.color, CORRECT_ANSWER.color),
     FIRST_BUZZ_USED(IDLE.color, Color(0xFFFF9700)),
-    SECOND_BUZZING(IDLE.color, Color(0xFFFFBE57)),
+    LAST_BUZZING(IDLE.color, Color(0xFFFFBE57)),
     ALL_BUZZ_USED(IDLE.color, WRONG_ANSWER.color, blackTint = 0.2f);
 
     val colorWithFilter = ColorUtil.applyBlackFilter(color, blackTint)
     val buzzColorWithFilter = ColorUtil.applyBlackFilter(buzzedColor, blackTintBuzzer)
 
     fun isBuzzing() = when(this) {
-        FIRST_BUZZING, SECOND_BUZZING -> true
-        IDLE, CORRECT_ANSWER, WRONG_ANSWER, ELIMINATED, FIRST_BUZZ_USED, ALL_BUZZ_USED -> false
+        FIRST_BUZZING, LAST_BUZZING -> true
+        IDLE, CORRECT_ANSWER, WRONG_ANSWER, NOT_PLAYING, LOCKED, ELIMINATED, FIRST_BUZZ_USED, ALL_BUZZ_USED -> false
     }
 
     fun isLastBuzzing(state: RoundGameState) =
         state == RoundGameState.M2 && this == FIRST_BUZZING ||
-                state == RoundGameState.FINAL && this == SECOND_BUZZING
+                state == RoundGameState.FINAL && this == LAST_BUZZING
 
     fun hasBuzzersRemaining(state: RoundGameState) =
-        state == RoundGameState.M2 && this in listOf(IDLE) ||
-                state == RoundGameState.FINAL && this in listOf(IDLE, FIRST_BUZZING, FIRST_BUZZ_USED)
+        when(state) {
+            RoundGameState.M2 -> this in listOf(IDLE)
+            RoundGameState.FINAL -> (this == IDLE || (FinalConst.MAX_BUZZER_PER_PLAYER > 1 && this in listOf(IDLE, FIRST_BUZZING, FIRST_BUZZ_USED)))
+
+            RoundGameState.Home,RoundGameState.M1, RoundGameState.THE_FLOOR, RoundGameState.MINUTE, RoundGameState.M3, RoundGameState.PODIUM -> false
+        }
+
+    fun hasBuzzersRemaining(state: RoundGameState, tieBreakData: TieBreakData, playerId: Int) =
+        if (tieBreakData.isTieBreakOn) {
+            playerId in tieBreakData.players && this in listOf(IDLE)
+        } else {
+            hasBuzzersRemaining(state)
+        }
 
     fun isInABuzzingOrientedState() = when(this) {
-        FIRST_BUZZING, SECOND_BUZZING, FIRST_BUZZ_USED, ALL_BUZZ_USED -> true
-        IDLE, CORRECT_ANSWER, WRONG_ANSWER, ELIMINATED -> false
+        FIRST_BUZZING, LAST_BUZZING, FIRST_BUZZ_USED, ALL_BUZZ_USED -> true
+        IDLE, CORRECT_ANSWER, WRONG_ANSWER, NOT_PLAYING, LOCKED, ELIMINATED -> false
     }
 }
 

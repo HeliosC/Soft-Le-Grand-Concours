@@ -14,6 +14,8 @@ kotlin {
         val desktopMain by getting
         
         commonMain.dependencies {
+            //val composeBom = project.dependencies.platform("androidx.compose:compose-bom:2025.10.01")
+            implementation(project.dependencies.platform(libs.androidx.compose.bom))
 
             implementation(compose.runtime)
             implementation(compose.foundation)
@@ -39,6 +41,11 @@ kotlin {
 
             implementation(libs.korau)
 
+            implementation(libs.ktor.server.core)
+            implementation(libs.ktor.server.netty)
+            implementation(libs.ktor.server.core)
+            implementation(libs.ktor.server.config.yaml)
+            implementation(libs.ktor.server.content.negotiation)
         }
         desktopMain.dependencies {
             implementation(compose.desktop.currentOs)
@@ -57,7 +64,7 @@ compose.desktop {
         mainClass = "org.helios.quizlegrandconcours.MainKt"
 
         nativeDistributions {
-            targetFormats(TargetFormat.Exe)
+            targetFormats(TargetFormat.Msi, TargetFormat.Exe)
             packageName = "org.helios.quizlegrandconcours"
             packageVersion = "1.0.0"
         }

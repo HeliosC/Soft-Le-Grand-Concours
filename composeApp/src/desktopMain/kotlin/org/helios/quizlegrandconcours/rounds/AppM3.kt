@@ -32,9 +32,6 @@ import androidx.compose.ui.unit.TextUnitType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.WindowState
 import androidx.compose.ui.zIndex
-import korlibs.audio.sound.playAndWait
-import korlibs.audio.sound.readAudioStream
-import korlibs.io.file.std.toVfs
 import kotlinx.coroutines.launch
 import org.helios.quizlegrandconcours.IAdminAction
 import org.helios.quizlegrandconcours.IChangeUserName
@@ -48,19 +45,22 @@ import org.helios.quizlegrandconcours.component.ThemeButton
 import org.helios.quizlegrandconcours.component.ThemeStatus
 import org.helios.quizlegrandconcours.component.deskModifier
 import org.helios.quizlegrandconcours.icons.getQuestionM3
-import org.helios.quizlegrandconcours.model.IQuestionData
-import org.helios.quizlegrandconcours.model.QuizQuestionState
-import org.helios.quizlegrandconcours.model.ThemeWithQuestionsData
-import org.helios.quizlegrandconcours.model.TimerStateM3
+import org.helios.quizlegrandconcours.model.*
+import org.helios.quizlegrandconcours.util.SoundPlayer
 import org.helios.quizlegrandconcours.util.repeatElementHorizontally
 import org.jetbrains.compose.ui.tooling.preview.Preview
 import quizlegrandconcours.composeapp.generated.resources.Raleway_Bold
 import quizlegrandconcours.composeapp.generated.resources.Res
-import java.io.File
 
 enum class StateM3 {
     OVERVIEW,
     QUESTIONS
+}
+
+object ConstM3 {
+    object Sound {
+        const val END_TIMER = "files/sound/m3_end_timer.wav"
+    }
 }
 
 //const val RATIO_TO_1080 = 1.33f
@@ -77,18 +77,20 @@ fun AppM3(
     mainWindowState: WindowState,
     stateM3: StateM3,
     currentPlayerM3: Int,
+    tieBreakData: TieBreakData,
+    playerVoiceState : List<Boolean>,
     deskButtonHeight: MutableState<Int>,
     deskHeightUpdate: Boolean,
     currentQuestionOfRound: IQuestionData?
 ) {
-    val soundEndTimerM3 by remember { mutableStateOf(File("src/commonMain/composeResources/files/m3_end_timer.mp3").toVfs()) }
+    val soundPlayer = remember { SoundPlayer() }
     val coroutineScope = rememberCoroutineScope()
 
     var currentTheme by remember { mutableStateOf<Int?>(null) }
     themes.singleOrNull { it.status == ThemeStatus.SELECTED }?.let {
         currentTheme = themes.indexOf(it)
     }
-    println("WINDOWS STAAAAAATE ${mainWindowState.size.height}")
+
     val onScoreChangeOnDesk = object : OnScoreChangeOnDesk {
         override fun onScoreDecrease(id: Int) {
             adminAction.decreasePlayerScoreM3(id)
@@ -99,12 +101,20 @@ fun AppM3(
         }
     }
 
+    val baseDeskRowWeight = 0.38f // pour 5 joueurs
+    val deskWeightOffset = 0.08f //pour 8 joueurs plutot que 5
+    val deskWeightRatio = baseDeskRowWeight/(baseDeskRowWeight - deskWeightOffset)
+
+    //essai pour plus de joueurs
+    val xOffsetByDeskNumber = 0.12f*(deskWeightRatio-1)
+    val yOffsetByDeskNumber = 0.01f*(deskWeightRatio-1)
+
     MaterialTheme {
         Box(Modifier.fillMaxSize().background(Color.Transparent).padding(horizontal = 16.dp)) {
-            val themeOffsetsX = (0..2).map {
+            val themeOffsetsX = (0 until (themes.size/2)).map {
                 val anim by animateFloatAsState(
                     targetValue = if (stateM3 == StateM3.QUESTIONS)
-                        mainWindowState.size.width.value * (0.67f - it * 0.88f / 3f) //old = 0.48f - it * 0.88f / 3f
+                        mainWindowState.size.width.value * (0.67f - it * 0.88f / (themes.size/2) + xOffsetByDeskNumber) //old = 0.48f - it * 0.88f / 3f
                     else
                         0f,
                     animationSpec = tween(durationMillis = 1000, easing = LinearEasing)
@@ -124,7 +134,7 @@ fun AppM3(
             }
 
             val themeScaleAnim by animateFloatAsState(
-                targetValue = if (stateM3 == StateM3.QUESTIONS) 0.85f else 1f, //old = 1.4f
+                targetValue = if (stateM3 == StateM3.QUESTIONS) 0.85f * (themes.size/2/3) else 1f, //old = 1.4f
                 animationSpec = tween(durationMillis = 1000, easing = LinearEasing)
             )
 
@@ -133,10 +143,10 @@ fun AppM3(
                 animationSpec = tween(durationMillis = 1000, easing = LinearEasing)
             )
 
-            val deskOffsetsX = (0..4).map {
+            val deskOffsetsX = players.indices.map {
                 val anim by animateFloatAsState(
                     targetValue = if (stateM3 == StateM3.QUESTIONS)
-                        mainWindowState.size.width.value * (-0.01f - it * 0.88f / 5) //old 0.13f - it * 0.88f / 5
+                        mainWindowState.size.width.value * (-0.01f - it * 0.88f / players.size + xOffsetByDeskNumber) //                       old 0.13f - it * 0.88f / 5
                     else
                         0f,
                     animationSpec = tween(durationMillis = 1000, easing = LinearEasing)
@@ -144,10 +154,10 @@ fun AppM3(
                 anim
             }
 
-            val deskOffsetsY = (0..4).map {
+            val deskOffsetsY = players.indices.map {
                 val anim by animateFloatAsState(
                     targetValue = if (stateM3 == StateM3.QUESTIONS)
-                        mainWindowState.size.height.value * -0.14f //old = -0.17f
+                        mainWindowState.size.height.value * (-0.14f + yOffsetByDeskNumber) //old = -0.17f
                     else
                         0f,
                     animationSpec = tween(durationMillis = 1000, easing = LinearEasing)
@@ -156,7 +166,7 @@ fun AppM3(
             }
 
             val deskScaleAnim by animateFloatAsState(
-                targetValue = if (stateM3 == StateM3.QUESTIONS) 1.3f else 1f, //old 1.6f
+                targetValue = if (stateM3 == StateM3.QUESTIONS) 1.3f * deskWeightRatio else 1f, //old 1.6f
                 animationSpec = tween(durationMillis = 1000, easing = LinearEasing)
             )
 
@@ -168,11 +178,11 @@ fun AppM3(
                 scale = 1.10f //old = 0.60f
             ) {
                 coroutineScope.launch {
-                    soundEndTimerM3.readAudioStream().playAndWait()
+                    soundPlayer.getClip(ConstM3.Sound.END_TIMER).start()
                 }
             }
 
-            //Question
+            //Questions
             Row(Modifier.aspectRatio(909.98f / 174.73f)
                 .offset(
                     y = mainWindowState.size.height * 0.685f
@@ -227,33 +237,40 @@ fun AppM3(
                 Box(Modifier.weight(yPadding))
             }
 
+            //Overview
             Column(Modifier.fillMaxSize()) {
                 Box(Modifier.weight(0.27f))
-                Box(Modifier.weight(0.26f).fillMaxSize().border(1.dp, Color.Transparent).zIndex(1f)) {
-                    Column(Modifier.border(1.dp, Color.Transparent).fillMaxWidth(0.9f).align(Alignment.Center)) {
-                        val getThemeCompose: @Composable RowScope.(
-                            theme: ThemeWithQuestionsData, id:  Int, row: Int, column: Int) -> Unit = { theme, id, row, column ->
-                            val offset = if (id == currentTheme) {
-                                DpOffset(
-                                    themeOffsetsX[column].dp,
-                                    themeOffsetsY[row].dp
-                                )
-                            } else {
-                                DpOffset(0.dp, 0.dp)
-                            }
 
-                            ThemeButton(theme, themes, adminAction,
-                                Modifier
-                                    .offset(offset.x, offset.y)
-                                    .scale(if (id == currentTheme) themeScaleAnim else 1f)
-                                    .alpha(if (id == currentTheme) 1f else fadeAnim)
-                                    .zIndex(if (id == currentTheme) 1f else 0f)
+                //theme
+                Box(Modifier.weight(0.26f).fillMaxSize().border(1.dp, Color.Transparent).zIndex(1f)) {
+                    val getThemeCompose: @Composable RowScope.(theme: ThemeWithQuestionsData, id:  Int, row: Int, column: Int) -> Unit = { theme, id, row, column ->
+                        val offset = if (id == currentTheme) {
+                            DpOffset(
+                                themeOffsetsX[column].dp,
+                                themeOffsetsY[row].dp
                             )
+                        } else {
+                            DpOffset(0.dp, 0.dp)
                         }
+
+                        ThemeButton(
+                            theme = theme,
+                            onClick = { adminAction.selectTheme(themes.indexOf(theme)) },
+                            modifier = Modifier
+                                .weight(1f)
+                                .align(Alignment.CenterVertically).border(1.dp, Color.Transparent)
+                                .offset(offset.x, offset.y)
+                                .scale(if (id == currentTheme) themeScaleAnim else 1f)
+                                .alpha(if (id == currentTheme) 1f else fadeAnim)
+                                .zIndex(if (id == currentTheme) 1f else 0f)
+                        )
+                    }
+
+                    Column(Modifier.border(1.dp, Color.Transparent).fillMaxWidth(0.9f).align(Alignment.Center).alpha(1f)) {
 
                         val bottomRowHeight = 0.43f
                         Row(Modifier.weight(bottomRowHeight).border(1.dp, Color.Transparent)
-                            .zIndex(if ((currentTheme ?: 0) < 3) 1f else 0f)) {
+                            .zIndex(if ((currentTheme ?: 0) < themes.size/2) 1f else 0f)) {
                             for ((i, theme) in themes.subList(0, themes.size/2).withIndex()) {
                                 getThemeCompose(theme, i, 0, i)
                             }
@@ -262,16 +279,18 @@ fun AppM3(
                         Box(Modifier.weight(1f - 2 * bottomRowHeight))
 
                         Row(Modifier.weight(bottomRowHeight).border(1.dp, Color.Transparent)
-                            .zIndex(if ((currentTheme ?: 0) >= 3) 1f else 0f)) {
+                            .zIndex(if ((currentTheme ?: 0) >= themes.size/2) 1f else 0f)) {
                             for ((i, theme) in themes.subList(themes.size/2, themes.size).withIndex()) {
-                                getThemeCompose(theme, i + 3, 1, i)
+                                getThemeCompose(theme, i + themes.size/2, 1, i)
                             }
                         }
                     }
                 }
-                Box(Modifier.weight(0.07f))
 
-                Row(Modifier.weight(0.38f).fillMaxSize().zIndex(0f)) {
+                Box(Modifier.weight(0.05f + deskWeightOffset/2))
+
+                //desks
+                Row(Modifier.weight(baseDeskRowWeight - deskWeightOffset).fillMaxSize().zIndex(0f)) {
                     val getDesk: @Composable RowScope.(nDesk: Int) -> Unit = { nDesk ->
                         if (nDesk <= players.lastIndex) {
                             val id = players[nDesk].first
@@ -300,23 +319,26 @@ fun AppM3(
                                 deskState = desksState[id],
                                 iChangeUsername = iChangeUsername,
                                 deskButtonHeight = deskButtonHeight,
-                                deskHeightUpdate = deskHeightUpdate
+                                deskHeightUpdate = deskHeightUpdate,
+                                withBuzzer = tieBreakData.isTieBreakOn && id in tieBreakData.players,
+                                isOnePlayerBuzzing = desksState.any { it.isBuzzing() },
+                                hasBuzzersRemaining = desksState[nDesk].hasBuzzersRemaining(RoundGameState.M3, tieBreakData, id),
+                                isSpeaking = playerVoiceState[nDesk]
                             )
                         }
                     }
 
-                    val horizontalOffset = 0.05f
+                    val horizontalOffset = 0.005f
                     Box(Modifier.weight(horizontalOffset))
                     Row(Modifier.weight(1f - 2 * horizontalOffset).border(1.dp, Color.Transparent)) {
-                        repeatElementHorizontally(5, 5) { index ->
+                        repeatElementHorizontally(players.size, players.size) { index ->
                             getDesk(index)
                         }
                     }
                     Box(Modifier.weight(horizontalOffset))
                 }
-                Box(Modifier.weight(0.02f))
+                Box(Modifier.weight(0.04f + deskWeightOffset/2))
             }
         }
     }
 }
-

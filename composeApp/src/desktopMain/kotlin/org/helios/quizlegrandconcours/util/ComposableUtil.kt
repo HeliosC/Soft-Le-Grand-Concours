@@ -2,11 +2,7 @@ package org.helios.quizlegrandconcours.util
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -41,7 +37,7 @@ fun verticalPercentageOffset(offset: Float, element: @Composable RowScope.() -> 
 }
 
 @Composable
-fun verticalGrid3Layers(position: Int, withBuzzer: Boolean = false, element: @Composable RowScope.() -> Unit) {
+fun BoxScope.verticalGrid3Layers(position: Int, withBuzzer: Boolean = false, element: @Composable RowScope.() -> Unit) {
     Box(Modifier.fillMaxSize()) {
         Column {
             val withBuzzerOffset = if (withBuzzer) 0.02f else 0f
@@ -64,24 +60,23 @@ fun verticalGrid3Layers(position: Int, withBuzzer: Boolean = false, element: @Co
 }
 
 @Composable
-fun verticalGrid2Layers(position: Int, withBuzzer: Boolean = false, element: @Composable RowScope.() -> Unit) {
-    Box(Modifier.fillMaxSize()) {
-        Column {
-            val withBuzzerOffset = if (withBuzzer) 0.02f else 0f
+fun BoxScope.verticalGrid2Layers(
+    position: Int,
+    withBuzzer: Boolean = false,
+    elementWeight: Float = 0.45f,
+    offset: Float = 0.5f,
+    element: @Composable RowScope.() -> Unit
+) {
+    val withBuzzerOffset = if (withBuzzer) 0.02f else 0f
 
-            val elementWeight = 0.45f
-            val offset = 0.5f
+    Column {
+        Box(Modifier.weight(if (position == 0) 1 - elementWeight - offset else offset))
 
-            Column {
-                Box(Modifier.weight(if (position == 0) 1 - elementWeight - offset else offset))
-
-                Row(Modifier.weight(elementWeight).background(Color.Transparent)) {
-                    element.invoke(this)
-                }
-
-                Box(Modifier.weight(if (position == 0) offset else 1 - elementWeight - offset))
-            }
+        Row(Modifier.weight(elementWeight).background(Color.Transparent)) {
+            element.invoke(this)
         }
+
+        Box(Modifier.weight(if (position == 0) offset else 1 - elementWeight - offset))
     }
 }
 

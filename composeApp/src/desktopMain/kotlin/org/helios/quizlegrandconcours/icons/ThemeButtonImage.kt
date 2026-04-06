@@ -6,24 +6,29 @@ import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.path
 import androidx.compose.ui.unit.dp
-import org.helios.quizlegrandconcours.component.AnswerStateEnum
 import org.helios.quizlegrandconcours.component.ThemeStatus
-import org.helios.quizlegrandconcours.model.QuizQuestionState
 import org.helios.quizlegrandconcours.util.ColorUtil
 
 @Composable
-fun getThemeButtonImage(status: ThemeStatus): ImageVector {
+fun getThemeButtonImage(
+    status: ThemeStatus,
+    height: Float = 125.78f,
+    customWidthRatio: Float?
+): ImageVector {
+    val baseRatio = 385.74f / height
+    val widthRatio = customWidthRatio ?: baseRatio
+    val widthDelta = height * (widthRatio - baseRatio)
+
     return ImageVector.Builder(
         name = "Theme",
-        defaultWidth = 385.74.dp,
-        defaultHeight = 125.78.dp,
-        viewportWidth = 385.74f,
-        viewportHeight = 125.78f
+        defaultWidth = (height * widthRatio).dp,
+        defaultHeight = height.dp,
+        viewportWidth = height * widthRatio,
+        viewportHeight = height
     ).apply {
         val colorTheme by animateColorAsState(
             if (!status.blackTint) status.color else ColorUtil.applyBlackFilter(status.color, 0.2f),
@@ -33,10 +38,10 @@ fun getThemeButtonImage(status: ThemeStatus): ImageVector {
 
         path(fill = SolidColor(Color(0xFF000000))) {
             moveTo(52.45f, 41.35f)
-            lineTo(370.55f, 41.35f)
-            arcTo(15.19f, 15.19f, 0f, isMoreThanHalf = false, isPositiveArc = true, 385.74f, 56.54f)
-            lineTo(385.74f, 110.58f)
-            arcTo(15.19f, 15.19f, 0f, isMoreThanHalf = false, isPositiveArc = true, 370.55f, 125.77f)
+            lineTo(370.55f + widthDelta, 41.35f)
+            arcTo(15.19f, 15.19f, 0f, isMoreThanHalf = false, isPositiveArc = true, 385.74f + widthDelta, 56.54f)
+            lineTo(385.74f + widthDelta, 110.58f)
+            arcTo(15.19f, 15.19f, 0f, isMoreThanHalf = false, isPositiveArc = true, 370.55f + widthDelta, 125.77f)
             lineTo(52.45f, 125.77f)
             arcTo(15.19f, 15.19f, 0f, isMoreThanHalf = false, isPositiveArc = true, 37.26f, 110.58f)
             lineTo(37.26f, 56.54f)
@@ -45,10 +50,10 @@ fun getThemeButtonImage(status: ThemeStatus): ImageVector {
         }
         path(fill = SolidColor(colorTheme)) {
             moveTo(42.1f, 30f)
-            lineTo(360.7f, 30f)
-            arcTo(14.94f, 14.94f, 0f, isMoreThanHalf = false, isPositiveArc = true, 375.64f, 44.94f)
-            lineTo(375.64f, 99.48f)
-            arcTo(14.94f, 14.94f, 0f, isMoreThanHalf = false, isPositiveArc = true, 360.7f, 114.42f)
+            lineTo(360.7f + widthDelta, 30f)
+            arcTo(14.94f, 14.94f, 0f, isMoreThanHalf = false, isPositiveArc = true, 375.64f + widthDelta, 44.94f)
+            lineTo(375.64f + widthDelta, 99.48f)
+            arcTo(14.94f, 14.94f, 0f, isMoreThanHalf = false, isPositiveArc = true, 360.7f + widthDelta, 114.42f)
             lineTo(42.1f, 114.42f)
             arcTo(14.94f, 14.94f, 0f, isMoreThanHalf = false, isPositiveArc = true, 27.16f, 99.48f)
             lineTo(27.16f, 44.94f)

@@ -11,7 +11,6 @@ import androidx.compose.material.ButtonDefaults
 import androidx.compose.material.Text
 import androidx.compose.material.ripple.LocalRippleTheme
 import androidx.compose.material.ripple.RippleAlpha
-import androidx.compose.material.ripple.RippleTheme
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -54,7 +53,7 @@ fun Answer2(
         fontWeight = FontWeight.SemiBold
     )
 
-    CompositionLocalProvider(LocalRippleTheme provides NoRippleTheme) {
+    CompositionLocalProvider(/*LocalRippleTheme provides NoRippleTheme*/) {
         Button(
             modifier = modifier.fillMaxSize().background(Color.Transparent).wrapContentWidth(Alignment.Start),
             colors = ButtonDefaults.textButtonColors(Color.Transparent),
@@ -99,7 +98,7 @@ fun Answer(
         label = "color"
     )
 
-    CompositionLocalProvider(LocalRippleTheme provides NoRippleTheme) {
+    CompositionLocalProvider(/*LocalRippleTheme provides NoRippleTheme*/) {
         Button(
             modifier = modifier
                 //.padding(16.dp)
@@ -172,11 +171,10 @@ enum class AnswerIdPositionEnum {
 val answerModifier = Modifier.fillMaxWidth()//.padding(16.dp).background(Color.Blue, CircleShape)
 val rawAnswerModifier = Modifier.fillMaxWidth()
 
-private object NoRippleTheme : RippleTheme {
+/*private object NoRippleTheme : RippleTheme {
     @Composable
     override fun defaultColor() = Color.Unspecified
 
     @Composable
     override fun rippleAlpha(): RippleAlpha = RippleAlpha(0.0f,0.0f,0.0f,0.0f)
-}
-
+}*/

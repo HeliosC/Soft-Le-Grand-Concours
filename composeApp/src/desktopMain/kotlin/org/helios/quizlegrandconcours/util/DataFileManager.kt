@@ -1,15 +1,14 @@
 package org.helios.quizlegrandconcours.util
 
 import kotlinx.serialization.json.Json
-import java.io.File
 
 object DataFileManager {
-    inline fun <reified T> loadList(filePath: String): List<T> {
-        val jsonString = File("src/commonMain/composeResources/$filePath").readText()
+    inline fun <reified T> loadList(fileByteArray: ByteArray): List<T> {
+        val jsonString = fileByteArray.decodeToString()
         return try {
             Json.decodeFromString(jsonString)
         } catch (e: Exception) {
-            println("FAILED TO PARSE $filePath")
+            println("FAILED TO PARSE: loadList<${T::class}> - $e")
             listOf()
         }
     }

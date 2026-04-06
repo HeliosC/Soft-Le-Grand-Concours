@@ -3,14 +3,10 @@ package org.helios.quizlegrandconcours.component
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.desktop.ui.tooling.preview.Preview
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.LinearProgressIndicator
 import androidx.compose.material.Text
@@ -57,8 +53,6 @@ fun CircularCountdown(
     if (state == TimerStateM3.END) {
         elapsedTime = totalTime
     }
-    //println("isLoading $isLoading")
-    println("elapsedTime $elapsedTime")
 
     //targetValue = if (isLoading && startLoading) 1f else 0f,
     //animationSpec = tween(durationMillis = if (isLoading && startLoading) progressAnimDuration else 0, easing = LinearEasing),
@@ -168,9 +162,10 @@ fun CircularCountdown(
     }
 }
 
+@Preview
 @Composable
 fun PreviewCircularCountdown() {
-    //CircularCountdown()
+    CircularCountdown(TimerStateM3.START)
 }
 
 @Composable
