@@ -63,6 +63,7 @@ fun Desk(
     gameState: QCMQuestionState,
     player: PlayerInfoAPI?,
     deskState: DeskState,
+    teamColor: Color? = null,
     //visibleBuzzRemaining: Int = 0,
     iChangeUsername: IChangeUserName,
     deskButtonHeight: Int = 0,
@@ -76,8 +77,6 @@ fun Desk(
 ) {
     val fontName = FontFamily(org.jetbrains.compose.resources.Font(Res.font.Raleway_Bold))
     val fontScore = FontFamily(org.jetbrains.compose.resources.Font(Res.font.BD_Cartoon_Shout))
-
-    //println("DESK $id $player")
 
     //val painter = rememberVectorPainter(PupitreSvg)
 
@@ -99,9 +98,9 @@ fun Desk(
 
     val getColorWithFilter = {
         if (isOnePlayerBuzzing && !deskState.isBuzzing() && hasBuzzersRemaining) {
-            ColorUtil.applyBlackFilter(deskState.color, 0.2f)
+            ColorUtil.applyBlackFilter(teamColor ?: deskState.color, 0.2f)
         } else {
-            deskState.colorWithFilter
+            deskState.getColorWithFilter(teamColor)
         }
     }
 
@@ -180,7 +179,7 @@ fun Desk(
                     imageVector = if (withBuzzer)
                         getPupitreBuzzerSvg(
                             if(deskHeightUpdate) getColorWithFilter() else animatedDeskColor,
-                            deskState.buzzColorWithFilter,
+                            deskState.getBuzzColorWithFilter(),
                             deskState
                         )
                     else
@@ -396,9 +395,9 @@ fun Canvas.drawDeskLayer(size: Size, xRatio: Float, color: Color) {
 
 enum class DeskState(
     val color: Color,
-    buzzedColor: Color = color,
+    val buzzedColor: Color = color,
     val blackTint: Float = 0f,
-    blackTintBuzzer: Float = 0f) //useless
+    val blackTintBuzzer: Float = 0f) //useless
 {
     IDLE(Color(0xFFFFD200), Color.White),
     CORRECT_ANSWER(Color(0xFF00CE7A)),
@@ -414,8 +413,9 @@ enum class DeskState(
     LAST_BUZZING(IDLE.color, Color(0xFFFFBE57)),
     ALL_BUZZ_USED(IDLE.color, WRONG_ANSWER.color, blackTint = 0.2f);
 
-    val colorWithFilter = ColorUtil.applyBlackFilter(color, blackTint)
-    val buzzColorWithFilter = ColorUtil.applyBlackFilter(buzzedColor, blackTintBuzzer)
+    fun getColorWithFilter(overrideColor: Color? = null) = ColorUtil.applyBlackFilter(overrideColor ?: color, blackTint)
+
+    fun getBuzzColorWithFilter(overrideColor: Color? = null) = ColorUtil.applyBlackFilter(overrideColor ?: buzzedColor, blackTintBuzzer)
 
     fun isBuzzing() = when(this) {
         FIRST_BUZZING, LAST_BUZZING -> true

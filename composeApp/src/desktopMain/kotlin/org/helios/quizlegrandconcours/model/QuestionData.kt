@@ -12,7 +12,10 @@ interface IQuestionData {
     val info: String?
     val answer: String
 
-    fun toAdminPanelDisplay(): String
+    fun toAdminPanelDisplay(): String =
+        "$n - $question" +
+                answer.let { "\n\n-> $it" } +
+                (info?.let { "\n\n-> $it" } ?: "")
 }
 
 @Serializable
@@ -46,13 +49,6 @@ data class QuestionQCMData(
             )
         }
     }
-
-
-    override fun toAdminPanelDisplay(): String =
-        "$n - $question" +
-                answer.let { "\n\n-> $it" } +
-                (info?.let { "\n\n-> $it" } ?: "")
-
 }
 
 @Serializable
@@ -62,10 +58,6 @@ data class QuestionClassicData(
     override val info: String?,
     override val answer: String
 ): IQuestionData {
-    override fun toAdminPanelDisplay(): String =
-        "$n - $question" +
-                answer.let { "\n\n-> $it" } +
-                (info?.let { "\n\n-> $it" } ?: "")
 
     constructor(n: Int, data: QuestionClassicJson): this(
         n = n,
