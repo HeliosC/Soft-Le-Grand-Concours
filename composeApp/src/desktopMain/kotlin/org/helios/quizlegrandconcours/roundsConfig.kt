@@ -3,6 +3,7 @@ package org.helios.quizlegrandconcours
 import org.helios.quizlegrandconcours.component.DeskState
 import org.helios.quizlegrandconcours.model.round.Round
 import org.helios.quizlegrandconcours.model.round.RoundState
+import org.helios.quizlegrandconcours.rounds.splash.SplashTeam
 import org.helios.quizlegrandconcours.rounds.theFloor.TheFloorScore
 import org.helios.quizlegrandconcours.rounds.theFloor.TheFloorScore.getSortedPlayersTotal
 import org.helios.quizlegrandconcours.util.ScoreUtil.compareWithSeeding
@@ -13,6 +14,7 @@ import org.helios.quizlegrandconcours.viewmodel.MinuteViewModel
 import org.helios.quizlegrandconcours.viewmodel.PodiumViewModel
 import org.helios.quizlegrandconcours.viewmodel.QCMViewModel
 import org.helios.quizlegrandconcours.viewmodel.RoundViewModel
+import org.helios.quizlegrandconcours.viewmodel.SplashViewModel
 import org.helios.quizlegrandconcours.viewmodel.TheFloorViewModel
 import org.helios.quizlegrandconcours.viewmodel.WinningPointsViewModel
 import java.lang.ProcessBuilder.Redirect.to
@@ -51,12 +53,20 @@ val ROUNDS: List<Pair<String, RoundViewModel<out Round, out RoundState>>> = list
             )
         }
 
-        val nextVM2 = rounds.toMap()[RoundTag.LOSING_POINTS] as? LosingPointsViewModel ?: return@HomeViewModel
+        val nextVM2 = rounds.toMap()[RoundTag.SPLASH] as? SplashViewModel ?: return@HomeViewModel
 
         nextVM2.updateState {
+            val players = homeState.players.take(6)
             copy(
-                players = homeState.players.take(4),
-                desksState = homeState.players.take(4).associateWith { DeskState.IDLE }
+                players = players,
+                desksState = homeState.players.take(6).associateWith { DeskState.IDLE },
+                teams = players.chunked(2).mapIndexed { index, players ->
+                    SplashTeam(
+                        players.first(),
+                        players.last(),
+                        SplashTeam.Type.entries[index]
+                    )
+                }
             )
         }
     },
@@ -101,31 +111,22 @@ val ROUNDS: List<Pair<String, RoundViewModel<out Round, out RoundState>>> = list
         }
     },
 
-    RoundTag.MINUTE to MinuteViewModel(
-        Round.Minute(
-            players = 10,
-            qualified = 4
+    "SPLASH" to SplashViewModel(
+        Round.Splash(
+            players = 12,
+            qualified = 12
         )
     ) { rounds ->
-        //playersWinningPoints = players.compareWithSeeding(scoresThemeRush, seeding).take(RoundGameState.THEME_RUSH.qualified)
+        val qcmState = (rounds.toMap()["QCM"] as? QCMViewModel)?.state?.value ?: return@SplashViewModel
+        val tfVM = rounds.toMap()["THE_FLOOR"] as? TheFloorViewModel ?: return@SplashViewModel
 
-        val state = (rounds.toMap()[RoundTag.MINUTE] as? MinuteViewModel)?.state?.value ?: return@MinuteViewModel
-        val nextVM = rounds.toMap()[RoundTag.THEME_RUSH] as? ThemeRushViewModel ?: return@MinuteViewModel
+        val sortedPlayers = qcmState.players.compareWithSeeding(qcmState.scores, qcmState.seeding)
 
-        nextVM.updateState {
-            RoundState.ThemeRush(
-                players = state.players.take(8)
+        tfVM.updateState {
+            copy(
+                players = sortedPlayers
             )
         }
-    },
-
-    RoundTag.THEME_RUSH to ThemeRushViewModel(
-        Round.ThemeRush(
-            players = 8,
-            qualified = 4
-        )
-    ) {
-        //playersWinningPoints = players.compareWithSeeding(scoresThemeRush, seeding).take(RoundGameState.THEME_RUSH.qualified)
     },
 
     RoundTag.LOSING_POINTS to LosingPointsViewModel(

@@ -59,6 +59,7 @@ import org.helios.quizlegrandconcours.viewmodel.ThemeRushViewModel
 import org.helios.quizlegrandconcours.viewmodel.MinuteViewModel
 import org.helios.quizlegrandconcours.viewmodel.PodiumViewModel
 import org.helios.quizlegrandconcours.viewmodel.RoundViewModel
+import org.helios.quizlegrandconcours.viewmodel.SplashViewModel
 import org.helios.quizlegrandconcours.viewmodel.TheFloorViewModel
 import org.helios.quizlegrandconcours.viewmodel.feature.IBuzzerRound
 import org.helios.quizlegrandconcours.viewmodel.feature.IUpdatePlayerScore
@@ -363,6 +364,7 @@ fun MainScreen(
                                 is RoundStateDataServerSaved.Home -> roundsState.getVMByTag<HomeViewModel>(roundWithTag)?.updateState { state.toState(this) }
                                 is RoundStateDataServerSaved.QCM -> roundsState.getVMByTag<QCMViewModel>(roundWithTag)?.updateState { state.toState(this) }
                                 is RoundStateDataServerSaved.TheFloor -> roundsState.getVMByTag<TheFloorViewModel>(roundWithTag)?.updateState { state.toState(this) }
+                                is RoundStateDataServerSaved.Splash -> roundsState.getVMByTag<SplashViewModel>(roundWithTag)?.updateState { state.toState(this) }
                                 is RoundStateDataServerSaved.Minute -> roundsState.getVMByTag<MinuteViewModel>(roundWithTag)?.also { vm ->
                                     vm.initMinutePlayersAndRound(state.stopWatchTimes)
                                     vm.updateState { state.toState(this) }
@@ -398,6 +400,7 @@ fun MainScreen(
                 is HomeViewModel -> {}
                 is QCMViewModel -> {}
                 is TheFloorViewModel -> { nextRoundVM.initStopWatches(soundPlayer) }
+                is SplashViewModel -> {}
                 is MinuteViewModel -> { nextRoundVM.initVM(soundPlayer) }
                 is ThemeRushViewModel -> { }
                 is WinningPointsViewModel -> { nextRoundVM.setBuzzerManager(buzzerManager) }

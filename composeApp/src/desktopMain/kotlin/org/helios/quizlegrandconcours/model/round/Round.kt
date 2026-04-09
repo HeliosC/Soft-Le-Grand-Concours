@@ -43,6 +43,16 @@ sealed interface Round {
         override val legacyState: RoundGameState = RoundGameState.THE_FLOOR
     }
 
+    data class Splash(
+        override val fileSuffix: String = "Splash",
+        override val players: Int,
+        override val qualified: Int,
+        override val titleResource: DrawableResource = Res.drawable.titre_manche_repechages
+    ): Round {
+        override val legacyState: RoundGameState = RoundGameState.SPLASH
+    }
+
+
     data class Minute(
         override val fileSuffix: String = "Minute",
         override val players: Int,
@@ -87,4 +97,5 @@ sealed interface Round {
         override val players: Int = Int.MAX_VALUE
         override val qualified: Int = Int.MAX_VALUE
     }
+
 }

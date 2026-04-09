@@ -9,6 +9,8 @@ import org.helios.quizlegrandconcours.model.RoundStateDataServerSaved.Home
 import org.helios.quizlegrandconcours.model.round.RoundState
 import org.helios.quizlegrandconcours.rounds.themeRush.ThemeRushState
 import org.helios.quizlegrandconcours.rounds.qcm.QCMQuestionState
+import org.helios.quizlegrandconcours.rounds.splash.SplashQuestion
+import org.helios.quizlegrandconcours.rounds.splash.SplashTeam
 import org.helios.quizlegrandconcours.rounds.theFloor.StateTheFloor
 import org.helios.quizlegrandconcours.rounds.theFloor.TheFloorPlayerStates
 import org.helios.quizlegrandconcours.rounds.theFloor.TheFloorScore
@@ -149,6 +151,34 @@ sealed interface RoundStateDataServerSaved<RS: RoundState> {
             isPreselectingThemes,
             state,
             timerState
+        )
+    }
+
+    @Serializable
+    data class Splash(
+        val desksState: HashMap<Int, DeskState>,
+        val players: List<Int>,
+        val seeding: HashMap<Int, Int>,
+        val teams: List<SplashTeam>,
+        val currentTeam: SplashTeam.Type?,
+        val questions: List<SplashQuestion>
+    ): RoundStateDataServerSaved<RoundState.Splash> {
+        constructor(state: RoundState.Splash): this(
+            HashMap(state.desksState),
+            state.players,
+            HashMap(state.seeding),
+            state.teams,
+            state.currentTeam,
+            state.questions
+        )
+
+        override fun toState(currentState: RoundState.Splash) = RoundState.Splash(
+            desksState,
+            players,
+            seeding,
+            teams,
+            currentTeam,
+            questions
         )
     }
 

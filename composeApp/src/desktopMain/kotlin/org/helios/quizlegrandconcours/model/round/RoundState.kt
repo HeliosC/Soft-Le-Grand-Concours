@@ -1,6 +1,5 @@
 package org.helios.quizlegrandconcours.model.round
 
-import org.helios.quizlegrandconcours.api.PlayerInfoAPI
 import org.helios.quizlegrandconcours.component.DeskState
 import org.helios.quizlegrandconcours.component.ThemeStatus
 import org.helios.quizlegrandconcours.model.QuestionClassicData
@@ -11,6 +10,9 @@ import org.helios.quizlegrandconcours.model.ThemeWithQuestionsData
 import org.helios.quizlegrandconcours.model.TimerState
 import org.helios.quizlegrandconcours.rounds.themeRush.ThemeRushState
 import org.helios.quizlegrandconcours.rounds.qcm.QCMQuestionState
+import org.helios.quizlegrandconcours.rounds.splash.SplashQuestion
+import org.helios.quizlegrandconcours.rounds.splash.SplashQuestion.Companion.getSelectedQuestionIndex
+import org.helios.quizlegrandconcours.rounds.splash.SplashTeam
 import org.helios.quizlegrandconcours.rounds.theFloor.StateTheFloor
 import org.helios.quizlegrandconcours.rounds.theFloor.TheFloorPlayerStates
 import org.helios.quizlegrandconcours.rounds.theFloor.TheFloorScore
@@ -40,6 +42,18 @@ sealed interface RoundState {
 
         val currentQuestion: QuestionQCMData?
             get() = questions.getOrNull(currentQuestionIndex)
+    }
+
+    data class Splash(
+        override val desksState: Map<Int, DeskState> = emptyMap(),
+        override val players: List<Int> = emptyList(),
+        val seeding: Map<Int, Int> = emptyMap(),
+        val teams: List<SplashTeam> = emptyList(),
+        val currentTeam: SplashTeam.Type? = null,
+        val questions: List<SplashQuestion> = emptyList(),
+    ): RoundState {
+        val currentQuestion: SplashQuestion?
+            get() = questions.getSelectedQuestionIndex()?.let { questions.getOrNull(it) }
     }
 
     data class TheFloor(

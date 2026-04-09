@@ -18,12 +18,14 @@ import org.helios.quizlegrandconcours.rounds.home.Home
 import org.helios.quizlegrandconcours.rounds.losingPoints.LosingPointsRoundScreen
 import org.helios.quizlegrandconcours.rounds.podium.Podium
 import org.helios.quizlegrandconcours.rounds.qcm.QCMRoundScreen
+import org.helios.quizlegrandconcours.rounds.splash.SplashRoundScreen
 import org.helios.quizlegrandconcours.rounds.theFloor.TheFloorRoundScreen
 import org.helios.quizlegrandconcours.util.SoundPlayer
 import org.helios.quizlegrandconcours.viewmodel.LosingPointsViewModel
 import org.helios.quizlegrandconcours.viewmodel.WinningPointsViewModel
 import org.helios.quizlegrandconcours.viewmodel.ThemeRushViewModel
 import org.helios.quizlegrandconcours.viewmodel.MinuteViewModel
+import org.helios.quizlegrandconcours.viewmodel.SplashViewModel
 import org.helios.quizlegrandconcours.viewmodel.TheFloorViewModel
 
 @Composable
@@ -60,6 +62,17 @@ fun RoundScreen(
                 deskHeightUpdate = deskHeightUpdate,
                 iChangeUsername = iChangeUsername
             )
+
+        is SplashViewModel -> SplashRoundScreen(
+            viewModel = roundVM,
+            playersData = gameState.playersData,
+            tieBreakData = gameState.tieBreakData,
+            playerVoiceState = gameState.playerVoiceState,
+            deskButtonHeightChange = deskButtonHeightChange,
+            deskButtonHeight = deskButtonHeight,
+            deskHeightUpdate = deskHeightUpdate,
+            iChangeUsername = iChangeUsername
+        )
 
         is MinuteViewModel -> MinuteRoundScreen(
             viewModel = roundVM,
