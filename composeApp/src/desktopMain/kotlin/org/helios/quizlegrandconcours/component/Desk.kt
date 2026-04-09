@@ -431,7 +431,7 @@ enum class DeskState(
             RoundGameState.WINNING_POINTS -> (this == IDLE || (WinningPointsConst.MAX_BUZZER_PER_PLAYER > 1 && this in listOf(IDLE, FIRST_BUZZING, FIRST_BUZZ_USED)))
             RoundGameState.LOSING_POINTS -> this == IDLE
 
-            RoundGameState.Home,RoundGameState.QCM, RoundGameState.THE_FLOOR, RoundGameState.MINUTE, RoundGameState.THEME_RUSH, RoundGameState.PODIUM -> false
+            RoundGameState.Home, RoundGameState.QCM, RoundGameState.THE_FLOOR, RoundGameState.MINUTE, RoundGameState.SPLASH, RoundGameState.THEME_RUSH, RoundGameState.PODIUM -> false
         }
 
     fun hasBuzzersRemaining(state: RoundGameState, tieBreakData: TieBreakData, playerId: Int) =

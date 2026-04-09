@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.*
@@ -35,6 +36,7 @@ import org.helios.quizlegrandconcours.model.round.RoundGameState
 import org.helios.quizlegrandconcours.model.round.RoundState
 import org.helios.quizlegrandconcours.model.round.RoundsUIState
 import org.helios.quizlegrandconcours.rounds.qcm.QCMQuestionState
+import org.helios.quizlegrandconcours.rounds.splash.SplashConst
 import org.helios.quizlegrandconcours.rounds.theFloor.TheFloorScore.getPlayerScores
 import org.helios.quizlegrandconcours.rounds.theFloor.TheFloorScore.getPlayerTotal
 import org.helios.quizlegrandconcours.util.GlobalConst
@@ -47,6 +49,7 @@ import org.helios.quizlegrandconcours.viewmodel.feature.IRoundSeeding
 import org.helios.quizlegrandconcours.viewmodel.feature.IUpdatePlayerScore
 import org.helios.quizlegrandconcours.viewmodel.QCMViewModel
 import org.helios.quizlegrandconcours.viewmodel.RoundViewModel
+import org.helios.quizlegrandconcours.viewmodel.SplashViewModel
 import org.helios.quizlegrandconcours.viewmodel.TheFloorViewModel
 import org.helios.quizlegrandconcours.viewmodel.feature.IBuzzerRound
 import org.helios.quizlegrandconcours.viewmodel.feature.ICanEliminate
@@ -97,6 +100,7 @@ fun AdminPanel(
             }
 
             is RoundState.TheFloor -> uiState.currentQuestion
+            is RoundState.Splash -> uiState.currentQuestion
             is RoundState.Minute -> uiState.currentQuestion
             is RoundState.ThemeRush -> uiState.currentQuestion
             is RoundState.WinningPoints -> uiState.currentQuestion
@@ -400,6 +404,61 @@ fun AdminPanel(
                 getText = { theFloorPlayer, score ->  "$score (=${state.playerStates.scores[theFloorPlayer]})" },
                 onClick = { theFloorPlayer, score -> theFloorVM.onTheFloorEditPlayerScoreInDuel(theFloorPlayer, score) }
             )
+        }
+
+        (roundVM as? SplashViewModel)?.withState { splashVM, state ->
+            var splashResetModeOn by remember { mutableStateOf(false) }
+
+            Row {
+                state.teams.forEach { team ->
+                    SmallButton(
+                        modifier = adminButtonStyle.weight(1f),
+                        colors = ButtonDefaults.conditionalColors(team.type == state.currentTeam),
+                        onClick = { splashVM.selectTeam(team) }
+                    ) {
+                        Text("Team ${team.type.name}")
+                    }
+                }
+                SmallButton(
+                    modifier = adminButtonStyle.weight(1f),
+                    colors = ButtonDefaults.conditionalColors(state.currentTeam == null),
+                    onClick = { splashVM.selectTeam(null) }
+                ) {
+                    Text("NONE")
+                }
+            }
+
+            LazyVerticalGrid(
+                columns = GridCells.Fixed(SplashConst.GRID_SIZE)
+            ) {
+                itemsIndexed(state.questions) { index, question ->
+                    SmallButton(
+                        modifier = adminButtonStyle.weight(1f),
+                        colors = ButtonDefaults.conditionalColors( question.n == state.currentQuestion?.n),
+                        onClick = {
+                            if (splashResetModeOn) {
+                                splashVM.resetQuestion(index)
+                            } else {
+                                splashVM.selectQuestion(index)
+                            }
+                        }
+                    ) {
+                        Text(question.theme)
+                    }
+                }
+            }
+
+            Row {
+                SmallButton(
+                    modifier = adminButtonStyle.weight(1f),
+                    colors = ButtonDefaults.buttonColors(
+                        backgroundColor = if (splashResetModeOn) Color.Red else Color.Gray
+                    ),
+                    onClick = { splashResetModeOn = !splashResetModeOn }
+                ) {
+                    Text("Reset")
+                }
+            }
         }
 
         Row {
