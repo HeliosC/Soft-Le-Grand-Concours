@@ -93,11 +93,11 @@ fun AppM3(
 
     val onScoreChangeOnDesk = object : OnScoreChangeOnDesk {
         override fun onScoreDecrease(id: Int) {
-            adminAction.decreasePlayerScoreM3(id)
+            TODO("adminAction.decreasePlayerScoreM3(id)")
         }
 
         override fun onScoreIncrease(id: Int) {
-            adminAction.increasePlayerScoreM3(id)
+            TODO("adminAction.increasePlayerScoreM3(id)")
         }
     }
 
@@ -178,7 +178,7 @@ fun AppM3(
                 scale = 1.10f //old = 0.60f
             ) {
                 coroutineScope.launch {
-                    soundPlayer.getClip(ConstM3.Sound.END_TIMER).start()
+                    soundPlayer.playSound(ConstM3.Sound.END_TIMER, stopAmbientSound = true) { start() }
                 }
             }
 
@@ -255,7 +255,7 @@ fun AppM3(
 
                         ThemeButton(
                             theme = theme,
-                            onClick = { adminAction.selectTheme(themes.indexOf(theme)) },
+                            onClick = { TODO("adminAction.selectTheme(themes.indexOf(theme))") },
                             modifier = Modifier
                                 .weight(1f)
                                 .align(Alignment.CenterVertically).border(1.dp, Color.Transparent)
@@ -313,12 +313,12 @@ fun AppM3(
                                 score = scores[id] ?: 0,
                                 answer = null,
                                 onScoreChangedOnDesk = onScoreChangeOnDesk,
-                                correctAnswer = 'X',
                                 gameState = QuizQuestionState.SCORES,
                                 player = players[nDesk].second,
                                 deskState = desksState[id],
                                 iChangeUsername = iChangeUsername,
-                                deskButtonHeight = deskButtonHeight,
+                                //deskButtonHeight = deskButtonHeight,
+                                //TODO("Heightchange")
                                 deskHeightUpdate = deskHeightUpdate,
                                 withBuzzer = tieBreakData.isTieBreakOn && id in tieBreakData.players,
                                 isOnePlayerBuzzing = desksState.any { it.isBuzzing() },

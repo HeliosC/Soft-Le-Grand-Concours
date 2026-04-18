@@ -1,0 +1,73 @@
+package org.helios.quizlegrandconcours.viewmodel
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import org.helios.quizlegrandconcours.model.Round
+import org.helios.quizlegrandconcours.model.RoundState
+
+/*sealed interface RoundVMDataWithState<R: Round, RS: RoundState> {
+    val roundData: R
+    val state: RS
+
+    data class QCM(
+        override val roundData: Round.QCM,
+        override val state: RoundState.QCM
+    ): RoundVMDataWithState<Round.QCM, RoundState.QCM>
+
+
+}*/
+
+@Composable
+fun <R : Round, RS : RoundState, VM : RoundViewModel<R, RS>, C: Any> VM.withState(
+    //vm: VM,
+    content: @Composable (vm: VM, state: RS) -> C
+) {
+    val state by this.state.collectAsStateWithLifecycle()
+    content(this, state)
+}
+
+interface IChangeQuestion {
+    fun nextQuestion()
+    fun previousQuestion()
+}
+
+sealed class RoundViewModel<R: Round, RS: RoundState>: ViewModel() {
+    abstract val state: StateFlow<RS>
+    abstract val roundData: R
+
+    abstract val initNextRound: (List<Pair<String, RoundViewModel<*,* >>>) -> Unit
+
+    //TODO: remove when clean
+    abstract fun updateState(update: RS.() -> RS)
+}
+
+class HomeViewModel(
+    override val roundData: Round.Home = Round.Home,
+    initialState: RoundState.Home = RoundState.Home(),
+    override val initNextRound: (List<Pair<String, RoundViewModel<*,* >>>) -> Unit
+): RoundViewModel<Round.Home, RoundState.Home>() {
+    private val _state = MutableStateFlow(initialState)
+    override val state: StateFlow<RoundState.Home> = _state.asStateFlow()
+
+    override fun updateState(update: RoundState.Home.() -> RoundState.Home) {
+        _state.value = update(state.value)
+    }
+}
+
+class PodiumViewModel(
+    override val roundData: Round.Podium,
+    initialState: RoundState.Podium = RoundState.Podium(),
+    override val initNextRound: (List<Pair<String, RoundViewModel<*,* >>>) -> Unit
+): RoundViewModel<Round.Podium, RoundState.Podium>() {
+    private val _state = MutableStateFlow(initialState)
+    override val state: StateFlow<RoundState.Podium> = _state.asStateFlow()
+
+    override fun updateState(update: RoundState.Podium.() -> RoundState.Podium) {
+        _state.value = update(state.value)
+    }
+}

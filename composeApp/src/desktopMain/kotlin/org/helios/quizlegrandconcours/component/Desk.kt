@@ -30,6 +30,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.*
 import coil3.compose.AsyncImage
 import org.helios.quizlegrandconcours.IChangeUserName
+import org.helios.quizlegrandconcours.IDeskButtonHeightChange
 import org.helios.quizlegrandconcours.api.PlayerInfoAPI
 import org.helios.quizlegrandconcours.icons.getPupitreBuzzerSvg
 import org.helios.quizlegrandconcours.icons.getPupitreSvg
@@ -58,13 +59,14 @@ fun Desk(
     score: Int,
     answer: Char?,
     onScoreChangedOnDesk: OnScoreChangeOnDesk,
-    correctAnswer: Char,
+    //correctAnswer: Char, //TODO: remove 'handled as DeskState
     gameState: QuizQuestionState,
     player: PlayerInfoAPI?,
     deskState: DeskState,
     //visibleBuzzRemaining: Int = 0,
     iChangeUsername: IChangeUserName,
-    deskButtonHeight: MutableState<Int> = mutableStateOf(0),
+    deskButtonHeight: Int = 0,
+    deskButtonHeightChange: IDeskButtonHeightChange? = null,
     deskHeightUpdate: Boolean = false,
     withBuzzer: Boolean = false,
     isOnePlayerBuzzing: Boolean = false,
@@ -74,6 +76,8 @@ fun Desk(
 ) {
     val fontName = FontFamily(org.jetbrains.compose.resources.Font(Res.font.Raleway_Bold))
     val fontScore = FontFamily(org.jetbrains.compose.resources.Font(Res.font.BD_Cartoon_Shout))
+
+    //println("DESK $id $player")
 
     //val painter = rememberVectorPainter(PupitreSvg)
 
@@ -282,7 +286,7 @@ fun Desk(
                             maxLines = 1,
                             textStyle = TextStyle(
                                 fontFamily = fontName,
-                                fontSize = TextUnit(16f * deskButtonHeight.value / 69, TextUnitType.Sp),
+                                fontSize = TextUnit(16f * deskButtonHeight / 69, TextUnitType.Sp),
                                 textAlign = TextAlign.Center,
                                 //fontWeight = FontWeight.SemiBold
                             ),
@@ -333,7 +337,7 @@ fun Desk(
                                 ) {
                                     Column(Modifier.onGloballyPositioned {
                                         if (deskHeightUpdate)
-                                            deskButtonHeight.value = it.size.height
+                                            deskButtonHeightChange?.onChange(it.size.height)
                                     }) {
                                         Box(Modifier.weight(0.15f))
 
@@ -345,7 +349,7 @@ fun Desk(
                                                 score
                                             }).toString(),
                                             color = Color.Black,
-                                            fontSize = TextUnit(45f * deskButtonHeight.value / 69, TextUnitType.Sp), //69 = calibration for 1080p in M1
+                                            fontSize = TextUnit(45f * deskButtonHeight / 69, TextUnitType.Sp), //69 = calibration for 1080p in M1
                                             fontFamily = fontScore,
                                             textAlign = TextAlign.Center
                                         )

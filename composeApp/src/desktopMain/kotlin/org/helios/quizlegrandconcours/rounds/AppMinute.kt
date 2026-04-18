@@ -71,12 +71,11 @@ fun AppMinute(
                                 override fun onScoreIncrease(id: Int) {}
                                 override fun onScoreDecrease(id: Int) {}
                             },
-                            correctAnswer = 'X',
                             gameState = QuizQuestionState.SCORES,
                             player = players[nDesk].second,
                             deskState = desksState[id], //Playing / Waiting / eliminated
                             iChangeUsername = object : IChangeUserName { override fun newUsername(id: Int, username: String) {} },
-                            deskButtonHeight = deskButtonHeight,
+                            //TODO("deskButtonHeight = deskButtonHeight,")
                             deskHeightUpdate = deskHeightUpdate,
                             isSpeaking = playerVoiceState[nDesk]
                         ) {

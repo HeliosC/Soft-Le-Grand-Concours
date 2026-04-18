@@ -199,14 +199,13 @@ fun AppTheFloor(
                     override fun onScoreIncrease(id: Int) {}
                     override fun onScoreDecrease(id: Int) {}
                 },
-                correctAnswer = 'X',
                 gameState = QuizQuestionState.SCORES,
                 player = players[nDesk].second,
                 deskState = desksState[id],
                 iChangeUsername = object : IChangeUserName {
                     override fun newUsername(id: Int, username: String) {}
                 },
-                deskButtonHeight = deskButtonHeight,
+                //TODO("deskButtonHeight = deskButtonHeight,")
                 deskHeightUpdate = deskHeightUpdate,
                 isSpeaking = playerVoiceState[nDesk]
             )
@@ -255,7 +254,7 @@ fun AppTheFloor(
                                 theme = theme,
                                 widthRatio = 4.7f,
                                 textUnit = 18.sp,
-                                onClick = { adminAction.selectTheme(themes.indexOf(theme)) },
+                                onClick = { TODO("adminAction.selectTheme(themes.indexOf(theme))") },
                                 modifier = Modifier
                             ) {
                                 val fontPlayers = FontFamily(org.jetbrains.compose.resources.Font(Res.font.Raleway_Bold))

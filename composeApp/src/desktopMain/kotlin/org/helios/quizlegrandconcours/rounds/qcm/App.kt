@@ -1,4 +1,4 @@
-package org.helios.quizlegrandconcours.rounds
+package org.helios.quizlegrandconcours.rounds.qcm
 
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloatAsState
@@ -10,16 +10,16 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.material.MaterialTheme
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.ClipOp
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
@@ -32,9 +32,8 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.TextUnitType
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
-import org.helios.quizlegrandconcours.IAdminAction
 import org.helios.quizlegrandconcours.IChangeUserName
-import org.helios.quizlegrandconcours.api.PlayerInfoAPI
+import org.helios.quizlegrandconcours.IDeskButtonHeightChange
 import org.helios.quizlegrandconcours.component.Answer2
 import org.helios.quizlegrandconcours.component.AnswerEnum
 import org.helios.quizlegrandconcours.component.AnswerIdPositionEnum
@@ -49,6 +48,9 @@ import org.helios.quizlegrandconcours.model.*
 import org.helios.quizlegrandconcours.util.ListUtil.splitIndexed
 import org.helios.quizlegrandconcours.util.repeatElementHorizontally
 import org.helios.quizlegrandconcours.util.verticalGrid3Layers
+import org.helios.quizlegrandconcours.viewmodel.QCMViewModel
+import org.jetbrains.compose.resources.Font
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.ui.tooling.preview.Preview
 import quizlegrandconcours.composeapp.generated.resources.Raleway_Bold
 import quizlegrandconcours.composeapp.generated.resources.Res
@@ -65,6 +67,28 @@ object ConstQCM {
 @Composable
 @Preview
 fun App(
+    /*players: List<Pair<Int, PlayerInfoAPI>>,
+    desksState: Map<Int, DeskState>,
+    answers: Map<Int, Char?>,
+    scores: Map<Int, Int>,
+    currentQuestion: QuestionM1Data?,
+    questionState: QuizQuestionState,
+    correctAnswer: Char?,
+    isPreviousQuestionDisplayed: Boolean,*/
+    viewModel: QCMViewModel,
+
+    tieBreakData: TieBreakData,
+    playerVoiceState: Map<Int, Boolean>,
+
+    deskButtonHeight: Int,
+    deskButtonHeightChange: IDeskButtonHeightChange,
+    deskHeightUpdate: Boolean,
+
+    //adminAction: IAdminAction,
+    iChangeUsername: IChangeUserName,
+
+
+    /*
     currentQuestion: QuestionM1Data?,
     state: MutableState<QuizQuestionState>,
     answers: List<Char?>,
@@ -81,17 +105,26 @@ fun App(
     playerVoiceState : List<Boolean>,
     deskButtonHeight: MutableState<Int>,
     deskHeightUpdate: Boolean
+    */
 ) {
+    //TODO: temp for handle only M1
+    val roundState = RoundGameState.M1
+
+    val uiState by viewModel.state.collectAsState()
+
+
     var isTransitioning by remember { mutableStateOf(false) }
-    isTransitioning = state.value != QuizQuestionState.SCORES && state.value != QuizQuestionState.PLAYER_ANSWERS_DISPLAYED || isPreviousQuestionDisplayed
+    isTransitioning = uiState.questionState != QuizQuestionState.SCORES && uiState.questionState != QuizQuestionState.PLAYER_ANSWERS_DISPLAYED || uiState.isPreviousQuestionDisplayed
 
     val onScoreChangeOnDesk = object : OnScoreChangeOnDesk {
         override fun onScoreDecrease(id: Int) {
-            adminAction.decreasePlayerScore(id, if (roundState == RoundGameState.M1) 1 else null)
+            viewModel.decreasePlayerScore(id, 1)
+            //adminAction.decreasePlayerScore(id, if (roundState == RoundGameState.M1) 1 else null)
         }
 
         override fun onScoreIncrease(id: Int) {
-            adminAction.increasePlayerScore(id, if (roundState == RoundGameState.M1) 1 else null)
+            viewModel.increasePlayerScore(id, 1)
+            //adminAction.increasePlayerScore(id, if (roundState == RoundGameState.M1) 1 else null)
         }
     }
 
@@ -107,7 +140,7 @@ fun App(
                 val path = Path().apply {
                     val radius = if (roundState == RoundGameState.M1) questionTransitionProgress * size.maxDimension else 0f
                     addOval(
-                        androidx.compose.ui.geometry.Rect(
+                        Rect(
                             center = Offset(size.width / 2, size.height / 2),
                             radius = radius
                         )
@@ -169,33 +202,36 @@ fun App(
                         //var nDesk = -1
 
                         val getDesk: @Composable RowScope.(nDesk: Int) -> Unit = { nDesk ->
-                            if (nDesk <= scores.lastIndex) {
+                            if (nDesk <= uiState.players.lastIndex) {
+                                val (id, player) = uiState.players[nDesk]
+
                                 Desk(
                                     modifier = deskModifier.weight(1f).wrapContentHeight(),
-                                    id = nDesk,
-                                    score = scores[nDesk] + (if (roundState == RoundGameState.M2) scoresM2[nDesk] else 0),
-                                    answer = answers.getOrNull(nDesk),
+                                    id = id,
+                                    score = uiState.scores[id] ?: 0, // + (if (roundState == RoundGameState.M2) scoresM2[nDesk] else 0),
+                                    answer = uiState.answers[id],
                                     onScoreChangedOnDesk = onScoreChangeOnDesk,
-                                    correctAnswer = correctAnswer.value,
-                                    gameState = state.value,
-                                    player = players.getOrNull(nDesk),
-                                    deskState =
-                                    if (roundState == RoundGameState.M1 && desksState[nDesk] == DeskState.ELIMINATED)
-                                        DeskState.IDLE
-                                    else
-                                        desksState[nDesk],
+                                    //correctAnswer = 'X', //TODO: USELESS
+                                    gameState = uiState.questionState,
+                                    player = player,
+                                    deskState = uiState.desksState[id] ?: DeskState.IDLE,
+                                        /*if (roundState == RoundGameState.M1 && uiState.desksState[id] == DeskState.ELIMINATED)
+                                            DeskState.IDLE
+                                        else
+                                            uiState.desksState[id] ?: DeskState.ELIMINATED,*/
                                     iChangeUsername = iChangeUsername,
                                     deskButtonHeight = deskButtonHeight,
+                                    deskButtonHeightChange = deskButtonHeightChange,
                                     deskHeightUpdate = deskHeightUpdate,
-                                    withBuzzer = (tieBreakData.isTieBreakOn && nDesk in tieBreakData.players) || roundState == RoundGameState.M2,
-                                    isOnePlayerBuzzing = desksState.any { it.isBuzzing() },
-                                    hasBuzzersRemaining = desksState[nDesk].hasBuzzersRemaining(roundState, tieBreakData, nDesk),
-                                    isSpeaking = playerVoiceState[nDesk]
+                                    withBuzzer = (tieBreakData.isTieBreakOn && id in tieBreakData.players) || roundState == RoundGameState.M2,
+                                    isOnePlayerBuzzing = uiState.desksState.any { it.value.isBuzzing() },
+                                    hasBuzzersRemaining = uiState.desksState[id]?.hasBuzzersRemaining(roundState, tieBreakData, id) ?: false,
+                                    isSpeaking = playerVoiceState[id] ?: false
                                 )
                             }
                         }
 
-                        players.splitIndexed(*RoundGameState.M1.playerRows).forEachIndexed { rowIndex, playersRow ->
+                        uiState.players.splitIndexed(*RoundGameState.M1.playerRows).forEachIndexed { rowIndex, playersRow ->
                             verticalGrid3Layers(rowIndex, roundState == RoundGameState.M2) {
                                 repeatElementHorizontally(playersRow.size, RoundGameState.M1.playerRows.max()) { indexInRow ->
                                     getDesk(playersRow[indexInRow].index)
@@ -300,13 +336,15 @@ fun App(
         //QUESTION
             //val questionType = QuestionImageType.NONE
 
+        val currentQuestion = uiState.currentQuestion
+
         if (roundState == RoundGameState.M1 && currentQuestion != null) {
             Box(Modifier.fillMaxSize()
                 .drawWithCache {
                     val path = Path().apply {
                         val radius = questionTransitionProgress * size.maxDimension
                         addOval(
-                            androidx.compose.ui.geometry.Rect(
+                            Rect(
                                 center = Offset(size.width / 2, size.height / 2),
                                 radius = radius
                             )
@@ -321,7 +359,7 @@ fun App(
             ) {
                 Image(
                     modifier = Modifier.fillMaxSize(),
-                    painter = org.jetbrains.compose.resources.painterResource(Res.drawable.fond),
+                    painter = painterResource(Res.drawable.fond),
                     contentDescription = ""
                 )
 
@@ -358,7 +396,7 @@ fun App(
                             }
                         ).fillMaxSize().border(1.dp, Color.Transparent)) {
                             CircularCountdown(
-                                when (state.value) {
+                                when (uiState.questionState) {
                                     QuizQuestionState.QUESTION_CD -> TimerStateM3.START
 
                                     QuizQuestionState.ANSWER_CD_END,
@@ -421,12 +459,12 @@ fun App(
                             Image(
                                 modifier = Modifier.fillMaxSize(),
                                 imageVector = getQuestion(
-                                    correctAnswer.value.takeIf {
-                                        state.value == QuizQuestionState.CORRECT_ANSWER_DISPLAYED
-                                                || state.value == QuizQuestionState.PLAYER_ANSWERS_DISPLAYED
-                                                || state.value == QuizQuestionState.SCORES
+                                    uiState.correctAnswer.takeIf {
+                                        uiState.questionState == QuizQuestionState.CORRECT_ANSWER_DISPLAYED
+                                                || uiState.questionState == QuizQuestionState.PLAYER_ANSWERS_DISPLAYED
+                                                || uiState.questionState == QuizQuestionState.SCORES
                                     },
-                                    state.value
+                                    uiState.questionState
                                 ),
                                 contentDescription = null
                             )
@@ -435,7 +473,7 @@ fun App(
                             Column(Modifier.fillMaxSize().aspectRatio(1207.9f/529.5f).border(color = Color.Transparent, width = 1.dp)) {
                                 //Question
                                 Row(Modifier.weight(182.77f).fillMaxSize().border(color = Color.Transparent, width = 1.dp)) {
-                                    val fontQuestion = FontFamily(org.jetbrains.compose.resources.Font(Res.font.Raleway_Bold))
+                                    val fontQuestion = FontFamily(Font(Res.font.Raleway_Bold))
 
                                     Box(Modifier.weight(0.1f))
                                     Text(
@@ -468,9 +506,9 @@ fun App(
                                             question = currentQuestion,
                                             answer = AnswerEnum.A,
                                             idPosition = AnswerIdPositionEnum.RIGHT,
-                                            correctAnswer = correctAnswer.value,
-                                            state = state.value,
-                                            adminAction::onAnswerRevealed
+                                            correctAnswer = uiState.correctAnswer,
+                                            state = uiState.questionState,
+                                            viewModel::onAnswerRevealed
                                         )
                                     }
                                     Box(Modifier.weight(678.48f - 56.19f - 458.47f))
@@ -481,9 +519,9 @@ fun App(
                                             question = currentQuestion,
                                             answer = AnswerEnum.B,
                                             idPosition = AnswerIdPositionEnum.RIGHT,
-                                            correctAnswer = correctAnswer.value,
-                                            state = state.value,
-                                            adminAction::onAnswerRevealed
+                                            correctAnswer = uiState.correctAnswer,
+                                            state = uiState.questionState,
+                                            viewModel::onAnswerRevealed
                                         )
                                     }
                                     Box(Modifier.weight(1207.9f - 678.48f - 458.47f))
@@ -498,9 +536,9 @@ fun App(
                                             question = currentQuestion,
                                             answer = AnswerEnum.C,
                                             idPosition = AnswerIdPositionEnum.RIGHT,
-                                            correctAnswer = correctAnswer.value,
-                                            state = state.value,
-                                            adminAction::onAnswerRevealed
+                                            correctAnswer = uiState.correctAnswer,
+                                            state = uiState.questionState,
+                                            viewModel::onAnswerRevealed
                                         )
                                     }
                                     Box(Modifier.weight(678.48f - 56.19f - 458.47f))
@@ -511,9 +549,9 @@ fun App(
                                             question = currentQuestion,
                                             answer = AnswerEnum.D,
                                             idPosition = AnswerIdPositionEnum.RIGHT,
-                                            correctAnswer = correctAnswer.value,
-                                            state = state.value,
-                                            adminAction::onAnswerRevealed
+                                            correctAnswer = uiState.correctAnswer,
+                                            state = uiState.questionState,
+                                            viewModel::onAnswerRevealed
                                         )
                                     }
                                     Box(Modifier.weight(1207.9f - 678.48f - 458.47f))

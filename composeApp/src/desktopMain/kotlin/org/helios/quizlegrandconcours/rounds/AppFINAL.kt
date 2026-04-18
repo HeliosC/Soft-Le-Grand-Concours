@@ -42,11 +42,11 @@ fun AppFINAL(
 ) {
     val onScoreChangeOnDesk = object : OnScoreChangeOnDesk {
         override fun onScoreDecrease(id: Int) {
-            adminAction.decreasePlayerScoreFINAL(id, 1)
+            TODO("adminAction.decreasePlayerScoreFINAL(id, 1)")
         }
 
         override fun onScoreIncrease(id: Int) {
-            adminAction.increasePlayerScoreFINAL(id, 1)
+            TODO("adminAction.increasePlayerScoreFINAL(id, 1)")
         }
     }
 
@@ -65,13 +65,12 @@ fun AppFINAL(
                             score = scores[id] ?: 0,
                             answer = null,
                             onScoreChangedOnDesk = onScoreChangeOnDesk,
-                            correctAnswer = 'X',
                             gameState = QuizQuestionState.SCORES,
                             player = players[nDesk].second,
                             deskState = desksState[id],
                             //visibleBuzzRemaining = 2 - playerBuzzerOrder.count { it == players[nDesk].first },
                             iChangeUsername = iChangeUsername,
-                            deskButtonHeight = deskButtonHeight,
+                            //TODO("deskButtonHeight = deskButtonHeight,")
                             deskHeightUpdate = deskHeightUpdate,
                             withBuzzer = true,
                             isOnePlayerBuzzing = desksState.any { it.isBuzzing() },

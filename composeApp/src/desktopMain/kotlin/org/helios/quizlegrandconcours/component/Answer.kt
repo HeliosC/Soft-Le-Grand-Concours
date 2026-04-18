@@ -33,7 +33,7 @@ fun Answer2(
     question: QuestionM1Data,
     answer: AnswerEnum,
     idPosition: AnswerIdPositionEnum,
-    correctAnswer: Char,
+    correctAnswer: Char?,
     state: QuizQuestionState,
     onAnswerRevealed: (Char) -> Unit
 ) {
