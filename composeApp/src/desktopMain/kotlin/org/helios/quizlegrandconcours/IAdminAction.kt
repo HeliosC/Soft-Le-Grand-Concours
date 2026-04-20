@@ -2,6 +2,7 @@ package org.helios.quizlegrandconcours
 
 import org.helios.quizlegrandconcours.api.PlayerInfoAPI
 import org.helios.quizlegrandconcours.model.RoundGameState
+import org.helios.quizlegrandconcours.util.SoundPlayer
 
 interface IAdminAction {
     //Generic
@@ -9,9 +10,15 @@ interface IAdminAction {
     fun retrieveDataFromServer()
 
     fun changeRound(roundTag: String)
+    fun displayInfoImage(url: String)
+
+    //keys Shortcut
+    fun correctAnswer()
+    fun rejectAnswer()
     fun nextQuestion()
     fun previousQuestion()
-    fun displayInfoImage(url: String)
+    fun pauseTimer()
+
 
     //fun onTimerAdd(player: Int, seconds: Int)
     //fun selectTheme(id: Int, preselect: Boolean = false)

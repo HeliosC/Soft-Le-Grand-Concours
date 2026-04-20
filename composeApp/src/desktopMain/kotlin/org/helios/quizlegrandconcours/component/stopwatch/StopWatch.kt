@@ -16,7 +16,7 @@ class StopWatch(
     private val maxTime: Long = 60_000L,
    // private val timePattern : String = "ss:SS",
     private val format: (seconds: Long, nanoseconds: Int) -> String = { seconds, _ -> seconds.toString() },
-    private val onTimerEnd: () -> Unit
+    private val onTimerEnd: suspend () -> Unit
 ) {
     var formattedTime by mutableStateOf(formatTime(maxTime))
 
@@ -44,7 +44,7 @@ class StopWatch(
         }
     }
 
-    private fun checkTimerEnd() {
+    private suspend fun checkTimerEnd() {
         if (timeMillis <= 0L) {
             timeMillis = 0
             pause()
@@ -65,13 +65,13 @@ class StopWatch(
         formattedTime = formatTime(maxTime)
     }
 
-    fun addTime(secondsToAdd: Int) {
+    suspend fun addTime(secondsToAdd: Int) {
         timeMillis += secondsToAdd * 1000
         checkTimerEnd()
         formattedTime = formatTime(timeMillis)
     }
 
-    fun setTime(timeMillis: Long) {
+    suspend fun setTime(timeMillis: Long) {
         this.timeMillis = timeMillis
         checkTimerEnd()
         formattedTime = formatTime(timeMillis)

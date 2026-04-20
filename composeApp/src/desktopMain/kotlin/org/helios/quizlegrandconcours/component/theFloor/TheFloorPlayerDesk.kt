@@ -10,7 +10,7 @@ import androidx.compose.ui.unit.sp
 import org.helios.quizlegrandconcours.component.stopwatch.StopWatch
 import org.helios.quizlegrandconcours.component.stopwatch.stopwatchPlayer
 import org.helios.quizlegrandconcours.model.TimerStateM3
-import org.helios.quizlegrandconcours.rounds.TheFloorPlayerState
+import org.helios.quizlegrandconcours.rounds.theFloor.TheFloorPlayerState
 
 @Composable
 fun TheFloorPlayerDesk(

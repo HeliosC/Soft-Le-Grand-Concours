@@ -3,9 +3,9 @@ package org.helios.quizlegrandconcours.model
 import kotlinx.serialization.Serializable
 import org.helios.quizlegrandconcours.component.DeskState
 import org.helios.quizlegrandconcours.component.ThemeStatus
-import org.helios.quizlegrandconcours.rounds.StateTheFloor
-import org.helios.quizlegrandconcours.rounds.TheFloorPlayerStates
-import org.helios.quizlegrandconcours.rounds.TheFloorScore
+import org.helios.quizlegrandconcours.rounds.theFloor.StateTheFloor
+import org.helios.quizlegrandconcours.rounds.theFloor.TheFloorPlayerStates
+import org.helios.quizlegrandconcours.rounds.theFloor.TheFloorScore
 
 @Serializable
 data class DataServerSaved(

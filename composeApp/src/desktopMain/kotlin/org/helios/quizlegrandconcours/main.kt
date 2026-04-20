@@ -31,7 +31,6 @@ import io.ktor.client.plugins.contentnegotiation.*
 import io.ktor.client.request.*
 import io.ktor.http.*
 import io.ktor.serialization.kotlinx.json.*
-import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.Json
 import okhttp3.WebSocket
@@ -40,25 +39,28 @@ import org.helios.quizlegrandconcours.api.ResultCall
 import org.helios.quizlegrandconcours.api.server.*
 import org.helios.quizlegrandconcours.api.toResource
 import org.helios.quizlegrandconcours.component.DeskState
-import org.helios.quizlegrandconcours.component.ThemeStatus
 import org.helios.quizlegrandconcours.component.admin.AdminPanel
 import org.helios.quizlegrandconcours.component.stopwatch.StopWatch
 import org.helios.quizlegrandconcours.model.*
 import org.helios.quizlegrandconcours.rounds.*
 import org.helios.quizlegrandconcours.rounds.qcm.App
+import org.helios.quizlegrandconcours.rounds.theFloor.AppTheFloor
 import org.helios.quizlegrandconcours.viewmodel.QCMViewModel
 import org.helios.quizlegrandconcours.util.*
 import org.helios.quizlegrandconcours.viewmodel.HomeViewModel
 import org.helios.quizlegrandconcours.viewmodel.IChangeQuestion
 import org.helios.quizlegrandconcours.viewmodel.PodiumViewModel
 import org.helios.quizlegrandconcours.viewmodel.RoundViewModel
+import org.helios.quizlegrandconcours.viewmodel.TheFloorViewModel
+import org.helios.quizlegrandconcours.viewmodel.feature.IValidatePlayerAnswer
+import org.helios.quizlegrandconcours.viewmodel.feature.TimerManager
 import org.jetbrains.compose.resources.painterResource
 import quizlegrandconcours.composeapp.generated.resources.*
 import java.awt.*
 import kotlin.collections.set
 import kotlin.math.min
 
-const val TEST_DATA = false
+const val TEST_DATA = true
 const val ERROR_IN_DIALOG = false
 const val N_QUESTIONS_M2 = 30
 
@@ -91,29 +93,13 @@ fun MainScreen(
     roundsState: RoundsUIState = remember { RoundsUIState(ROUNDS) },
     exitApplication: () -> Unit
 ) {
-    //val roundsState: RoundsUIState = remember { RoundsUIState(ROUNDS) }
-
     //AFTER
     //val gameState = MutableStateFlow(GameUIState())
-    //val roundsState by roundsViewModel.uiState.collectAsStateWithLifecycle()
-    //val roundIndex by derivedStateOf { roundsState.currentRoundIndex }
 
     val currentRoundIndex by roundsState.currentRoundIndex.collectAsState()
-    val roundWithTag = roundsState.roundsVM[currentRoundIndex]
-
-    // UPDATE???
-    /*val roundWithTag by derivedStateOf(object : SnapshotMutationPolicy<Pair<String, RoundViewModel<out Round, out RoundState>>> {
-        override fun equivalent(a: Pair<String, RoundViewModel<out Round, out RoundState>>, b: Pair<String, RoundViewModel<out Round, out RoundState>>): Boolean =
-            a.first == b.first
-    }) { roundsState.currentRound }*/
-
+    val roundWithTag by derivedStateOf { roundsState.roundsVM[currentRoundIndex] }
     val roundState: RoundViewModel<out Round, out RoundState> by derivedStateOf { roundWithTag.second }
 
-    val uiState by roundState.state.collectAsState() // roundVM.state.map { it to roundVM }.collectAsState(roundVM.state.value to roundVM)
-
-    //println("MAIN $currentRoundIndex ${roundWithTag.first}")
-    //println("PLAYERS ${roundState.state.value.players}")
-    //val roundState = roundsState.currentRound
 
     val coroutineScope = rememberCoroutineScope()
 
@@ -147,7 +133,7 @@ fun MainScreen(
 
 
         //val roundState = remember { mutableStateOf(RoundGameState.Home) }
-        var timerStateM3 by remember { mutableStateOf(TimerStateM3.IDLE) } //AFTER
+        //var timerStateM3 by remember { mutableStateOf(TimerStateM3.IDLE) } //AFTER
 
         var displayedInfoImage: String? by remember { mutableStateOf(null) }
 
@@ -156,64 +142,6 @@ fun MainScreen(
         var questionsBonus by remember { mutableStateOf(listOf<QuestionClassicData>()) }
 
         //******************** THE FLOOR *******************/
-        val playerStatesTheFloor = remember { mutableStateOf(TheFloorPlayerStates()) }
-
-        var themesTheFloor by remember { mutableStateOf<List<ThemeTheFloor>>(listOf()) }
-
-        val theFloorStopWatches = remember {
-            StopWatch(
-                maxTime = if (TEST_DATA) 5_000 else 45_000,
-                //timePattern = "ss",
-                format = { seconds, ns -> StopWatch.formatNumber(seconds + if (ns > 0) 1 else 0, 2, 2) },
-                onTimerEnd = {
-                    playerStatesTheFloor.value = playerStatesTheFloor.value.copy(
-                        states = listOf(TheFloorPlayerState.BLOCKED, TheFloorPlayerState.ANSWERED)
-                    )
-                    timerStateM3 = TimerStateM3.END
-
-                    coroutineScope.launch {
-                        soundPlayer.playSound(
-                            TheFloorConst.Sound.TIMEOUT,
-                            stopAmbientSound = true
-                        ) { start() }
-                    }
-
-                    /*
-                    ambientMusic?.stop()
-                    ambientMusic = null
-                    coroutineScope.launch {
-                        soundPlayer.getClip(TheFloorConst.Sound.TIMEOUT).start()
-                    }
-                     */
-                }
-            ) to StopWatch(
-                maxTime = if (TEST_DATA) 5_000 else 45_000,
-                //timePattern = "ss",
-                format = { seconds, ns -> StopWatch.formatNumber(seconds + if (ns > 0) 1 else 0, 2, 2) },
-                onTimerEnd = {
-                    playerStatesTheFloor.value = playerStatesTheFloor.value.copy(
-                        states = listOf(TheFloorPlayerState.ANSWERED, TheFloorPlayerState.BLOCKED)
-                    )
-                    timerStateM3 = TimerStateM3.END
-
-                    coroutineScope.launch {
-                        soundPlayer.playSound(
-                            TheFloorConst.Sound.TIMEOUT,
-                            stopAmbientSound = true
-                        ) { start() }
-                    }
-
-                    /*ambientMusic?.stop()
-                    ambientMusic = null
-                    coroutineScope.launch {
-                        soundPlayer.getClip(TheFloorConst.Sound.TIMEOUT).start()
-                    }*/
-                }
-            )
-        }
-
-        val theFloorState = remember { mutableStateOf(StateTheFloor.OVERVIEW) }
-
 
         //******************** MINUTE *******************/
         //id to timers + state
@@ -232,17 +160,15 @@ fun MainScreen(
     var playersData by remember { mutableStateOf(mapOf<Int, PlayerInfoAPI>()) }
 
     //var players by remember { mutableStateOf(listOf<PlayerInfoAPI>()) }
-        var playersTheFloor by remember { mutableStateOf(listOf<Pair<Int, PlayerInfoAPI>>()) }
+        //var playersTheFloor by remember { mutableStateOf(listOf<Pair<Int, PlayerInfoAPI>>()) }
         var playersMinute by remember { mutableStateOf(listOf<Pair<Int, PlayerInfoAPI>>()) }
         var playersM3 by remember { mutableStateOf(listOf<Pair<Int, PlayerInfoAPI>>()) }
         var playersFINAL by remember { mutableStateOf(listOf<Pair<Int, PlayerInfoAPI>>()) }
 
         //Get Players from api
-        LaunchedEffect(currentRoundIndex) { //TODO: test if cprrecty
-            println(roundsState.getVMByTag<HomeViewModel>("HOME"))
-            println(roundsState.getVMByTag<HomeViewModel>("HOME")?.state?.value)
+        LaunchedEffect(currentRoundIndex) {
             if (roundsState.getVMByTag<HomeViewModel>("HOME")?.state?.value?.players?.isEmpty() == true) {
-                println("get players effect")
+                println("GETTING PLAYERS...")
 
                 coroutineScope.launch {
                     val playersResponse: ResultCall<List<PlayerInfoAPI>> =
@@ -281,8 +207,8 @@ fun MainScreen(
                             if (TEST_DATA) {
                                 playersData = mockedPlayers.toMap()
                                 roundsState.getVMByTag<HomeViewModel>("HOME")?.updateState { copy(players = mockedPlayers) }
-                                roundsState.getVMByTag<QCMViewModel>("QCM")?.updateState { copy(players = mockedPlayers) }
-                                roundsState.getVMByTag<PodiumViewModel>("PODIUM")?.updateState { copy(players = mockedPlayers) }
+                                //roundsState.getVMByTag<QCMViewModel>("QCM")?.updateState { copy(players = mockedPlayers) }
+                                //roundsState.getVMByTag<PodiumViewModel>("PODIUM")?.updateState { copy(players = mockedPlayers) }
 
                                 //players = mockedPlayers.map { it.second }
                                 //playersM3 = mockedPlayers.subList(0,5)
@@ -377,6 +303,15 @@ fun MainScreen(
                 }
 
 
+                val themesTheFloor = DataFileManager.loadList<ThemeTheFloorJson>(Res.readBytes("files/TheFloor/theFloor$questionFileSuffix.json")).mapIndexed { index, theme ->
+                    ThemeTheFloor.fromJson(theme)
+                }
+
+                roundsState.getVMByTag<TheFloorViewModel>("THE_FLOOR")?.updateState {
+                    copy(themes = themesTheFloor)
+                }
+
+
                 /*questionsQCM =
                     DataFileManager.loadList<QuestionQCMJsonData>(Res.readBytes("files/questions/questions-QCM$questionFileSuffix.json"))
                         .mapIndexed { index, questionJsonData ->
@@ -423,7 +358,7 @@ fun MainScreen(
             }
         }*/
 
-        val scoresTheFloor = remember { mutableStateListOf<TheFloorScore.Duel>() }
+        //val scoresTheFloor = remember { mutableStateListOf<TheFloorScore.Duel>() }
         val scoresM3 = remember { mutableStateMapOf<Int, Int>() }
         val scoresFINAL = remember { mutableStateMapOf<Int, Int>() }
 
@@ -848,41 +783,6 @@ fun MainScreen(
 
             override fun selectTheme(id: Int, preselect: Boolean) {
                 when (roundState.value) {
-                    RoundGameState.THE_FLOOR -> {
-                        if (preselect) {
-                            playerStatesTheFloor.value.player1?.let { player1 ->
-                                val themePlayers = themesTheFloor[id].players.toMutableList()
-
-                                val indexOfPlayer = themePlayers.indexOf(player1)
-                                if (indexOfPlayer == -1) {
-                                    themePlayers.indexOf(null).takeIf { it != -1 }?.let { indexOfNull ->
-                                        themePlayers[indexOfNull] = player1
-                                    }
-                                } else {
-                                    themePlayers[indexOfPlayer] = null
-                                }
-
-                                themesTheFloor = themesTheFloor.toMutableList().also { it[id] = it[id].copy(players = themePlayers) }
-                            }
-                        } else {
-                            themesTheFloor = themesTheFloor.changeSelectedTheme(id)
-
-                            val themePlayers = themesTheFloor[id].players
-                            when(themesTheFloor[id].status) {
-                                ThemeStatus.IDLE -> {}
-                                ThemeStatus.SELECTED -> {
-                                    themePlayers.getOrNull(0)?.let { onTheFloorSelectPlayer(0, it, true) }
-                                    themePlayers.getOrNull(1)?.let { onTheFloorSelectPlayer(1, it, true) }
-                                }
-                                ThemeStatus.DISABLED -> {}
-                            }
-
-
-
-                            //playerStatesTheFloor.value = playerStatesTheFloor.value.copy(players = themesTheFloor[id].players)
-                        }
-                    }
-
                     RoundGameState.M3 -> {
                         themes = themes.changeSelectedTheme(id)
                     }
@@ -968,11 +868,19 @@ fun MainScreen(
             }*/
 
             override fun changeRound(roundTag: String) {
-                println("CHANGE ROUND $roundTag")
                 tieBreakData.value = tieBreakData.value.copy(isTieBreakOn = false)
 
+
                 transitioningOutRound = roundState//.roundData.legacyState// roundState.value
-                roundsState.setRound(roundTag)
+                val nextRound = roundsState.setRound(roundTag)
+
+                when (val nextRound = nextRound) {
+                    is HomeViewModel -> {}
+                    is QCMViewModel -> {}
+                    is TheFloorViewModel -> { nextRound.initStopWatches(soundPlayer) }
+                    is PodiumViewModel -> {}
+                }
+
                 //roundState.value = round
 
                 isTransitioning = true
@@ -1079,223 +987,47 @@ fun MainScreen(
                 }
             }
 
+            override fun correctAnswer() {
+                if (tieBreakData.value.isTieBreakOn) {
+                    this.clearBuzzers()
+                } else {
+                    (roundState as? IValidatePlayerAnswer)?.let { roundVM ->
+                        coroutineScope.launch {
+                            roundVM.onCorrectAnswer(soundPlayer)
+                        }
+                    }
+                }
+            }
+
+            override fun rejectAnswer() {
+                if (tieBreakData.value.isTieBreakOn) {
+                    this.nextBuzzer()
+                } else {
+                    (roundState as? IValidatePlayerAnswer)?.let { roundVM ->
+                        coroutineScope.launch {
+                            roundVM.onRejectAnswer(soundPlayer)
+                        }
+                    }
+                }
+            }
+
+            override fun pauseTimer() {
+                (roundState as? TimerManager)?.let { roundVM ->
+                    coroutineScope.launch {
+                        when (roundVM.timerState) {
+                            TimerStateM3.IDLE -> roundVM.startTimer(soundPlayer)
+                            TimerStateM3.START -> roundVM.pauseTimer(soundPlayer)
+                            TimerStateM3.PAUSE -> roundVM.pauseTimer(soundPlayer)
+                            TimerStateM3.END -> roundVM.startTimer(soundPlayer)
+                        }
+                    }
+                }
+            }
+
             //THE FLOOR
 
-            /*override fun onTheFloorSelectPlayer(theFloorPlayer: Int, id: Int, isChecked: Boolean) {
-                playerStatesTheFloor.value = playerStatesTheFloor.value.copy(
-                    players = playerStatesTheFloor.value.players.toMutableList().also {
-                        it[theFloorPlayer] = if (isChecked) id else null
-                    }
-                )
-
-                when(theFloorPlayer) {
-                    0 -> {
-                        if (isChecked) {
-                            playersTheFloor.filter {
-                                desksState[it.first] != DeskState.ELIMINATED &&
-                                        desksState[it.first] != DeskState.LOCKED
-                            }.forEach { (id, _) ->
-                                desksState[id] = DeskState.NOT_PLAYING
-                            }
-                            desksState[id] = DeskState.IDLE
-                        } else {
-                            playersTheFloor.filter {
-                                desksState[it.first] != DeskState.ELIMINATED &&
-                                        desksState[it.first] != DeskState.LOCKED
-                            }.forEach { (id, _) ->
-                                desksState[id] = DeskState.IDLE
-                            }
-                        }
-                    }
-                    1 -> {
-                        desksState[id] = if (isChecked) DeskState.IDLE else DeskState.NOT_PLAYING
-                    }
-                }
-            }
-
-            override fun onTheFloorCorrectAnswer() {
-                coroutineScope.launch {
-                    soundPlayer.getClip(TheFloorConst.Sound.CORRECT).start()
-                }
-
-                val currentPlayer = playerStatesTheFloor.value.currentAnsweringPlayer ?: return
-
-                playerStatesTheFloor.value = playerStatesTheFloor.value.copy(
-                    states = playerStatesTheFloor.value.states.toMutableList().also {
-                        it[currentPlayer] = TheFloorPlayerState.ANSWERED
-                    },
-                    scores = playerStatesTheFloor.value.scores.toMutableList().also {
-                        it[currentPlayer] += 1
-                    }
-                )
-
-                coroutineScope.launch {
-                    Timer().schedule(timerTask {
-                        if (timerStateM3 == TimerStateM3.END) return@timerTask
-
-                        setTheFloorNextQuestion {
-                            playerStatesTheFloor.value = playerStatesTheFloor.value.copy(
-                                states = playerStatesTheFloor.value.states.toMutableList().also {
-                                    it[currentPlayer] = TheFloorPlayerState.WAITING
-                                    it[1-currentPlayer] = TheFloorPlayerState.ANSWERING
-                                }
-                            )
-                        }
-                    }, 2000)
-                }
-            }
-
-            override fun onTheFloorSkip() {
-                coroutineScope.launch {
-                    soundPlayer.getClip(TheFloorConst.Sound.INCORRECT).start()
-                }
-
-                val currentPlayer = playerStatesTheFloor.value.currentAnsweringPlayer ?: return
-
-                playerStatesTheFloor.value = playerStatesTheFloor.value.copy(
-                    states = playerStatesTheFloor.value.states.toMutableList().also {
-                        it[currentPlayer] = TheFloorPlayerState.BLOCKED
-                    }
-                )
-
-                coroutineScope.launch {
-                    Timer().schedule(timerTask {
-                        if (timerStateM3 == TimerStateM3.END) return@timerTask
-
-                        setTheFloorNextQuestion {
-                            playerStatesTheFloor.value = playerStatesTheFloor.value.copy(
-                                states = playerStatesTheFloor.value.states.toMutableList().also {
-                                    it[currentPlayer] = TheFloorPlayerState.ANSWERING
-                                }
-                            )
-                        }
-                    }, 3000)
-                }
-            }
-
-            fun setTheFloorNextQuestion(onHasNextQuestion: () -> Unit) {
-                themesTheFloor.indexOfFirst { it.status == ThemeStatus.SELECTED }.takeIf { it != -1 }?.let { index ->
-                    themesTheFloor = themesTheFloor.toMutableList().also { themes ->
-                        themes[index] = themes[index].copy(n = themes[index].n + 1)
-                    }
-
-                    //Si plus d'images dispo
-                    if (themesTheFloor[index].n >= themesTheFloor[index].questions.size) {
-                        timerStateM3 = TimerStateM3.END
-
-                        playerStatesTheFloor.value = playerStatesTheFloor.value.copy(
-                            states = if (theFloorStopWatches.first.timeMillis > theFloorStopWatches.second.timeMillis) {
-                                listOf(TheFloorPlayerState.ANSWERED, TheFloorPlayerState.BLOCKED)
-                            } else {
-                                listOf(TheFloorPlayerState.BLOCKED, TheFloorPlayerState.ANSWERED)
-                            }
-                        )
-
-                        //timerStateM3 = TimerStateM3.PAUSE
-
-                    } else {
-                        onHasNextQuestion.invoke()
-                    }
-                }
-            }
-
-            override fun theFloorSwitchToDuel() {
-                theFloorState.value = StateTheFloor.DUEL
-            }
-
-            override fun theFloorSwitchState() {
-                theFloorState.value = when (theFloorState.value) {
-                    StateTheFloor.OVERVIEW -> StateTheFloor.DUEL
-                    StateTheFloor.DUEL -> StateTheFloor.OVERVIEW
-                }
-            }
-
-            override fun onTheFloorAddScore(player1: Int, player2: Int) {
-                ambientMusic?.stop()
-                ambientMusic = null
-
-                themesTheFloor.indexOfFirst { it.status == ThemeStatus.SELECTED }.takeIf { it != -1 }?.let { theme ->
-                    //to override a score
-                    val currentDuelIndexIfExist = scoresTheFloor.indexOfFirst { it.player1 == player1 && it.player2 == player2 && it.theme == theme }.takeIf { it != -1 }
-
-                    val score = TheFloorScore.Duel(
-                        player1,
-                        player2,
-                        (theFloorStopWatches.first.timeMillis - theFloorStopWatches.second.timeMillis) / 1000f,
-                        theme,
-                        playerStatesTheFloor.value.scores[0],
-                        playerStatesTheFloor.value.scores[1]
-                    )
-
-                    if (currentDuelIndexIfExist != null) {
-                        themesTheFloor = themesTheFloor.toMutableList().also { themes ->
-                            themes[scoresTheFloor[currentDuelIndexIfExist].theme] = themes[scoresTheFloor[currentDuelIndexIfExist].theme].copy(status = ThemeStatus.IDLE)
-                        }
-                        scoresTheFloor[currentDuelIndexIfExist] = score
-                    } else {
-                        scoresTheFloor.add(score)
-                    }
-
-
-                    coroutineScope.launch {
-                        Timer().schedule(timerTask {
-                            playerStatesTheFloor.value = playerStatesTheFloor.value.copy(
-                                players = listOf(null, null),
-                                states = listOf(TheFloorPlayerState.IDLE, TheFloorPlayerState.IDLE),
-                                scores = listOf(0, 0)
-                            )
-
-                            resetTimer()
-                        }, TheFloorConst.ANIM_DURATION.toLong())
-                    }
-
-                    themesTheFloor = themesTheFloor.toMutableList().also { themes ->
-                        themes[theme] = themes[theme].copy(status = ThemeStatus.DISABLED)
-                    }
-
-                    if (scoresTheFloor.isLocked(player1)) {
-                        desksState[player1] = DeskState.LOCKED
-                    }
-                    if (scoresTheFloor.isLocked(player2)) {
-                        desksState[player2] = DeskState.LOCKED
-                    }
-
-                    playersTheFloor.filter {
-                        desksState[it.first] != DeskState.ELIMINATED &&
-                                desksState[it.first] != DeskState.LOCKED
-                    }.forEach { (id, _) ->
-                        desksState[id] = DeskState.IDLE
-                    }
-
-                    theFloorState.value = StateTheFloor.OVERVIEW
-                }
-
-                saveDataToServer()
-            }
-
-            override fun onTheFloorEditPlayerScoreInDuel(theFloorPlayer: Int, scoreDiff: Int) {
-                playerStatesTheFloor.value = playerStatesTheFloor.value.copy(
-                    scores = playerStatesTheFloor.value.scores.toMutableList().also {
-                        it[theFloorPlayer] += scoreDiff
-                    }
-                )
-            }
-
-            override fun onTheFloorDeleteDuel(player1: Int, player2: Int) {
-                themesTheFloor.indexOfFirst { it.status == ThemeStatus.SELECTED }.takeIf { it != -1 }?.let { theme ->
-                    scoresTheFloor.indexOfFirst { it.player1 == player1 && it.player2 == player2 && it.theme == theme }.takeIf { it != -1 }?.let { scoreIndex ->
-
-                        themesTheFloor = themesTheFloor.toMutableList().also { themes ->
-                            themes[scoresTheFloor[scoreIndex].theme] = themes[scoresTheFloor[scoreIndex].theme].copy(status = ThemeStatus.IDLE)
-                        }
-
-                        scoresTheFloor.removeAt(scoreIndex)
-                    }
-                }
-            }
-
             /** [sortedPlayers] must be sorted for this round */
-            override fun setPlayersAfterTheFloor(sortedPlayers: List<Pair<Int, PlayerInfoAPI>>) {
+            /*override fun setPlayersAfterTheFloor(sortedPlayers: List<Pair<Int, PlayerInfoAPI>>) {
                 if (sortedPlayers.isEmpty()) return
 
                 playersM3 = sortedPlayers.take(RoundGameState.THE_FLOOR.qualified)
@@ -1417,24 +1149,29 @@ fun MainScreen(
             animationSpec = tween(durationMillis = if (isTransitioning) 1500 else 0, easing = LinearEasing)
         )
 
-        //println("MAIN transitioningOutRound $isTransitioning $transitionProgress ${transitioningOutRound::class.simpleName} -> ${roundState::class.simpleName}")
-
         if (transitionProgress == 1f) {
             previousDeskButtonHeight = deskButtonHeight.value
             transitioningOutRound = roundState
         }
 
         val onKeyEvent: (KeyEvent) -> Boolean =  {
-            //TODO
-            false
-            /*if (it.type == KeyEventType.KeyDown) {
+            if (it.type == KeyEventType.KeyDown) {
                 when(it.key) {
                     //Correct answer
                     Key.One -> {
-                        if (tieBreakData.value.isTieBreakOn) {
+                        adminAction.correctAnswer()
+
+
+                        /*if (tieBreakData.value.isTieBreakOn) {
                             adminAction.clearBuzzers()
                         } else {
-                            when (roundState.roundData.legacyState) {
+                            (roundState as? IValidatePlayerAnswer)?.let { roundVM ->
+                                coroutineScope.launch {
+                                    roundVM.onCorrectAnswer(soundPlayer)
+                                }
+                            }
+
+                            /*when (roundState.roundData.legacyState) {
                                 RoundGameState.THE_FLOOR -> adminAction.onTheFloorCorrectAnswer()
                                 RoundGameState.MINUTE -> adminAction.onMinuteCorrectAnswer()
                                 RoundGameState.M3 -> {
@@ -1450,24 +1187,32 @@ fun MainScreen(
                                     }
                                 }
                                 else -> {}
-                            }
-                        }
+                            }*/
+                        }*/
                         true
                     }
 
                     //Wrong answer
                     Key.Two -> {
-                        if (tieBreakData.value.isTieBreakOn) {
+                        adminAction.rejectAnswer()
+
+                        /*if (tieBreakData.value.isTieBreakOn) {
                             adminAction.nextBuzzer()
                         } else {
-                            when (roundState.value) {
+                            (roundState as? IValidatePlayerAnswer)?.let { roundVM ->
+                                coroutineScope.launch {
+                                    roundVM.onRejectAnswer(soundPlayer)
+                                }
+                            }
+
+                            /*when (roundState.value) {
                                 RoundGameState.THE_FLOOR -> adminAction.onTheFloorSkip()
                                 RoundGameState.MINUTE -> adminAction.nextQuestion()
                                 RoundGameState.M3 -> adminAction.nextQuestion()
                                 RoundGameState.FINAL -> adminAction.nextBuzzer()
                                 else -> {}
-                            }
-                        }
+                            }*/
+                        }*/
                         true
                     }
 
@@ -1485,33 +1230,25 @@ fun MainScreen(
 
                     //Remove point (M3)
                     Key.A -> {
-                        when (roundState.value) {
+                        /*when (roundState.value) {
                             RoundGameState.M3 -> adminAction.decreasePlayerScoreM3(currentPlayerM3.value)
                             else -> {}
-                        }
+                        }*/
                         true
                     }
 
                     //Timer
                     Key.Spacebar -> {
-                        when (roundState.value) {
-                            RoundGameState.Home, RoundGameState.M1, RoundGameState.M2, RoundGameState.FINAL, RoundGameState.PODIUM -> TODO()
-                            RoundGameState.THE_FLOOR,RoundGameState.MINUTE,RoundGameState.M3 -> {
-                                when (timerStateM3) {
-                                    TimerStateM3.IDLE -> adminAction.startTimer()
-                                    TimerStateM3.START -> adminAction.pauseTimer()
-                                    TimerStateM3.PAUSE -> adminAction.pauseTimer()
-                                    TimerStateM3.END -> adminAction.startTimer()
-                                }
-                            }
-                        }
+                        adminAction.pauseTimer()
                         true
                     }
-                    else -> false
+                    else -> {
+                        false
+                    }
                 }
             } else {
                 false
-            }*/
+            }
         }
 
 
@@ -1852,6 +1589,14 @@ fun displayManche(
                     playerVoiceState,
                     deskButtonHeight,
                     deskHeightUpdate*/
+            is TheFloorViewModel -> AppTheFloor(
+                viewModel = roundState,
+                playerVoiceState = playerVoiceState,
+                deskButtonHeightChange = deskButtonHeightChange,
+                deskButtonHeight = deskButtonHeight,
+                deskHeightUpdate = deskHeightUpdate,
+                iChangeUsername = iChangeUsername
+            )
 
             //RoundGameState.THE_FLOOR ->
             //    AppTheFloor(playersTheFloor, desksState, scoresTheFloor, themesTheFloor, playerStatesTheFloor, timerStateM3, theFloorStopWatches, theFloorState, adminAction, playerVoiceState, deskButtonHeight, deskHeightUpdate)

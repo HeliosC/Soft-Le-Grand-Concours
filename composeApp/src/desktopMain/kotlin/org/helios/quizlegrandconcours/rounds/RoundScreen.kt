@@ -15,6 +15,8 @@ import org.helios.quizlegrandconcours.viewmodel.QCMViewModel
 import org.helios.quizlegrandconcours.viewmodel.RoundViewModel
 import org.helios.quizlegrandconcours.model.RoundsUIState
 import org.helios.quizlegrandconcours.rounds.qcm.App
+import org.helios.quizlegrandconcours.rounds.theFloor.AppTheFloor
+import org.helios.quizlegrandconcours.viewmodel.TheFloorViewModel
 
 @Composable
 fun ShowRoundScreen(
@@ -76,6 +78,15 @@ fun RoundScreen(
             //adminAction = adminAction,
             iChangeUsername = iChangeUsername
         )
+        is TheFloorViewModel ->
+            AppTheFloor(
+                viewModel = roundVM,
+                playerVoiceState = gameState.playerVoiceState,
+                deskButtonHeight = deskButtonHeight,
+                deskButtonHeightChange = deskButtonHeightChange,
+                deskHeightUpdate = deskHeightUpdate,
+                iChangeUsername = iChangeUsername
+            )
         is PodiumViewModel -> Podium(
             viewModel = roundVM,
             /*orderedPlayers = roundVM.state.players,

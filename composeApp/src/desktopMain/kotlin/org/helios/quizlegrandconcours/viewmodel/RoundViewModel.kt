@@ -23,9 +23,9 @@ import org.helios.quizlegrandconcours.model.RoundState
 }*/
 
 @Composable
-fun <R : Round, RS : RoundState, VM : RoundViewModel<R, RS>, C: Any> VM.withState(
+fun <R : Round, RS : RoundState, VM : RoundViewModel<R, RS>> VM.withState(
     //vm: VM,
-    content: @Composable (vm: VM, state: RS) -> C
+    content: @Composable (vm: VM, state: RS) -> Unit
 ) {
     val state by this.state.collectAsStateWithLifecycle()
     content(this, state)

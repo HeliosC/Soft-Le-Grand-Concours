@@ -1,19 +1,23 @@
 package org.helios.quizlegrandconcours.model
 
-import androidx.compose.runtime.MutableState
-import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
-import korlibs.memory.toInt
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import org.helios.quizlegrandconcours.api.PlayerInfoAPI
 import org.helios.quizlegrandconcours.component.DeskState
+import org.helios.quizlegrandconcours.component.ThemeStatus
+import org.helios.quizlegrandconcours.rounds.theFloor.StateTheFloor
+import org.helios.quizlegrandconcours.rounds.theFloor.TheFloorPlayerStates
+import org.helios.quizlegrandconcours.rounds.theFloor.TheFloorScore
+import org.helios.quizlegrandconcours.rounds.theFloor.TheFloorScore.getSortedPlayersTotal
 import org.helios.quizlegrandconcours.viewmodel.QCMViewModel
 import org.helios.quizlegrandconcours.util.ScoreUtil.compareWithSeeding
 import org.helios.quizlegrandconcours.viewmodel.HomeViewModel
 import org.helios.quizlegrandconcours.viewmodel.PodiumViewModel
 import org.helios.quizlegrandconcours.viewmodel.RoundViewModel
+import org.helios.quizlegrandconcours.viewmodel.TheFloorViewModel
+import kotlin.collections.plus
 
 enum class RoundGameState(
     val title: String,
@@ -37,50 +41,43 @@ sealed interface Round {
     //val state: RoundState
     val legacyState: RoundGameState
 
+    //to remove?
     val title: String
     val players: Int
     val qualified: Int
 
-    //val generateNextRound: (rounds: Map<String, Round>) -> Pair<String, Round>?
     //TODO: LOAD QUESTIONS
 
-    //fun copyState(state: RoundState): Round
-
-    object Home//(
-        //override val state: RoundState.Home = RoundState.Home(),
-        //override val generateNextRound: (rounds: Map<String, Round>) -> Pair<String, Round>?
-    : Round {
+    object Home: Round {
         override val legacyState: RoundGameState = RoundGameState.Home
 
         override val title: String = "HOME"
         override val players: Int = Int.MAX_VALUE
         override val qualified: Int = Int.MAX_VALUE
-
-        /*override fun copyState(state: RoundState): Home {
-            val state = state as? RoundState.Home ?: return this
-            return copy(state = state)
-        }*/
     }
 
     data class QCM(
-        //override val state: RoundState.QCM = RoundState.QCM(),
         override val title: String = "QCM",
         override val players: Int,
         override val qualified: Int,
-        //override val generateNextRound: (rounds: Map<String, Round>) -> Pair<String, Round>?
     ): Round {
         override val legacyState: RoundGameState = RoundGameState.M1
     }
 
-    object Podium
-        //override val state: RoundState.Podium = RoundState.Podium()
-    : Round {
+    data class TheFloor(
+        override val title: String = "THE FLOOR",
+        override val players: Int,
+        override val qualified: Int,
+    ): Round {
+        override val legacyState: RoundGameState = RoundGameState.THE_FLOOR
+    }
+
+    object Podium : Round {
         override val legacyState: RoundGameState = RoundGameState.PODIUM
 
         override val title: String = "PODIUM"
         override val players: Int = Int.MAX_VALUE
         override val qualified: Int = Int.MAX_VALUE
-        //override val generateNextRound: (rounds: Map<String, Round>) -> Pair<String, Round>? = { null }
     }
 }
 
@@ -123,7 +120,23 @@ sealed interface RoundState {
     ): RoundState {
         val currentQuestion: QuestionM1Data?
             get() = questions.getOrNull(currentQuestionIndex)
+    }
 
+    data class TheFloor(
+        override val desksState: Map<Int, DeskState> = emptyMap(),
+        override val players: List<Pair<Int, PlayerInfoAPI>> = emptyList(),
+        val scores: List<TheFloorScore.Duel> = emptyList(),
+        val playerStates: TheFloorPlayerStates = TheFloorPlayerStates(),
+        val themes: List<ThemeTheFloor> = listOf(),
+        val isPreselectingThemes: Boolean = false,
+        val state: StateTheFloor = StateTheFloor.OVERVIEW,
+        val timerState: TimerStateM3 = TimerStateM3.IDLE
+    ): RoundState {
+        val currentQuestion: QuestionTheFloorData?
+            get() = themes.singleOrNull { it.status == ThemeStatus.SELECTED }?.currentQuestion
+
+        val playerScores: List<TheFloorScore.PlayerTotal> =
+            scores.getSortedPlayersTotal(players.map { it.first })
     }
 
     data class Podium(
@@ -133,84 +146,25 @@ sealed interface RoundState {
     ): RoundState
 }
 
-/*sealed interface RoundStateWithVM<R: Round, RS: RoundState>{
-    val state: RS
-    val viewmodel: RoundViewModel<R, RS>
-
-    class QCM(
-        override val state: RoundState.QCM,
-        override val viewmodel: RoundViewModel<Round.QCM, RoundState.QCM>
-    ): RoundStateWithVM<Round.QCM, RoundState.QCM>
-}*/
-
-
 class RoundsUIState(
     val roundsVM: List<Pair<String, RoundViewModel<out Round, out RoundState>>>,
-    //val rounds: List<Pair<String, Round>>,
     private val _currentRoundIndex: MutableStateFlow<Int> = MutableStateFlow(0)
 ) {
     val currentRoundIndex: StateFlow<Int> = _currentRoundIndex.asStateFlow()
     private val currentRound: Pair<String, RoundViewModel<out Round, out RoundState>> get() = roundsVM[currentRoundIndex.value]//.second
     val isLastRound: Boolean get() = currentRoundIndex.value == roundsVM.lastIndex
 
-    /*@Suppress("UNCHECKED_CAST")
-    fun <R: Round> getRound(tag: String): R? =
-        rounds.firstOrNull { it.first == tag }?.second as R?*/
-
     @Suppress("UNCHECKED_CAST")
     fun <VM: RoundViewModel<out Round, out RoundState>> getVMByTag(tag: String): VM? =
         roundsVM.firstOrNull { it.first == tag }?.second as VM?
 
-    fun setRound(tag: String) {
+    fun setRound(tag: String): RoundViewModel<out Round, out RoundState> {
         _currentRoundIndex.value = roundsVM.indexOfFirst { it.first == tag }
         println("ROUND SET ${currentRound.first}")
 
+        return currentRound.second
     }
 }
-
-
-/*class RoundsViewModel: ViewModel() {
-
-
-    private val _uiState: MutableStateFlow<RoundsUIState> = MutableStateFlow(
-        RoundsUIState(
-            rounds = ROUNDS
-        )
-    )
-    val uiState: StateFlow<RoundsUIState> = _uiState.asStateFlow()
-
-    fun <R: Round> getRound(tag: String): R? =
-        _uiState.value.getRound(tag)
-
-    fun initNextRound() {
-        val rounds = _uiState.value.rounds
-        val currentRound = _uiState.value.currentRound
-
-        val newNextRound = currentRound.initNextRound(rounds.toMap()) ?: return
-        val nextRoundIndex = _uiState.value.rounds.indexOfFirst { it.first == newNextRound.first }.takeIf { it != -1 } ?: return
-
-        val updatedRounds = rounds.toMutableList().also { it[nextRoundIndex] = it[nextRoundIndex].copy(second = newNextRound.second) }
-        _uiState.value = _uiState.value.copy(rounds = updatedRounds)
-    }
-
-    @Suppress("UNCHECKED_CAST")
-    fun <R: Round, RS: RoundState> editState(tag: String, edit: (RS) -> RS) {
-        val rounds = _uiState.value.rounds
-
-        val round = _uiState.value.getRound(tag) as? R ?: return
-        val state = round.state as? RS ?: return
-
-        val newState = edit(state)
-        val newRound = round.copyState(newState)
-
-        val roundIndex = rounds.indexOfFirst { it.first == tag }.takeIf { it != -1 } ?: return
-        val newRounds = rounds.toMutableList().also {
-            it[roundIndex] = it[roundIndex].copy(second = newRound)
-        }
-
-        _uiState.update { it.copy(rounds = newRounds) }
-    }
-}*/
 
 
 //Declare Game rounds here
@@ -233,17 +187,47 @@ val ROUNDS: List<Pair<String, RoundViewModel<out Round, out RoundState>>> = list
         )
     ) { rounds ->
         val qcmState = (rounds.toMap()["QCM"] as? QCMViewModel)?.state?.value ?: return@QCMViewModel
-        val podiumVM = rounds.toMap()["PODIUM"] as? PodiumViewModel ?: return@QCMViewModel
+        val tfVM = rounds.toMap()["THE_FLOOR"] as? TheFloorViewModel ?: return@QCMViewModel
 
         val sortedPlayers = qcmState.players.compareWithSeeding(qcmState.scores, qcmState.seeding)
+
+        tfVM.updateState {
+            copy(
+                players = sortedPlayers
+            )
+        }
+    },
+
+    "THE_FLOOR" to TheFloorViewModel(
+        Round.TheFloor(
+            players = 12,
+            qualified = 12
+        )
+    ) { rounds ->
+        val qcmState = (rounds.toMap()["QCM"] as? QCMViewModel)?.state?.value ?: return@TheFloorViewModel
+        val tfState = (rounds.toMap()["THE_FLOOR"] as? TheFloorViewModel)?.state?.value ?: return@TheFloorViewModel
+        val podiumVM = rounds.toMap()["PODIUM"] as? PodiumViewModel ?: return@TheFloorViewModel
+
+        val playerScores: List<TheFloorScore.PlayerTotal> = tfState.scores.getSortedPlayersTotal(tfState.players.map { it.first })
+
+        val sortedPlayers = playerScores.map { playerTotal ->
+            playerTotal.id to tfState.players.first { it.first == playerTotal.id }.second
+        } //safe case if playersWithId[it.first] == null (shouldn't happen)
+
 
         podiumVM.updateState {
             RoundState.Podium(
                 players = sortedPlayers,
-                scores = qcmState.scores
+                scores = qcmState.scores + playerScores.associate { it.id to it.score } //PAS BON
             )
         }
     },
+    /*if (sortedPlayers.isEmpty()) return
+
+    playersM3 = sortedPlayers.take(RoundGameState.THE_FLOOR.qualified)
+            playersMinute = playersMinute.take((players.size - RoundGameState.M1.qualified).coerceAtLeast(0)) +
+            sortedPlayers.takeLast((sortedPlayers.size - RoundGameState.THE_FLOOR.qualified).coerceAtLeast(0)).reversed()
+            initMinutePlayersAndRound()*/
 
     "PODIUM" to PodiumViewModel(Round.Podium) {}
 )

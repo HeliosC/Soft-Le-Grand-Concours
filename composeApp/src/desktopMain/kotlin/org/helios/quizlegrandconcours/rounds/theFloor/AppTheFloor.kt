@@ -1,4 +1,4 @@
-package org.helios.quizlegrandconcours.rounds
+package org.helios.quizlegrandconcours.rounds.theFloor
 
 import androidx.annotation.IntRange
 import androidx.compose.animation.core.LinearEasing
@@ -19,6 +19,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.painter.BitmapPainter
@@ -32,6 +33,7 @@ import korlibs.datastructure.sumOfFloat
 import kotlinx.serialization.Serializable
 import org.helios.quizlegrandconcours.IAdminAction
 import org.helios.quizlegrandconcours.IChangeUserName
+import org.helios.quizlegrandconcours.IDeskButtonHeightChange
 import org.helios.quizlegrandconcours.api.PlayerInfoAPI
 import org.helios.quizlegrandconcours.component.*
 import org.helios.quizlegrandconcours.component.stopwatch.StopWatch
@@ -40,16 +42,19 @@ import org.helios.quizlegrandconcours.icons.TheFloorDuelLayout
 import org.helios.quizlegrandconcours.icons.getTheFloorDuelClueLayout
 import org.helios.quizlegrandconcours.icons.getTheFloorDuelLayout
 import org.helios.quizlegrandconcours.model.*
-import org.helios.quizlegrandconcours.rounds.TheFloorScore.getPlayerTotal
+import org.helios.quizlegrandconcours.rounds.theFloor.TheFloorScore.getPlayerTotal
 import org.helios.quizlegrandconcours.util.ColorUtil
 import org.helios.quizlegrandconcours.util.GlobalConst
 import org.helios.quizlegrandconcours.util.ListUtil.splitIndexed
 import org.helios.quizlegrandconcours.util.repeatElementHorizontally
 import org.helios.quizlegrandconcours.util.verticalGrid2Layers
+import org.helios.quizlegrandconcours.viewmodel.TheFloorViewModel
+import org.jetbrains.compose.resources.Font
 import org.jetbrains.compose.ui.tooling.preview.Preview
 import quizlegrandconcours.composeapp.generated.resources.BD_Cartoon_Shout
 import quizlegrandconcours.composeapp.generated.resources.Raleway_Bold
 import quizlegrandconcours.composeapp.generated.resources.Res
+import kotlin.collections.get
 
 object TheFloorConst {
     val FORMAT: TheFloorFormat = TheFloorFormat.CUP
@@ -158,28 +163,41 @@ object TheFloorScore {
 @Composable
 @Preview
 fun AppTheFloor(
-    players: List<Pair<Int, PlayerInfoAPI>>,
+    viewModel: TheFloorViewModel,
+    /*: List<Pair<Int, PlayerInfoAPI>>,
     desksState: SnapshotStateList<DeskState>,
     scores: List<TheFloorScore.Duel>,
     themes: List<ThemeTheFloor>,
     playerStates: MutableState<TheFloorPlayerStates>,
     timerState: TimerStateM3,
     playerStopWatches: Pair<StopWatch, StopWatch>,
-    state: StateTheFloor,
-    adminAction: IAdminAction,
-    playerVoiceState : List<Boolean>,
-    deskButtonHeight: MutableState<Int>,
-    deskHeightUpdate: Boolean
-) {
-    val currentThemeIndex = themes.singleOrNull { it.status == ThemeStatus.SELECTED }?.let {
-        themes.indexOf(it)
+    state: StateTheFloor,*/
+    //adminAction: IAdminAction,
+    //playerVoiceState : List<Boolean>,
+    //deskButtonHeight: MutableState<Int>,
+    //deskHeightUpdate: Boolean,
+
+    playerVoiceState: Map<Int, Boolean>,
+
+    deskButtonHeight: Int,
+    deskButtonHeightChange: IDeskButtonHeightChange,
+    deskHeightUpdate: Boolean,
+
+    //adminAction: IAdminAction,
+    iChangeUsername: IChangeUserName,
+
+    ) {
+    val uiState by viewModel.state.collectAsState()
+
+    val currentThemeIndex = uiState.themes.singleOrNull { it.status == ThemeStatus.SELECTED }?.let {
+        uiState.themes.indexOf(it)
     }
-    val currentTheme = currentThemeIndex?.let { themes[currentThemeIndex] }
+    val currentTheme = currentThemeIndex?.let { uiState.themes[currentThemeIndex] }
 
     val currentQuestion = currentTheme?.currentQuestion
 
     var isTransitioning by remember { mutableStateOf(false) }
-    isTransitioning = state == StateTheFloor.DUEL
+    isTransitioning = uiState.state == StateTheFloor.DUEL
 
     val duelTransitionProgress by animateFloatAsState(
         targetValue = if (isTransitioning) 1f else 0f,
@@ -187,27 +205,26 @@ fun AppTheFloor(
     )
 
     val getDesk: @Composable (nDesk: Int, modifier: Modifier) -> Unit = { nDesk, modifier ->
-        if (nDesk <= players.lastIndex) {
-            val id = players[nDesk].first
+        if (nDesk <= uiState.players.lastIndex) {
+            val (id, player) = uiState.players[nDesk]
 
             Desk(
                 modifier = modifier.wrapContentHeight(),
                 id = id,
-                score = scores.getPlayerTotal(id).wins,
+                score = uiState.scores.getPlayerTotal(id).wins,
                 answer = null,
                 onScoreChangedOnDesk = object : OnScoreChangeOnDesk {
                     override fun onScoreIncrease(id: Int) {}
                     override fun onScoreDecrease(id: Int) {}
                 },
                 gameState = QuizQuestionState.SCORES,
-                player = players[nDesk].second,
-                deskState = desksState[id],
-                iChangeUsername = object : IChangeUserName {
-                    override fun newUsername(id: Int, username: String) {}
-                },
-                //TODO("deskButtonHeight = deskButtonHeight,")
+                player = player,
+                deskState = uiState.desksState[id] ?: DeskState.IDLE,
+                iChangeUsername = iChangeUsername,
+                deskButtonHeight = deskButtonHeight,
+                deskButtonHeightChange = deskButtonHeightChange,
                 deskHeightUpdate = deskHeightUpdate,
-                isSpeaking = playerVoiceState[nDesk]
+                isSpeaking = playerVoiceState[nDesk] ?: false
             )
         }
     }
@@ -220,7 +237,7 @@ fun AppTheFloor(
                     val path = Path().apply {
                         val radius = duelTransitionProgress * size.maxDimension
                         addOval(
-                            androidx.compose.ui.geometry.Rect(
+                            Rect(
                                 center = Offset(size.width / 2, size.height / 2),
                                 radius = radius
                             )
@@ -239,12 +256,12 @@ fun AppTheFloor(
                     modifier = Modifier.weight(0.23f).fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceEvenly,
                     verticalArrangement = Arrangement.SpaceEvenly,
-                    rows = GridCells.Fixed(themes.size / 4)
+                    rows = GridCells.Fixed(uiState.themes.size / 4)
                 ) {
                     val themesMirrored = mutableListOf<ThemeTheFloor>().also {
-                        for (column in 0 until (themes.size/3)) {
-                            for (row in 0 until (themes.size/4)) {
-                                it.add(themes[column + row * themes.size/3])
+                        for (column in 0 until (uiState.themes.size/3)) {
+                            for (row in 0 until (uiState.themes.size/4)) {
+                                it.add(uiState.themes[column + row * uiState.themes.size/3])
                             }
                         }
                     }
@@ -254,10 +271,10 @@ fun AppTheFloor(
                                 theme = theme,
                                 widthRatio = 4.7f,
                                 textUnit = 18.sp,
-                                onClick = { TODO("adminAction.selectTheme(themes.indexOf(theme))") },
+                                onClick = { viewModel.selectTheme(uiState.themes.indexOf(theme)) },
                                 modifier = Modifier
                             ) {
-                                val fontPlayers = FontFamily(org.jetbrains.compose.resources.Font(Res.font.Raleway_Bold))
+                                val fontPlayers = FontFamily(Font(Res.font.Raleway_Bold))
                                 val stylePlayers = TextStyle(
                                     fontFamily = fontPlayers,
                                     fontSize = 14.sp,
@@ -272,7 +289,7 @@ fun AppTheFloor(
                                 theme.players.getOrNull(0)?.let { player1 ->
                                     Text(
                                         modifier = Modifier.modifierPlayers().align(Alignment.BottomStart),
-                                        text = players.toMap()[player1]?.nickname ?: "",
+                                        text = uiState.players.toMap()[player1]?.nickname ?: "",
                                         style = stylePlayers
                                     )
                                 }
@@ -280,7 +297,7 @@ fun AppTheFloor(
                                 theme.players.getOrNull(1)?.let { player2 ->
                                     Text(
                                         modifier = Modifier.modifierPlayers().align(Alignment.BottomEnd),
-                                        text = players.toMap()[player2]?.nickname ?: "",
+                                        text = uiState.players.toMap()[player2]?.nickname ?: "",
                                         style = stylePlayers
                                     )
                                 }
@@ -293,7 +310,7 @@ fun AppTheFloor(
                     val elementWeight = 0.55f
                     val offset = 0.449f
 
-                    players.splitIndexed(*RoundGameState.THE_FLOOR.playerRows).forEachIndexed { rowIndex, playersRow ->
+                    uiState.players.splitIndexed(*RoundGameState.THE_FLOOR.playerRows).forEachIndexed { rowIndex, playersRow ->
                         verticalGrid2Layers(rowIndex, elementWeight = elementWeight, offset = offset) {
                             repeatElementHorizontally(playersRow.size + if (rowIndex == 1) 1 else 0, RoundGameState.THE_FLOOR.playerRows.max() + 1) { indexInRow ->
                                 //empty space in the middle of the bottom line
@@ -319,7 +336,7 @@ fun AppTheFloor(
                     val path = Path().apply {
                         val radius = duelTransitionProgress * size.maxDimension
                         addOval(
-                            androidx.compose.ui.geometry.Rect(
+                            Rect(
                                 center = Offset(size.width / 2, size.height / 2),
                                 radius = radius
                             )
@@ -337,14 +354,14 @@ fun AppTheFloor(
                 Column(Modifier.fillMaxSize()) {
                     Row(Modifier.weight(975.01f + 75.96f).fillMaxWidth()) {
                         Box(Modifier.weight(296.3f).fillMaxSize().border(color = Color.Transparent, width = 1.dp)) {
-                            players.indexOfFirst { it.first == playerStates.value.player1 }.takeIf { it != -1 }
+                            uiState.players.indexOfFirst { it.first == uiState.playerStates.player1 }.takeIf { it != -1 }
                                 ?.let { getDesk(it, Modifier.fillMaxHeight(0.29f * (975.01f + 75.96f)/1080).align(Alignment.BottomCenter)) }
                         }
 
                         Spacer(Modifier.weight(1920 - 2 * 296.3f))
 
                         Box(Modifier.weight(296.3f).fillMaxSize().border(color = Color.Transparent, width = 1.dp)){
-                            players.indexOfFirst { it.first == playerStates.value.player2 }.takeIf { it != -1 }
+                            uiState.players.indexOfFirst { it.first == uiState.playerStates.player2 }.takeIf { it != -1 }
                                 ?.let { getDesk(it, Modifier.fillMaxHeight(0.29f * (975.01f + 75.96f)/1080).align(Alignment.BottomCenter)) }
                         }
                     }
@@ -370,12 +387,12 @@ fun AppTheFloor(
 
                 Image(
                     modifier = Modifier.fillMaxSize(),
-                    imageVector = getTheFloorDuelLayout(playerTextBackgroundColor(playerStates.value.player1state), playerTextBackgroundColor(playerStates.value.player2state)),
+                    imageVector = getTheFloorDuelLayout(playerTextBackgroundColor(uiState.playerStates.player1state), playerTextBackgroundColor(uiState.playerStates.player2state)),
                     contentDescription = null
                 )
 
-                val textFont = FontFamily(org.jetbrains.compose.resources.Font(Res.font.Raleway_Bold))
-                val scoreFont = FontFamily(org.jetbrains.compose.resources.Font(Res.font.BD_Cartoon_Shout))
+                val textFont = FontFamily(Font(Res.font.Raleway_Bold))
+                val scoreFont = FontFamily(Font(Res.font.BD_Cartoon_Shout))
 
                 val textStyle = TextStyle(
                     fontFamily = textFont,
@@ -384,10 +401,10 @@ fun AppTheFloor(
                     color = Color.Black
                 )
 
-                val imageToDisplay: TheFloorQuestionType? = when(timerState) {
+                val imageToDisplay: TheFloorQuestionType? = when(uiState.timerState) {
                     TimerStateM3.IDLE, TimerStateM3.PAUSE -> null
                     TimerStateM3.START, TimerStateM3.END ->
-                        if (playerStates.value.shouldDisplayAnswer) {
+                        if (uiState.playerStates.shouldDisplayAnswer) {
                             currentQuestion?.imageAnswer ?: currentQuestion?.imageQuestion
                         } else {
                             currentQuestion?.imageQuestion
@@ -461,8 +478,8 @@ fun AppTheFloor(
                             Box(Modifier.weight(236f).fillMaxHeight(54.4f/75.96f).border(color = Color.Transparent, width = 1.dp)) {
                                 Text(
                                     modifier = Modifier.fillMaxWidth().align(Alignment.Center),
-                                    text = players.toMap()[playerStates.value.player1]?.nickname ?: "",
-                                    color = playerTextColor(playerStates.value.player1state),
+                                    text = uiState.players.toMap()[uiState.playerStates.player1]?.nickname ?: "",
+                                    color = playerTextColor(uiState.playerStates.player1state),
                                     style = textStyle,
                                     fontSize = 30.sp
                                 )
@@ -482,8 +499,8 @@ fun AppTheFloor(
                             Box(Modifier.weight(236f).fillMaxHeight(54.4f/75.96f).border(color = Color.Transparent, width = 1.dp)) {
                                 Text(
                                     modifier = Modifier.fillMaxWidth().align(Alignment.Center),
-                                    text = players.toMap()[playerStates.value.player2]?.nickname ?: "",
-                                    color = playerTextColor(playerStates.value.player2state),
+                                    text = uiState.players.toMap()[uiState.playerStates.player2]?.nickname ?: "",
+                                    color = playerTextColor(uiState.playerStates.player2state),
                                     style = textStyle,
                                     fontSize = 30.sp
                                 )
@@ -499,8 +516,8 @@ fun AppTheFloor(
                                 stopwatchPlayer(
                                     modifier = Modifier.align(Alignment.Center),
                                     stopwatch = stopwatch,
-                                    state = when (timerState) {
-                                        TimerStateM3.IDLE -> timerState
+                                    state = when (uiState.timerState) {
+                                        TimerStateM3.IDLE -> uiState.timerState
                                         TimerStateM3.START ->
                                             if (playerState in listOf(
                                                     TheFloorPlayerState.ANSWERING,
@@ -511,8 +528,8 @@ fun AppTheFloor(
                                             else
                                                 TimerStateM3.PAUSE
 
-                                        TimerStateM3.PAUSE -> timerState
-                                        TimerStateM3.END -> timerState
+                                        TimerStateM3.PAUSE -> uiState.timerState
+                                        TimerStateM3.END -> uiState.timerState
                                     }
                                 ) {
                                     Text(
@@ -527,14 +544,14 @@ fun AppTheFloor(
 
                             //Time player 1
                             Box(Modifier.weight(94f).fillMaxSize().border(color = Color.Transparent, width = 1.dp)) {
-                                getPlayerStopwatch(playerStates.value.player1state, playerStopWatches.first)
+                                getPlayerStopwatch(uiState.playerStates.player1state, viewModel.stopWatches.first)
                             }
 
                             //Answer
                             Box(Modifier.weight(1139f).fillMaxSize().border(color = Color.Transparent, width = 1.dp)) {
                                 Text(
                                     modifier = Modifier.fillMaxWidth().align(Alignment.Center),
-                                    text = if (playerStates.value.shouldDisplayAnswer) currentQuestion?.answer ?: "" else "",
+                                    text = if (uiState.playerStates.shouldDisplayAnswer) currentQuestion?.answer ?: "" else "",
                                     style = textStyle,
                                     fontSize = 45.sp
                                 )
@@ -542,7 +559,7 @@ fun AppTheFloor(
 
                             //Time player 2
                             Box(Modifier.weight(94f).fillMaxSize().border(color = Color.Transparent, width = 1.dp)) {
-                                getPlayerStopwatch(playerStates.value.player2state, playerStopWatches.second)
+                                getPlayerStopwatch(uiState.playerStates.player2state, viewModel.stopWatches.second)
                             }
                         }
                     }
