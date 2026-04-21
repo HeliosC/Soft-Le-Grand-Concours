@@ -1,7 +1,5 @@
 package org.helios.quizlegrandconcours.viewmodel
 
-import androidx.compose.runtime.currentComposer
-import korlibs.math.geom.Point
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -11,12 +9,10 @@ import org.helios.quizlegrandconcours.component.ThemeStatus
 import org.helios.quizlegrandconcours.model.ITheme
 import org.helios.quizlegrandconcours.model.ITheme.Companion.changeSelectedTheme
 import org.helios.quizlegrandconcours.model.Round
-import org.helios.quizlegrandconcours.model.RoundGameState
 import org.helios.quizlegrandconcours.model.RoundState
 import org.helios.quizlegrandconcours.model.TimerStateM3
-import org.helios.quizlegrandconcours.rounds.M3.StateM3
+import org.helios.quizlegrandconcours.rounds.m3.StateM3
 import org.helios.quizlegrandconcours.util.SoundPlayer
-import org.helios.quizlegrandconcours.viewmodel.feature.ICanEliminate
 import org.helios.quizlegrandconcours.viewmodel.feature.IRoundSeeding
 import org.helios.quizlegrandconcours.viewmodel.feature.IThemeRound
 import org.helios.quizlegrandconcours.viewmodel.feature.IUpdatePlayerScore

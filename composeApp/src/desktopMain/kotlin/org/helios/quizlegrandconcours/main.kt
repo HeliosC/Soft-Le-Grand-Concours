@@ -31,7 +31,6 @@ import io.ktor.client.plugins.contentnegotiation.*
 import io.ktor.client.request.*
 import io.ktor.http.*
 import io.ktor.serialization.kotlinx.json.*
-import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.Json
 import org.helios.quizlegrandconcours.api.PlayerInfoAPI
@@ -40,15 +39,8 @@ import org.helios.quizlegrandconcours.api.server.*
 import org.helios.quizlegrandconcours.api.toResource
 import org.helios.quizlegrandconcours.component.DeskState
 import org.helios.quizlegrandconcours.component.admin.AdminPanel
-import org.helios.quizlegrandconcours.component.stopwatch.StopWatch
 import org.helios.quizlegrandconcours.model.*
 import org.helios.quizlegrandconcours.rounds.*
-import org.helios.quizlegrandconcours.rounds.M3.AppM3
-import org.helios.quizlegrandconcours.rounds.M3.StateM3
-import org.helios.quizlegrandconcours.rounds.Minute.AppMinute
-import org.helios.quizlegrandconcours.rounds.final.AppFINAL
-import org.helios.quizlegrandconcours.rounds.qcm.App
-import org.helios.quizlegrandconcours.rounds.theFloor.AppTheFloor
 import org.helios.quizlegrandconcours.viewmodel.QCMViewModel
 import org.helios.quizlegrandconcours.util.*
 import org.helios.quizlegrandconcours.viewmodel.FinalViewModel
@@ -97,25 +89,16 @@ fun main() {
 @Composable
 fun MainScreen(
     roundsState: RoundsUIState = remember { RoundsUIState(ROUNDS) },
+    gameViewModel: GameViewModel = GameViewModel(),
     exitApplication: () -> Unit
 ) {
-    //AFTER
-    //val gameState = MutableStateFlow(GameUIState())
+    val soundPlayer = remember { SoundPlayer() }
+    val coroutineScope = rememberCoroutineScope()
 
+    val gameState by gameViewModel.uiState.collectAsState()
     val currentRoundIndex by roundsState.currentRoundIndex.collectAsState()
     val roundWithTag by derivedStateOf { roundsState.roundsVM[currentRoundIndex] }
     val roundState: RoundViewModel<out Round, out RoundState> by derivedStateOf { roundWithTag.second }
-
-    val coroutineScope = rememberCoroutineScope()
-
-    var playersData by remember { mutableStateOf(mapOf<Int, PlayerInfoAPI>()) }
-    val soundPlayer = remember { SoundPlayer() }
-    var displayedInfoImage: String? by remember { mutableStateOf(null) }
-
-    val playerVoiceState = remember { mutableStateListOf<Boolean>() }
-    if (playerVoiceState.isEmpty()) {
-        for (i in 0 until RoundGameState.M1.players) playerVoiceState.add(false)
-    }
 
     val client by remember {
         mutableStateOf(
@@ -141,17 +124,12 @@ fun MainScreen(
         mutableStateOf(
             Server.getServer(object : IServer {
                 override fun onPostVoiceState(data: PlayerVoiceStateAPI) {
-                    val playerUiId = playersData.entries.indexOfFirst { it.value.discordId == data.id }.takeIf { it != -1 } ?: return
-                    playerVoiceState[playerUiId] = data.isSpeaking
+                    val playerUiId = gameState.playersData.entries.indexOfFirst { it.value.discordId == data.id }.takeIf { it != -1 } ?: return
+                    gameViewModel.onPlayerSpeakUpdate(playerUiId, data.isSpeaking)
                 }
             }).start(wait = false)
         )
     }
-
-    //******************** TIE BREAK *******************/
-    val tieBreakData = remember { mutableStateOf(TieBreakData()) }
-    var questionsBonus by remember { mutableStateOf(listOf<QuestionClassicData>()) }
-    //**************************************************/
 
     //Get Players from api
     LaunchedEffect(currentRoundIndex) {
@@ -193,7 +171,7 @@ fun MainScreen(
                         println("GET PLAYERS ERROR " + playersResponse.exception)
 
                         if (TEST_DATA) {
-                            playersData = mockedPlayers.toMap()
+                            gameViewModel.setPlayers(mockedPlayers.toMap())
                             roundsState.getVMByTag<HomeViewModel>("HOME")?.updateState { copy(players = mockedPlayers) }
                         }
                     }
@@ -208,11 +186,11 @@ fun MainScreen(
                                     id to playerInfoAPI.copy(nickname = playerInfoAPI.nickname.split(" ")[0] + i)
                                 })
 
-                            playersData = mockedPlayers.toMap()
+                            gameViewModel.setPlayers(mockedPlayers.toMap())
                             roundsState.getVMByTag<HomeViewModel>("HOME")?.updateState { copy(players = mockedPlayers) }
                         } else {
                             val players = playersResponse.data.mapIndexed { id, player -> id to player }
-                            playersData = players.toMap()
+                            gameViewModel.setPlayers(players.toMap())
 
                             roundsState.getVMByTag<HomeViewModel>("HOME")?.updateState {
                                 copy(players = players.sortedBy { (id, player) -> id })
@@ -272,35 +250,10 @@ fun MainScreen(
                 copy(questions = questionsFINAL)
             }
 
-            /*questionsQCM =
-                DataFileManager.loadList<QuestionQCMJsonData>(Res.readBytes("files/questions/questions-QCM$questionFileSuffix.json"))
-                    .mapIndexed { index, questionJsonData ->
-                        QuestionM1Data.from(questionJsonData, index + 1)
-                    }.iterator()*/
-
-            /*questionsM2 = DataFileManager.loadList<String>("files/questions/questionsM2$questionFileSuffix.json").mapIndexed { index, question ->
-                QuestionClassicData(index + 1, question, null, null)
-            }*/
-
-            /*themes = DataFileManager.loadList<ThemeWithQuestionsJson>(Res.readBytes("files/questions/questions-Theme$questionFileSuffix.json")).map {
-                ThemeWithQuestionsData(it)
-            }
-
-            questionsMinute = DataFileManager.loadList<QuestionClassicJson>(Res.readBytes("files/questions/questions-Minute$questionFileSuffix.json")).mapIndexed { index, question ->
+            val questionsBonus = DataFileManager.loadList<QuestionClassicJson>(Res.readBytes("files/questions/questions-Bonus$questionFileSuffix.json")).mapIndexed { index, question ->
                 QuestionClassicData(index + 1, question)
             }
-
-            questionsFINAL = DataFileManager.loadList<QuestionClassicJson>(Res.readBytes("files/questions/questions-Final$questionFileSuffix.json")).mapIndexed { index, question ->
-                QuestionClassicData(index + 1, question)
-            }
-
-            themesTheFloor = DataFileManager.loadList<ThemeTheFloorJson>(Res.readBytes("files/TheFloor/theFloor$questionFileSuffix.json")).mapIndexed { index, theme ->
-                ThemeTheFloor.fromJson(theme)
-            }
-
-            questionsBonus = DataFileManager.loadList<QuestionClassicJson>(Res.readBytes("files/questions/questions-Bonus$questionFileSuffix.json")).mapIndexed { index, question ->
-                QuestionClassicData(index + 1, question)
-            }*/
+            gameViewModel.setBonusQuestions(questionsBonus)
 
             questionsLoaded = true
         }
@@ -308,23 +261,19 @@ fun MainScreen(
 
     val iChangeUsername = object: IChangeUserName {
         override fun newUsername(id: Int, username: String) {
-            playersData = playersData.let {
-                val newMap = it.toMutableMap()
-                newMap[id] = newMap[id]?.copy(nickname = username) ?: return
-                newMap
-            }
+            gameViewModel.renamePlayer(id, username)
             //TODO: handle PlayerInfoAPI only in game state, not round state
         }
     }
 
     val buzzerManager = remember { BuzzerManager(
-        getPlayerData = { playersData },
+        getPlayerData = { gameState.playersData },
         getCurrentInterface = { roundState as? IBuzzerRound },
         hasBuzzersRemaining = { id ->
-            roundState.state.value.desksState.getOrDefault(id, DeskState.IDLE).hasBuzzersRemaining(roundState.roundData.legacyState, tieBreakData.value, id)
+            roundState.state.value.desksState.getOrDefault(id, DeskState.IDLE).hasBuzzersRemaining(roundState.roundData.legacyState, gameState.tieBreakData, id)
         },
         updateCurrentBuzzerState = { id, buzzNumber ->
-            if (tieBreakData.value.isTieBreakOn) {
+            if (gameState.tieBreakData.isTieBreakOn) {
                 roundState.updateDeskState { desksState ->
                     desksState.toMutableMap().also {
                         it[id] = DeskState.LAST_BUZZING
@@ -335,7 +284,7 @@ fun MainScreen(
             }
         },
         updatePreviousBuzzerState = { previousBuzzes ->
-            if (tieBreakData.value.isTieBreakOn) {
+            if (gameState.tieBreakData.isTieBreakOn) {
                 roundState.updateDeskState { desksState ->
                     desksState.toMutableMap().also { it.forEach { (id, _) ->
                         it[id] = DeskState.ALL_BUZZ_USED
@@ -355,8 +304,28 @@ fun MainScreen(
     ) }
 
 
+    val deskButtonHeight = remember { mutableStateOf(0) }
+    var previousDeskButtonHeight by remember { mutableStateOf(0) }
+
     var transitioningOutRound by remember { mutableStateOf(roundsState.roundsVM.first().second) }
     var isTransitioning by remember { mutableStateOf(false) }
+
+    val transitionProgress by animateFloatAsState(
+        targetValue = if (isTransitioning) 1f else 0f,
+        animationSpec = tween(durationMillis = if (isTransitioning) 1500 else 0, easing = LinearEasing)
+    )
+
+    if (transitionProgress == 1f) {
+        previousDeskButtonHeight = deskButtonHeight.value
+        transitioningOutRound = roundState
+    }
+
+    val deskButtonHeightChange = object : IDeskButtonHeightChange {
+        override fun onChange(height: Int) {
+            deskButtonHeight.value = height
+        }
+    }
+
 
     val adminAction: IAdminAction = object: IAdminAction {
         override fun saveDataToServer() {
@@ -515,15 +484,11 @@ fun MainScreen(
         }
 
         override fun displayInfoImage(url: String) {
-            if (displayedInfoImage == url) {
-                displayedInfoImage = null
-            } else {
-                displayedInfoImage = url
-            }
+            gameViewModel.setDisplayImage(url)
         }
 
         override fun changeRound(roundTag: String) {
-            tieBreakData.value = tieBreakData.value.copy(isTieBreakOn = false)
+            gameViewModel.setTieBreak(false)
 
             transitioningOutRound = roundState//.roundData.legacyState// roundState.value
             val nextRound = roundsState.setRound(roundTag)
@@ -542,23 +507,23 @@ fun MainScreen(
         }
 
         override fun nextQuestion() {
-            if (tieBreakData.value.isTieBreakOn) {
-                tieBreakData.value = tieBreakData.value.copy(currentQuestion = tieBreakData.value.currentQuestion + 1)
+            if (gameState.tieBreakData.isTieBreakOn) {
+                gameViewModel.changeBonusQuestion(1)
             } else {
                 (roundState as? IChangeQuestion)?.nextQuestion()
             }
         }
 
         override fun previousQuestion() {
-            if (tieBreakData.value.isTieBreakOn) {
-                tieBreakData.value = tieBreakData.value.copy(currentQuestion = tieBreakData.value.currentQuestion - 1)
+            if (gameState.tieBreakData.isTieBreakOn) {
+                gameViewModel.changeBonusQuestion(-1)
             } else {
                 (roundState as? IChangeQuestion)?.previousQuestion()
             }
         }
 
         override fun correctAnswer() {
-            if (tieBreakData.value.isTieBreakOn) {
+            if (gameState.tieBreakData.isTieBreakOn) {
                 buzzerManager.clearBuzzers()
             } else {
                 (roundState as? IValidatePlayerAnswer)?.let { roundVM ->
@@ -570,7 +535,7 @@ fun MainScreen(
         }
 
         override fun rejectAnswer() {
-            if (tieBreakData.value.isTieBreakOn) {
+            if (gameState.tieBreakData.isTieBreakOn) {
                 buzzerManager.nextBuzzer()
             } else {
                 (roundState as? IValidatePlayerAnswer)?.let { roundVM ->
@@ -593,19 +558,6 @@ fun MainScreen(
                 }
             }
         }
-    }
-
-    val deskButtonHeight = remember { mutableStateOf(0) }
-    var previousDeskButtonHeight by remember { mutableStateOf(0) }
-
-    val transitionProgress by animateFloatAsState(
-        targetValue = if (isTransitioning) 1f else 0f,
-        animationSpec = tween(durationMillis = if (isTransitioning) 1500 else 0, easing = LinearEasing)
-    )
-
-    if (transitionProgress == 1f) {
-        previousDeskButtonHeight = deskButtonHeight.value
-        transitioningOutRound = roundState
     }
 
     val onKeyEvent: (KeyEvent) -> Boolean =  {
@@ -655,12 +607,6 @@ fun MainScreen(
         }
     }
 
-    val deskButtonHeightChange = object : IDeskButtonHeightChange {
-        override fun onChange(height: Int) {
-            deskButtonHeight.value = height
-        }
-    }
-
     val mainWindowState = rememberWindowState(
         placement = WindowPlacement.Floating,
         size = DpSize(1920.dp, (1080 * 250 / (250 - 7.3)).dp)
@@ -685,10 +631,8 @@ fun MainScreen(
                 deskButtonHeight = previousDeskButtonHeight,
                 deskButtonHeightChange = deskButtonHeightChange,
                 deskHeightUpdate = transitionProgress == 1f,
-                tieBreakData = tieBreakData.value,
-                displayedInfoImage = displayedInfoImage,
+                gameState = gameState,
                 iChangeUsername = iChangeUsername,
-                playerVoiceState = playerVoiceState.mapIndexed { id, player -> id to player }.toMap(),
                 modifier = Modifier.drawWithCache {
                     val path = Path().apply {
                         val radius = transitionProgress * size.maxDimension
@@ -720,10 +664,8 @@ fun MainScreen(
                     deskButtonHeight = deskButtonHeight.value,
                     deskButtonHeightChange = deskButtonHeightChange,
                     deskHeightUpdate = true,
-                    tieBreakData = tieBreakData.value,
-                    displayedInfoImage = displayedInfoImage,
+                    gameState = gameState,
                     iChangeUsername = iChangeUsername,
-                    playerVoiceState = playerVoiceState.mapIndexed { id, player -> id to player }.toMap(),
                     Modifier.drawWithCache {
                         val path = Path().apply {
                             val radius = transitionProgress * size.maxDimension
@@ -757,8 +699,8 @@ fun MainScreen(
         AdminPanel(
             iAdminPanel = adminAction,
             roundsState = roundsState,
+            gameViewModel = gameViewModel,
             buzzerManager = buzzerManager,
-            tieBreakData,
             soundPlayer,
             client
         )
@@ -773,10 +715,8 @@ fun displayManche(
     deskButtonHeight: Int,
     deskButtonHeightChange: IDeskButtonHeightChange,
     deskHeightUpdate: Boolean,
-    tieBreakData: TieBreakData,
-    displayedInfoImage: String?,
+    gameState: GameViewModel.GameUIState,
     iChangeUsername: IChangeUserName,
-    playerVoiceState: Map<Int, Boolean>,
     modifier: Modifier
 ) {
     Box(
@@ -799,7 +739,7 @@ fun displayManche(
             )
         }
 
-        displayedInfoImage?.let {
+        gameState.displayedInfoImage?.let {
             Box(Modifier.zIndex(1f).padding(64.dp).fillMaxSize(0.78f).align(Alignment.BottomCenter)) {
                 AsyncImage(
                     modifier = Modifier.fillMaxSize().align(Alignment.Center),
@@ -810,65 +750,15 @@ fun displayManche(
             }
         }
 
-        when(roundState) {
-            is HomeViewModel -> Home()
-
-            is QCMViewModel ->
-                App(
-                    viewModel = roundState,
-                    tieBreakData = tieBreakData,
-                    playerVoiceState = playerVoiceState,
-                    deskButtonHeightChange = deskButtonHeightChange,
-                    deskButtonHeight = deskButtonHeight,
-                    deskHeightUpdate = deskHeightUpdate,
-                    iChangeUsername = iChangeUsername
-                )
-
-            is TheFloorViewModel -> AppTheFloor(
-                viewModel = roundState,
-                playerVoiceState = playerVoiceState,
-                deskButtonHeightChange = deskButtonHeightChange,
-                deskButtonHeight = deskButtonHeight,
-                deskHeightUpdate = deskHeightUpdate,
-                iChangeUsername = iChangeUsername
-            )
-
-            is MinuteViewModel -> AppMinute(
-                viewModel = roundState,
-                playerVoiceState = playerVoiceState,
-                deskButtonHeightChange = deskButtonHeightChange,
-                deskButtonHeight = deskButtonHeight,
-                deskHeightUpdate = deskHeightUpdate,
-                iChangeUsername = iChangeUsername
-            )
-
-            is M3ViewModel -> AppM3(
-                viewModel = roundState,
-                soundPlayer = soundPlayer,
-                mainWindowState = mainWindowState,
-                tieBreakData = tieBreakData,
-                playerVoiceState = playerVoiceState,
-                deskButtonHeightChange = deskButtonHeightChange,
-                deskButtonHeight = deskButtonHeight,
-                deskHeightUpdate = deskHeightUpdate,
-                iChangeUsername = iChangeUsername
-
-            )
-
-            is FinalViewModel -> AppFINAL(
-                viewModel = roundState,
-                playerVoiceState = playerVoiceState,
-                deskButtonHeightChange = deskButtonHeightChange,
-                deskButtonHeight = deskButtonHeight,
-                deskHeightUpdate = deskHeightUpdate,
-                iChangeUsername = iChangeUsername
-            )
-
-            is PodiumViewModel ->
-                Podium(
-                    viewModel = roundState,
-                    playerVoiceState = playerVoiceState
-                )
-        }
+        RoundScreen(
+            roundVM = roundState,
+            gameState = gameState,
+            soundPlayer = soundPlayer,
+            mainWindowState = mainWindowState,
+            deskButtonHeight = deskButtonHeight,
+            deskButtonHeightChange = deskButtonHeightChange,
+            deskHeightUpdate = deskHeightUpdate,
+            iChangeUsername = iChangeUsername
+        )
     }
 }

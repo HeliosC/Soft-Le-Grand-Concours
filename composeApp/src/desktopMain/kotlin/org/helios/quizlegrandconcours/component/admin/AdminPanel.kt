@@ -59,35 +59,14 @@ val adminCheckboxStyle = Modifier.focusProperties { canFocus = false }
 @Composable
 fun AdminPanel(
     iAdminPanel: IAdminAction,
-
-    //players: List<PlayerInfoAPI>,
-    //stateM1: QuizQuestionState,
-    //currentQuestion: IQuestionData?,
     roundsState: RoundsUIState,
+    gameViewModel : GameViewModel,
     buzzerManager: BuzzerManager,
-    //desksState: SnapshotStateList<DeskState>,
-    //themesTheFloor: List<ThemeTheFloor>,
-    //themesM3: List<ThemeWithQuestionsData>,
-    //playersTheFloor: List<Pair<Int, PlayerInfoAPI>>,
-    //playersMinute: List<Pair<Int, PlayerInfoAPI>>,
-    //playersM3: List<Pair<Int, PlayerInfoAPI>>,
-    //playersFINAL: List<Pair<Int, PlayerInfoAPI>>,
-    //playerBuzzerCurrent: Int,
-    //playerBuzzerOrder: SnapshotStateList<Int>,
-    //playerStatesTheFloor: TheFloorPlayerStates,
-    //scoresTheFloor: List<TheFloorScore.Duel>,
-    //timerStateM3: TimerStateM3,
-    //currentPlayerM3: Int,
-    //isPreviousQuestionDisplayed: Boolean,
-    //mAnswers: List<Char?>,
-    //correctAnswer: Char,
-    tieBreakData: MutableState<TieBreakData>,
     soundPlayer: SoundPlayer,
     apiClient: HttpClient
 ) {
     val coroutineScope = rememberCoroutineScope()
 
-    //val roundState = roundWithTag.second
     val currentRoundIndex by roundsState.currentRoundIndex.collectAsState()
     val roundWithTag by derivedStateOf { roundsState.roundsVM[currentRoundIndex] }
     val roundVM: RoundViewModel<out Round, out RoundState> by derivedStateOf { roundWithTag.second }
@@ -95,26 +74,13 @@ fun AdminPanel(
     var showEliminated by remember { mutableStateOf(true) }
     var showBuzzer by remember { mutableStateOf(true) }
 
-    //only for update ui?
-    val uiState by roundVM.state.collectAsState() // roundVM.state.map { it to roundVM }.collectAsState(roundVM.state.value to roundVM)
-    //val stateWithVM = uiState to roundVM
-
+    val uiState by roundVM.state.collectAsState()
+    val gameState by gameViewModel.uiState.collectAsState()
     val buzzersState by buzzerManager.state.collectAsState()
 
-    //val players by derivedStateOf { uiState.players }
 
-    /*
-    var answers by remember { mutableStateOf(listOf<Char?>()) }
-    if (mAnswers.isNotEmpty() || stateM1 == QuizQuestionState.QUESTION_DISPLAYED) {
-        answers = mAnswers.toMutableList()
-    }
-     */
-
-    //val playerScoresTheFloor: List<TheFloorScore.PlayerTotal> = scoresTheFloor.getSortedPlayersTotal(playersTheFloor.map { it.first })
-    //var isPreselectingTheFloorThemes by remember { mutableStateOf(true) }
-
-    val currentQuestion: IQuestionData? = if (tieBreakData.value.isTieBreakOn) {
-        null //questionsBonus.getOrNull(tieBreakData.value.currentQuestion)
+    val currentQuestion: IQuestionData? = if (gameState.tieBreakData.isTieBreakOn) {
+        gameState.questionsBonus.getOrNull(gameState.tieBreakData.currentQuestion)
     } else {
         when (val uiState = uiState) {
             is RoundState.Home, is RoundState.Podium -> null
@@ -175,8 +141,6 @@ fun AdminPanel(
                             QuizQuestionState.ANSWER_CD_END,
                             QuizQuestionState.CORRECT_ANSWER_DISPLAYED -> {}
                         }
-
-                        //round.value = round
                     },
                     colors = ButtonDefaults.buttonColors(
                         backgroundColor = if (roundWithTag.first == roundTag) Color.Green else Color.Blue,
@@ -189,7 +153,6 @@ fun AdminPanel(
         }
 
         (roundVM as? TimerManager)?.let {
-            //if (roundState.value == RoundGameState.THE_FLOOR || roundState.value == RoundGameState.MINUTE || roundState.value == RoundGameState.M3) {
             Row {
                 SmallButton(
                     modifier = adminButtonStyle.weight(1f),
@@ -242,7 +205,7 @@ fun AdminPanel(
             }
         }
 
-        if (roundVM !is QCMViewModel || tieBreakData.value.isTieBreakOn) {
+        if (roundVM !is QCMViewModel || gameState.tieBreakData.isTieBreakOn) {
             Row {
                 SmallButton(
                     modifier = adminButtonStyle.weight(1f),
@@ -261,15 +224,6 @@ fun AdminPanel(
         }
 
         var questionDisplayed = currentQuestion?.toAdminPanelDisplay() ?: "Question"
-            /*remove: when (val uiState = uiState) {
-            is RoundState.QCM -> if (uiState.questionState == QuizQuestionState.SCORES) {
-                    uiState.questions.getOrNull(uiState.currentQuestionIndex + 1)
-                } else {
-                    currentQuestion
-                    //uiState.questions.getOrNull(uiState.currentQuestionIndex.coerceAtLeast(0))
-                }
-            else -> currentQuestion
-        }?.toAdminPanelDisplay() ?: "Question"*/
 
         /** List<ImageName, Url> */
         val urlDisplayable: MutableList<Pair<String, String>> = mutableListOf()
@@ -313,7 +267,6 @@ fun AdminPanel(
         (roundVM as? QCMViewModel)?.withState { qcmVM, state ->
             val currentQuestion = currentQuestion as? QuestionM1Data ?: return@withState
 
-            //val state = qcmVM.state.value
             Row {
                 SmallButton(
                     modifier = adminButtonStyle.weight(1f),
@@ -371,43 +324,27 @@ fun AdminPanel(
                 }
             }
 
-            //if (currentQuestion is QuestionM1Data) {
-                Row {
-                    for (answer in AnswerEnum.entries) {
-                        SmallButton(
-                            modifier = adminButtonStyle.weight(1f),
-                            onClick = { qcmVM.onAnswerRevealed(answer.answer) },
-                            border = BorderStroke(5.dp, if (state.questionState == QuizQuestionState.ANSWER_CD_END || state.questionState == QuizQuestionState.CORRECT_ANSWER_DISPLAYED) Color.Green else Color.Blue),
-                            colors = ButtonDefaults.buttonColors(
-                                backgroundColor = Color.Blue,
-                                contentColor = Color.White
-                            )
-                        ) {
-                            Text(
-                                """${answer.answer} (${state.answers.count { it.value == answer.answer }})${currentQuestion?.let { " - " + answer.getAnswerFromData(it) }}"""
-                            )
-                        }
+            Row {
+                for (answer in AnswerEnum.entries) {
+                    SmallButton(
+                        modifier = adminButtonStyle.weight(1f),
+                        onClick = { qcmVM.onAnswerRevealed(answer.answer) },
+                        border = BorderStroke(5.dp, if (state.questionState == QuizQuestionState.ANSWER_CD_END || state.questionState == QuizQuestionState.CORRECT_ANSWER_DISPLAYED) Color.Green else Color.Blue),
+                        colors = ButtonDefaults.buttonColors(
+                            backgroundColor = Color.Blue,
+                            contentColor = Color.White
+                        )
+                    ) {
+                        Text(
+                            """${answer.answer} (${state.answers.count { it.value == answer.answer }})${currentQuestion?.let { " - " + answer.getAnswerFromData(it) }}"""
+                        )
                     }
                 }
-            //}
-        }
-
-        /*var seedingM1 by remember { mutableStateOf(listOf<Int>()) }
-        if (seedingM1.isEmpty()) {
-            val mSeeding = mutableListOf<Int>()
-            for (k in players.indices) {
-                mSeeding.add(0)
             }
-            seedingM1 = mSeeding
-        }*/
-
-        //val seedingM3 = remember { mutableStateMapOf<Int, Int>() }
+        }
 
         val roundPlayersList = uiState.players
         val roundPlayersMap = roundPlayersList.toMap()
-        /*players.mapIndexed { id, playerInfoAPI ->
-            id to playerInfoAPI
-        }*/
 
         val playersNotEliminated = roundPlayersList.filterIndexed { id, _ ->
             uiState.desksState[id] != DeskState.ELIMINATED
@@ -438,7 +375,6 @@ fun AdminPanel(
         }
 
         (roundVM as? IValidatePlayerAnswer)?.let {
-        //if (roundState.value == RoundGameState.THE_FLOOR || roundState.value == RoundGameState.MINUTE || roundState.value == RoundGameState.M3) {
             Row {
                 SmallButton(
                     modifier = adminButtonStyle.weight(1f),
@@ -446,15 +382,6 @@ fun AdminPanel(
                         coroutineScope.launch {
                             it.onCorrectAnswer(soundPlayer)
                         }
-                        /*when (roundState) {
-                            RoundGameState.THE_FLOOR -> iAdminPanel.onTheFloorCorrectAnswer()
-                            RoundGameState.MINUTE -> iAdminPanel.onMinuteCorrectAnswer()
-                            RoundGameState.M3 -> {
-                                iAdminPanel.increasePlayerScoreM3(currentPlayerM3)
-                                iAdminPanel.nextQuestion()
-                            }
-                            else -> {}
-                        }*/
                     }
                 ) {
                     Text("Correct {1}")
@@ -466,11 +393,6 @@ fun AdminPanel(
                         coroutineScope.launch {
                             it.onRejectAnswer(soundPlayer)
                         }
-                        /*when(roundState.value) {
-                        RoundGameState.THE_FLOOR -> iAdminPanel::onTheFloorSkip
-                        RoundGameState.MINUTE -> iAdminPanel::nextQuestion
-                        RoundGameState.M3 -> iAdminPanel::nextQuestion
-                        else -> return*/
                     }
                 ) {
                     Text("Passe {2}")
@@ -497,8 +419,7 @@ fun AdminPanel(
         }
 
         Row {
-            //seedings
-
+            //generate round
             if (!roundsState.isLastRound) {
                 SmallButton(
                     modifier = adminButtonStyle,
@@ -516,18 +437,18 @@ fun AdminPanel(
             if (roundVM.roundData.legacyState.isTieBreakable) {
                 SmallButton(
                     modifier = adminButtonStyle,
-                    colors = ButtonDefaults.buttonColors(backgroundColor = if (tieBreakData.value.isTieBreakOn) Color.Green else Color.Gray, contentColor = Color.White),
+                    colors = ButtonDefaults.buttonColors(backgroundColor = if (gameState.tieBreakData.isTieBreakOn) Color.Green else Color.Gray, contentColor = Color.White),
                     onClick = {
-                        tieBreakData.value = tieBreakData.value.copy(isTieBreakOn = !tieBreakData.value.isTieBreakOn)
+                        gameViewModel.setTieBreak(!gameState.tieBreakData.isTieBreakOn)
                     }
                 ) {
-                    Text("TieBreak ${if (tieBreakData.value.isTieBreakOn) "ON" else "Off" }")
+                    Text("TieBreak ${if (gameState.tieBreakData.isTieBreakOn) "ON" else "Off" }")
                 }
             }
         }
 
         //Buzzers
-        if (tieBreakData.value.isTieBreakOn || roundVM.roundData.legacyState == RoundGameState.FINAL) {
+        if (gameState.tieBreakData.isTieBreakOn || roundVM.roundData.legacyState == RoundGameState.FINAL) {
             Column(Modifier.padding(4.dp).border(width = 2.dp, color = Color.Gray).padding(4.dp)) {
                 Row {
                     Text(
@@ -583,9 +504,9 @@ fun AdminPanel(
             val weight2 = 0.7f
 
             val playersToShow = if (roundVM !is ICanEliminate || showEliminated) {
-                    roundPlayersList
-                } else {
-                    playersNotEliminated
+                roundPlayersList
+            } else {
+                playersNotEliminated
             }
 
             itemsIndexed(playersToShow) { index, (id, player) ->
@@ -593,12 +514,11 @@ fun AdminPanel(
                     AdminPlayerTableCell(weight1, modifier = Modifier.wrapContentHeight()) {
                         Text(
                             text = player.nickname
-                                + ((uiState as? RoundState.QCM)?.answers[id]?.let { " ($it)" } ?: ""),
+                                    + ((uiState as? RoundState.QCM)?.answers[id]?.let { " ($it)" } ?: ""),
                             maxLines = 1,
                             modifier = Modifier.weight(weight1).fillMaxHeight().align(Alignment.CenterVertically),
                             color = if(buzzersState.playerBuzzerOrder.getOrNull(buzzersState.playerBuzzerCurrentPosition) == id ||
                                 (uiState as? RoundState.QCM)?.let { it.correctAnswer != null && it.answers[id] == it.correctAnswer } == true)
-                                //(roundState.value == RoundGameState.M1 && answers.getOrNull(id) == correctAnswer))
                                 Color.Green
                             else
                                 Color.Black,
@@ -607,7 +527,6 @@ fun AdminPanel(
                     }
                     AdminPlayerTableCell(weight2) {
                         (roundVM as? FinalViewModel)?.withState { finalVM, state ->
-                        //if (roundVM.roundData.legacyState == RoundGameState.FINAL) {
                             SmallButton(
                                 modifier = adminButtonStyle.weight(1f).border(5.dp, if (state.desksState[id] == DeskState.FIRST_BUZZING) Color.Green else Color.Transparent),
                                 onClick = {
@@ -656,7 +575,6 @@ fun AdminPanel(
                             CompositionLocalProvider(
                                 LocalMinimumInteractiveComponentEnforcement provides false,
                             ) {
-                                //var checked by remember { mutableStateOf(true) }
                                 Checkbox(
                                     modifier = adminCheckboxStyle.fillMaxHeight().align(Alignment.CenterVertically).weight(1f),
                                     checked = !it.isEliminate(id),
@@ -692,19 +610,19 @@ fun AdminPanel(
                         }
 
                         //TieBreak
-                        if (roundVM.roundData.legacyState.isTieBreakable && tieBreakData.value.isTieBreakOn) {
+                        if (roundVM.roundData.legacyState.isTieBreakable && gameState.tieBreakData.isTieBreakOn) {
                             CompositionLocalProvider(
                                 LocalMinimumInteractiveComponentEnforcement provides false,
                             ) {
                                 Checkbox(
                                     modifier = adminCheckboxStyle.fillMaxHeight().align(Alignment.CenterVertically).weight(1f),
                                     colors = CheckboxDefaults.colors(uncheckedColor = Color.Green),
-                                    checked = id in tieBreakData.value.players,
+                                    checked = id in gameState.tieBreakData.players,
                                     onCheckedChange = { isChecked ->
                                         if (isChecked) {
-                                            tieBreakData.value = tieBreakData.value.copy(players = tieBreakData.value.players.toMutableSet().also { it.add(id) })
+                                            gameViewModel.addTieBreakPlayer(id)
                                         } else {
-                                            tieBreakData.value = tieBreakData.value.copy(players = tieBreakData.value.players.toMutableSet().also { it.remove(id) })
+                                            gameViewModel.removeTieBreakPlayer(id)
                                         }
                                     }
                                 )

@@ -1,20 +1,17 @@
 package org.helios.quizlegrandconcours.model
 
-import androidx.lifecycle.ViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import org.helios.quizlegrandconcours.api.PlayerInfoAPI
 import org.helios.quizlegrandconcours.component.DeskState
 import org.helios.quizlegrandconcours.component.ThemeStatus
-import org.helios.quizlegrandconcours.rounds.M3.StateM3
+import org.helios.quizlegrandconcours.rounds.m3.StateM3
 import org.helios.quizlegrandconcours.rounds.theFloor.StateTheFloor
 import org.helios.quizlegrandconcours.rounds.theFloor.TheFloorPlayerStates
 import org.helios.quizlegrandconcours.rounds.theFloor.TheFloorScore
 import org.helios.quizlegrandconcours.rounds.theFloor.TheFloorScore.getSortedPlayersTotal
 import org.helios.quizlegrandconcours.viewmodel.QCMViewModel
-import org.helios.quizlegrandconcours.util.ScoreUtil.compareWithSeeding
-import org.helios.quizlegrandconcours.viewmodel.FinalViewModel
 import org.helios.quizlegrandconcours.viewmodel.HomeViewModel
 import org.helios.quizlegrandconcours.viewmodel.M3ViewModel
 import org.helios.quizlegrandconcours.viewmodel.MinuteViewModel
@@ -103,19 +100,6 @@ sealed interface Round {
         override val players: Int = Int.MAX_VALUE
         override val qualified: Int = Int.MAX_VALUE
     }
-}
-
-data class GameUIState(
-    val players: Map<Int, PlayerInfoAPI> = emptyMap(),
-    val playerVoiceState: Map<Int, Boolean> = emptyMap(),
-    val tieBreakData: TieBreakData = TieBreakData(),
-)
-
-class GameViewModel: ViewModel() {
-    private val _uiState = MutableStateFlow(
-        GameUIState()
-    )
-    val uiState: StateFlow<GameUIState> = _uiState.asStateFlow()
 }
 
 sealed interface RoundState {

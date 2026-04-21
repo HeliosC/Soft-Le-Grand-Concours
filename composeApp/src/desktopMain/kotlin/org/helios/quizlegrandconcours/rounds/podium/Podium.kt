@@ -1,4 +1,4 @@
-package org.helios.quizlegrandconcours.rounds
+package org.helios.quizlegrandconcours.rounds.podium
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.border
@@ -18,6 +18,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import org.helios.quizlegrandconcours.component.PodiumPlayer
 import org.helios.quizlegrandconcours.viewmodel.PodiumViewModel
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.ui.tooling.preview.Preview
 import quizlegrandconcours.composeapp.generated.resources.Res
 import quizlegrandconcours.composeapp.generated.resources.podium
@@ -65,7 +66,7 @@ fun Podium(
         Box(Modifier.fillMaxSize()) {
             Image(
                 modifier = Modifier.fillMaxSize(),
-                painter = org.jetbrains.compose.resources.painterResource(Res.drawable.podium),
+                painter = painterResource(Res.drawable.podium),
                 contentDescription = ""
             )
 
