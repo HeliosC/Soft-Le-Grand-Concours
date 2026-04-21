@@ -44,12 +44,10 @@ class BuzzerManager(
         buzzerWS = Buzzer.initWebSocket { buzzEvent ->
             when (buzzEvent) {
                 is NewBuzzData -> {
-                    //playerBuzzerId[buzzEvent.user] = buzzEvent.name
                     buzzEvent.user?.let {
                         _state.update { state -> state.copy(
                             playerBuzzerWebsiteId = state.playerBuzzerWebsiteId.toMutableMap().also { it[buzzEvent.name] = buzzEvent.user }
                         ) }
-                        //playerBuzzerWebsiteId[buzzEvent.name] = buzzEvent.user
                     }
 
                     val player = buzzEvent.name
@@ -66,10 +64,6 @@ class BuzzerManager(
 
                     updateStates()
                     onNewBuzz(id)
-
-                    /*if (desksState[id].hasBuzzersRemaining(roundState.roundData.legacyState, tieBreakData.value, id)) {
-                        playerBuzzerOrder.add(id)
-                    }*/
                 }
 
                 RemoveAllBuzzData -> {
@@ -78,13 +72,11 @@ class BuzzerManager(
                 }
 
                 is RemoveBuzzData -> {
-                    //val player = playerBuzzerId.getOrDefault(buzzEvent.user, "")
                     val player = state.value.playerBuzzerWebsiteId.entries.find { it.value == buzzEvent.user }?.key
                     val id = getPlayerData().entries.indexOfFirst { it.value.nickname.equals(player, ignoreCase = true) }
                     if (id != -1) {
                         updateStates()
                         onRemoveBuzz(id)
-                        //desksState[id] = DeskState.IDLE
                     }
                 }
             }
@@ -102,14 +94,6 @@ class BuzzerManager(
 
     private fun clearBuzzStatesByAdmin() {
         getCurrentInterface()?.onClearBuzzers()
-
-        /*roundState.updateDeskState { desksState ->
-            desksState.toMutableMap().also { it.forEach { (id, state) ->
-                if (state.isInABuzzingOrientedState()) {
-                    it[id] = DeskState.IDLE //TODO - ok ??
-                }
-            }}
-        }*/
     }
 
     private fun updateStates() {
@@ -129,23 +113,7 @@ class BuzzerManager(
 
     fun nextBuzzer() {
         getCurrentInterface()?.onNextBuzzer()
-        /*if (roundState.roundData.legacyState == RoundGameState.FINAL && playerBuzzerOrder.count { it == getPlayerBuzzerCurrentID() } < FinalConst.MAX_BUZZER_PER_PLAYER) {
-            //val playerBuzzId = playerBuzzerId.entries.find { it.value == players[playerBuzzerCurrent].nickname }?.key
 
-
-            /*val playerNickname = playersData[getPlayerBuzzerCurrentID() ?: -1]?.nickname
-            val playerBuzzId = playerBuzzerWebsiteId.firstNotNullOfOrNull { (name, wsID) -> wsID.takeIf { name.equals(playerNickname,true) } }
-            buzzerWS?.send("42[\"deletebuzz\",{\"id\":\"$playerBuzzId\",\"room\":\"heliosquiz\"}]")*/
-            this.clearCurrentBuzzer()
-
-
-            //buzzerWS.send("42[\"remove_buzz\",{\"user\":\"$playerBuzzId\"}]")
-            //clearBuzzerByAdmin(playerBuzzerCurrent)
-        }*/
-
-
-        //clearBuzzStatesByAdmin() TODO: c'est ok de remove ??
-        //playerBuzzerCurrentPosition++
         _state.update { it.copy(
             playerBuzzerCurrentPosition = it.playerBuzzerCurrentPosition + 1
         ) }
