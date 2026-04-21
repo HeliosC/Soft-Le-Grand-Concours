@@ -3,25 +3,6 @@ package org.helios.quizlegrandconcours.viewmodel.feature
 import org.helios.quizlegrandconcours.model.TimerStateM3
 import org.helios.quizlegrandconcours.util.SoundPlayer
 
-/*object IM3VM : TimerManager {
-    override var timer: MutableState<TimerStateM3> = mutableStateOf(TimerStateM3.IDLE)
-
-
-    fun onTimerAdd(player: Int, seconds: Int) {
-                when (roundState.value) {
-
-                    RoundGameState.MINUTE -> {
-                        minuteStopWatches[player]?.addTime(seconds)
-
-                        if ((minuteStopWatches[player]?.timeMillis ?: 0) > 0 && desksState[player] == DeskState.ELIMINATED) {
-                            desksState[player] = DeskState.NOT_PLAYING
-                        }
-                    }
-                    else -> {}
-                }
-            }
-}*/
-
 interface TimerManager {
     var timerState: TimerStateM3
 

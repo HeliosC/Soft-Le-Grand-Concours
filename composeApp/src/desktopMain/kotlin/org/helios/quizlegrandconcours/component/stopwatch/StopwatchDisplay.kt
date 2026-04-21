@@ -14,7 +14,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.helios.quizlegrandconcours.model.TimerStateM3
-import org.helios.quizlegrandconcours.rounds.StateM3
 
 @Composable
 fun StopwatchDisplay(

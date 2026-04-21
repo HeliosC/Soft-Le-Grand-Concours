@@ -34,6 +34,10 @@ import org.helios.quizlegrandconcours.rounds.theFloor.TheFloorScore.getPlayerSco
 import org.helios.quizlegrandconcours.rounds.theFloor.TheFloorScore.getPlayerTotal
 import org.helios.quizlegrandconcours.util.GlobalConst
 import org.helios.quizlegrandconcours.util.SoundPlayer
+import org.helios.quizlegrandconcours.viewmodel.FinalViewModel
+import org.helios.quizlegrandconcours.viewmodel.HomeViewModel
+import org.helios.quizlegrandconcours.viewmodel.M3ViewModel
+import org.helios.quizlegrandconcours.viewmodel.PodiumViewModel
 import org.helios.quizlegrandconcours.viewmodel.feature.IRoundSeeding
 import org.helios.quizlegrandconcours.viewmodel.feature.IUpdatePlayerScore
 import org.helios.quizlegrandconcours.viewmodel.QCMViewModel
@@ -108,12 +112,11 @@ fun AdminPanel(
     //val playerScoresTheFloor: List<TheFloorScore.PlayerTotal> = scoresTheFloor.getSortedPlayersTotal(playersTheFloor.map { it.first })
     //var isPreselectingTheFloorThemes by remember { mutableStateOf(true) }
 
-    //TODO: in admin only
     val currentQuestion: IQuestionData? = if (tieBreakData.value.isTieBreakOn) {
         null //questionsBonus.getOrNull(tieBreakData.value.currentQuestion)
     } else {
         when (val uiState = uiState) {
-            //RoundGameState.Home, RoundGameState.PODIUM -> null
+            is RoundState.Home, is RoundState.Podium -> null
             is RoundState.QCM -> if (uiState.questionState == QuizQuestionState.SCORES) {
                 uiState.questions.getOrNull(uiState.currentQuestionIndex + 1)
             } else {
@@ -126,12 +129,8 @@ fun AdminPanel(
             }
 
             //RoundGameState.MINUTE -> questionsMinute.getOrNull(currentQuestionMinute)
-            /*RoundGameState.M3 -> {
-                themes.singleOrNull { it.status == ThemeStatus.SELECTED }?.currentQuestion
-            }*/
-
-            //RoundGameState.FINAL -> questionsFINAL.getOrNull(currentQuestionFINAL)
-            else -> null
+            is RoundState.M3 -> uiState.currentQuestion
+            is RoundState.Final -> uiState.currentQuestion
         }
     }
 
@@ -405,7 +404,7 @@ fun AdminPanel(
             seedingM1 = mSeeding
         }*/
 
-        val seedingM3 = remember { mutableStateMapOf<Int, Int>() }
+        //val seedingM3 = remember { mutableStateMapOf<Int, Int>() }
 
         val roundPlayersList = uiState.players
         val roundPlayersMap = roundPlayersList.toMap()
@@ -708,16 +707,17 @@ fun AdminPanel(
                         )
                     }
                     AdminPlayerTableCell(weight2) {
-                        /*if (roundState.roundData.legacyState == RoundGameState.FINAL) {
+                        (roundVM as? FinalViewModel)?.withState { finalVM, state ->
+                        //if (roundVM.roundData.legacyState == RoundGameState.FINAL) {
                             SmallButton(
-                                modifier = adminButtonStyle.weight(1f).border(5.dp, if (desksState[id] == DeskState.FIRST_BUZZING) Color.Green else Color.Transparent),
+                                modifier = adminButtonStyle.weight(1f).border(5.dp, if (state.desksState[id] == DeskState.FIRST_BUZZING) Color.Green else Color.Transparent),
                                 onClick = {
-                                    iAdminPanel.increasePlayerScoreFINAL(id, 2)
+                                    finalVM.increasePlayerScore(id, 2)
                                 }
                             ) {
                                 Text("+2")
                             }
-                        }*/
+                        }
 
                         (roundVM as? IUpdatePlayerScore)?.let {
                         //if (roundState.value in listOf(RoundGameState.M1, RoundGameState.M2, RoundGameState.FINAL)) {
@@ -759,16 +759,16 @@ fun AdminPanel(
                         }
 
 
-                        /*if (roundState.value == RoundGameState.FINAL) {
+                        (roundVM as? FinalViewModel)?.withState { finalVM, state ->
                             SmallButton(
                                 modifier = adminButtonStyle.weight(1f),
                                 onClick = {
-                                    iAdminPanel.decreasePlayerScoreFINAL(id, 2)
+                                    finalVM.decreasePlayerScore(id, 2)
                                 }
                             ) {
                                 Text("-2")
                             }
-                        }*/
+                        }
 
                         //ICanEliminate??
                         //if (roundState.value == RoundGameState.M2 || (TheFloorConst.CAN_ELIMINATE_IN_ROUND && roundState.value == RoundGameState.THE_FLOOR)) {
@@ -791,11 +791,11 @@ fun AdminPanel(
                             }
                         }
 
-                        /*if (roundState.value == RoundGameState.M3) {
+                        (roundVM as? M3ViewModel)?.withState { m3VM, state ->
                             SmallButton(
                                 modifier = adminButtonStyle.weight(1f),
                                 onClick = {
-                                    iAdminPanel.switchStateM3(id)
+                                    m3VM.switchState(id, iAdminPanel::saveDataToServer)
                                 }
                             ) {
                                 Text("GO")
@@ -806,13 +806,13 @@ fun AdminPanel(
                             ) {
                                 Checkbox(
                                     modifier = adminCheckboxStyle.fillMaxHeight().align(Alignment.CenterVertically).weight(1f),
-                                    checked = desksState[id] == DeskState.ALL_BUZZ_USED,
+                                    checked = state.desksState[id] == DeskState.ALL_BUZZ_USED,
                                     onCheckedChange = { _ ->
-                                        iAdminPanel.playerPlayedM3(id)
+                                        m3VM.playerPlayed(id)
                                     }
                                 )
                             }
-                        }*/
+                        }
 
                         //TieBreak
                         if (roundVM.roundData.legacyState.isTieBreakable && tieBreakData.value.isTieBreakOn) {

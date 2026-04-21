@@ -7,6 +7,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import org.helios.quizlegrandconcours.api.PlayerInfoAPI
 import org.helios.quizlegrandconcours.component.DeskState
 import org.helios.quizlegrandconcours.component.ThemeStatus
+import org.helios.quizlegrandconcours.rounds.M3.StateM3
 import org.helios.quizlegrandconcours.rounds.theFloor.StateTheFloor
 import org.helios.quizlegrandconcours.rounds.theFloor.TheFloorPlayerStates
 import org.helios.quizlegrandconcours.rounds.theFloor.TheFloorScore
@@ -15,6 +16,7 @@ import org.helios.quizlegrandconcours.viewmodel.QCMViewModel
 import org.helios.quizlegrandconcours.util.ScoreUtil.compareWithSeeding
 import org.helios.quizlegrandconcours.viewmodel.FinalViewModel
 import org.helios.quizlegrandconcours.viewmodel.HomeViewModel
+import org.helios.quizlegrandconcours.viewmodel.M3ViewModel
 import org.helios.quizlegrandconcours.viewmodel.PodiumViewModel
 import org.helios.quizlegrandconcours.viewmodel.RoundViewModel
 import org.helios.quizlegrandconcours.viewmodel.TheFloorViewModel
@@ -71,6 +73,14 @@ sealed interface Round {
         override val qualified: Int,
     ): Round {
         override val legacyState: RoundGameState = RoundGameState.THE_FLOOR
+    }
+
+    data class M3(
+        override val title: String = "M3",
+        override val players: Int,
+        override val qualified: Int,
+    ): Round {
+        override val legacyState: RoundGameState = RoundGameState.M3
     }
 
     data class Final(
@@ -148,6 +158,20 @@ sealed interface RoundState {
             scores.getSortedPlayersTotal(players.map { it.first })
     }
 
+    data class M3(
+        override val desksState: Map<Int, DeskState> = emptyMap(),
+        override val players: List<Pair<Int, PlayerInfoAPI>> = emptyList(),
+        val currentPlayer: Int = 0,
+        val state: StateM3 = StateM3.OVERVIEW,
+        val scores: Map<Int, Int> = emptyMap(),
+        val seeding: Map<Int, Int> = emptyMap(),
+        val themes: List<ThemeWithQuestionsData> = listOf(),
+        val timerState: TimerStateM3 = TimerStateM3.IDLE
+    ): RoundState {
+        val currentQuestion: QuestionClassicData?
+            get() = themes.singleOrNull { it.status == ThemeStatus.SELECTED }?.currentQuestion
+    }
+
     data class Final(
         override val desksState: Map<Int, DeskState> = emptyMap(),
         override val players: List<Pair<Int, PlayerInfoAPI>> = emptyList(),
@@ -198,12 +222,12 @@ val ROUNDS: List<Pair<String, RoundViewModel<out Round, out RoundState>>> = list
             )
         }*/
 
-        val finalVM = rounds.toMap()["FINAL"] as? FinalViewModel ?: return@HomeViewModel
+        val nextVM = rounds.toMap()["M3"] as? M3ViewModel ?: return@HomeViewModel
 
-        finalVM.updateState {
+        nextVM.updateState {
             copy(
-                players = homeState.players.take(4),
-                desksState = homeState.players.take(4).toMap().mapValues { DeskState.IDLE }
+                players = homeState.players.take(8),
+                desksState = homeState.players.take(8).toMap().mapValues { DeskState.IDLE }
             )
         }
     },
@@ -251,14 +275,23 @@ val ROUNDS: List<Pair<String, RoundViewModel<out Round, out RoundState>>> = list
         }
     },*/
 
-    "FINAL" to FinalViewModel(
+    "M3" to M3ViewModel(
+        Round.M3(
+            players = 8,
+            qualified = 4
+        )
+    ) {
+        //playersFINAL = players.compareWithSeeding(scoresM3, seeding).take(RoundGameState.M3.qualified)
+    },
+
+    /*"FINAL" to FinalViewModel(
         Round.Final(
             players = 4,
             qualified = 1
         )
     ) { rounds ->
 
-    },
+    },*/
 
     /*if (sortedPlayers.isEmpty()) return
 

@@ -42,6 +42,8 @@ import org.helios.quizlegrandconcours.component.admin.AdminPanel
 import org.helios.quizlegrandconcours.component.stopwatch.StopWatch
 import org.helios.quizlegrandconcours.model.*
 import org.helios.quizlegrandconcours.rounds.*
+import org.helios.quizlegrandconcours.rounds.M3.AppM3
+import org.helios.quizlegrandconcours.rounds.M3.StateM3
 import org.helios.quizlegrandconcours.rounds.final.AppFINAL
 import org.helios.quizlegrandconcours.rounds.qcm.App
 import org.helios.quizlegrandconcours.rounds.theFloor.AppTheFloor
@@ -50,10 +52,12 @@ import org.helios.quizlegrandconcours.util.*
 import org.helios.quizlegrandconcours.viewmodel.FinalViewModel
 import org.helios.quizlegrandconcours.viewmodel.HomeViewModel
 import org.helios.quizlegrandconcours.viewmodel.IChangeQuestion
+import org.helios.quizlegrandconcours.viewmodel.M3ViewModel
 import org.helios.quizlegrandconcours.viewmodel.PodiumViewModel
 import org.helios.quizlegrandconcours.viewmodel.RoundViewModel
 import org.helios.quizlegrandconcours.viewmodel.TheFloorViewModel
 import org.helios.quizlegrandconcours.viewmodel.feature.IBuzzerRound
+import org.helios.quizlegrandconcours.viewmodel.feature.IUpdatePlayerScore
 import org.helios.quizlegrandconcours.viewmodel.feature.IValidatePlayerAnswer
 import org.helios.quizlegrandconcours.viewmodel.feature.TimerManager
 import org.jetbrains.compose.resources.painterResource
@@ -276,7 +280,7 @@ fun MainScreen(
         val questionsM2 by remember { mutableStateOf(listOf<QuestionClassicData>()) }
         var currentQuestionM2 by remember { mutableStateOf(0) }
 
-        var themes by remember { mutableStateOf<List<ThemeWithQuestionsData>>(listOf()) }
+        //var themes by remember { mutableStateOf<List<ThemeWithQuestionsData>>(listOf()) }
 
         //var questionsFINAL by remember { mutableStateOf(listOf<QuestionClassicData>()) }
         //var currentQuestionFINAL by remember { mutableStateOf(0) }
@@ -310,6 +314,13 @@ fun MainScreen(
                 }
                 roundsState.getVMByTag<TheFloorViewModel>("THE_FLOOR")?.updateState {
                     copy(themes = themesTheFloor)
+                }
+
+                val themesM3 = DataFileManager.loadList<ThemeWithQuestionsJson>(Res.readBytes("files/questions/questions-Theme$questionFileSuffix.json")).map {
+                    ThemeWithQuestionsData(it)
+                }
+                roundsState.getVMByTag<M3ViewModel>("M3")?.updateState {
+                    copy(themes = themesM3)
                 }
 
                 val questionsFINAL = DataFileManager.loadList<QuestionClassicJson>(Res.readBytes("files/questions/questions-Final$questionFileSuffix.json")).mapIndexed { index, question ->
@@ -366,11 +377,11 @@ fun MainScreen(
         }*/
 
         //val scoresTheFloor = remember { mutableStateListOf<TheFloorScore.Duel>() }
-        val scoresM3 = remember { mutableStateMapOf<Int, Int>() }
+        //val scoresM3 = remember { mutableStateMapOf<Int, Int>() }
         //val scoresFINAL = remember { mutableStateMapOf<Int, Int>() }
 
-        val stateM3 = remember { mutableStateOf(StateM3.OVERVIEW) }
-        val currentPlayerM3 = remember { mutableStateOf(0) }
+        //val stateM3 = remember { mutableStateOf(StateM3.OVERVIEW) }
+        //val currentPlayerM3 = remember { mutableStateOf(0) }
 
         //val correctAnswer = remember { mutableStateOf('X')} //nullable?
 
@@ -862,17 +873,17 @@ fun MainScreen(
 
             override fun decreasePlayerScoreM3(id: Int) {
                 scoresM3[id] = (scoresM3[id] ?: 0) - 1
-            }
+            }*/
 
-            override fun increasePlayerScoreFINAL(id: Int, points: Int) {
+           /* override fun increasePlayerScoreFINAL(id: Int, points: Int) {
                 scoresFINAL[id] = (scoresFINAL[id] ?: 0) + points
             }
 
             override fun decreasePlayerScoreFINAL(id: Int, points: Int) {
                 scoresFINAL[id] = (scoresFINAL[id] ?: 0) - points
-            }
+            }*/
 
-            override fun selectTheme(id: Int, preselect: Boolean) {
+            /*override fun selectTheme(id: Int, preselect: Boolean) {
                 when (roundState.value) {
                     RoundGameState.M3 -> {
                         themes = themes.changeSelectedTheme(id)
@@ -968,6 +979,7 @@ fun MainScreen(
                     is HomeViewModel -> {}
                     is QCMViewModel -> {}
                     is TheFloorViewModel -> { nextRound.initStopWatches(soundPlayer) }
+                    is M3ViewModel -> { }
                     is FinalViewModel -> { nextRound.setBuzzerManager(buzzerManager) }
                     is PodiumViewModel -> {}
                 }
@@ -1319,6 +1331,7 @@ fun MainScreen(
 
                     //Remove point (M3)
                     Key.A -> {
+                        (roundState as? IUpdatePlayerScore)?.decreasePlayerScore(points = 1)
                         /*when (roundState.value) {
                             RoundGameState.M3 -> adminAction.decreasePlayerScoreM3(currentPlayerM3.value)
                             else -> {}
@@ -1368,6 +1381,7 @@ fun MainScreen(
             Box {
                 displayManche(
                     roundState = transitioningOutRound,
+                    soundPlayer = soundPlayer,
                     mainWindowState = mainWindowState,
                     deskButtonHeight = previousDeskButtonHeight,
                     deskButtonHeightChange = deskButtonHeightChange,
@@ -1443,6 +1457,7 @@ fun MainScreen(
                 if (transitionProgress > 0.01f)
                     displayManche(
                         roundState = roundState,
+                        soundPlayer = soundPlayer,
                         mainWindowState = mainWindowState,
                         deskButtonHeight = deskButtonHeight.value,
                         deskButtonHeightChange = deskButtonHeightChange,
@@ -1565,6 +1580,7 @@ fun MainScreen(
 @Composable
 fun displayManche(
     roundState: RoundViewModel<out Round, out RoundState>,
+    soundPlayer: SoundPlayer,
     //roundState: RoundGameState,
     mainWindowState: WindowState,
 
@@ -1686,6 +1702,19 @@ fun displayManche(
                 deskButtonHeight = deskButtonHeight,
                 deskHeightUpdate = deskHeightUpdate,
                 iChangeUsername = iChangeUsername
+            )
+
+            is M3ViewModel -> AppM3(
+                viewModel = roundState,
+                soundPlayer = soundPlayer,
+                mainWindowState = mainWindowState,
+                tieBreakData = tieBreakData,
+                playerVoiceState = playerVoiceState,
+                deskButtonHeightChange = deskButtonHeightChange,
+                deskButtonHeight = deskButtonHeight,
+                deskHeightUpdate = deskHeightUpdate,
+                iChangeUsername = iChangeUsername
+
             )
 
             is FinalViewModel -> AppFINAL(
