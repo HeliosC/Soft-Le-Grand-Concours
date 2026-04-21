@@ -76,28 +76,11 @@ fun AppM3(
     soundPlayer: SoundPlayer,
     mainWindowState: WindowState,
     tieBreakData: TieBreakData,
-
     playerVoiceState: Map<Int, Boolean>,
     deskButtonHeight: Int,
     deskButtonHeightChange: IDeskButtonHeightChange,
     deskHeightUpdate: Boolean,
     iChangeUsername: IChangeUserName
-
-    //scores: SnapshotStateMap<Int, Int>, //Inter only getScore
-    //players: List<Pair<Int, PlayerInfoAPI>>,
-    //adminAction: IAdminAction,
-    //desksState: SnapshotStateList<DeskState>,
-    //iChangeUsername: IChangeUserName,
-    //themes: List<ThemeWithQuestionsData>,
-    //timerState: TimerStateM3,
-    //mainWindowState: WindowState,
-    //stateM3: StateM3,
-    //currentPlayerM3: Int,
-    //tieBreakData: TieBreakData,
-    //playerVoiceState : List<Boolean>,
-    //deskButtonHeight: MutableState<Int>,
-    //deskHeightUpdate: Boolean,
-    //currentQuestionOfRound: IQuestionData?
 ) {
     val uiState by viewModel.state.collectAsState()
 

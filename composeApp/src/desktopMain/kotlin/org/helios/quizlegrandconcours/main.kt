@@ -31,6 +31,7 @@ import io.ktor.client.plugins.contentnegotiation.*
 import io.ktor.client.request.*
 import io.ktor.http.*
 import io.ktor.serialization.kotlinx.json.*
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.Json
 import org.helios.quizlegrandconcours.api.PlayerInfoAPI
@@ -88,8 +89,6 @@ fun main() {
         }
     }
 
-
-
     return application {
         MainScreen(exitApplication = ::exitApplication)
     }
@@ -107,1340 +106,625 @@ fun MainScreen(
     val roundWithTag by derivedStateOf { roundsState.roundsVM[currentRoundIndex] }
     val roundState: RoundViewModel<out Round, out RoundState> by derivedStateOf { roundWithTag.second }
 
-
     val coroutineScope = rememberCoroutineScope()
 
-        val client by remember {
-            mutableStateOf(
-                HttpClient(CIO) {
-                    install(ContentNegotiation) {
-                        json(Json {
-                            prettyPrint = true
-                            coerceInputValues = true
-                            ignoreUnknownKeys = true
-                        })
-                    }
-                    engine {
-                        endpoint.connectTimeout = 35_000
-                        endpoint.socketTimeout = 35_000
-                        endpoint.keepAliveTime = 30_000
-                    }
-                    //install(Logging)
-                }
-            )
-        }
-
-
-
-
-
-        val soundPlayer = remember { SoundPlayer() }
-        //var ambientMusic: Clip? by remember { mutableStateOf(null) }
-
-
-
-        //val roundState = remember { mutableStateOf(RoundGameState.Home) }
-        //var timerStateM3 by remember { mutableStateOf(TimerStateM3.IDLE) } //AFTER
-
-        var displayedInfoImage: String? by remember { mutableStateOf(null) }
-
-        //******************** TIE BREAK *******************/
-        val tieBreakData = remember { mutableStateOf(TieBreakData()) }
-        var questionsBonus by remember { mutableStateOf(listOf<QuestionClassicData>()) }
-
-        //******************** THE FLOOR *******************/
-
-        //******************** MINUTE *******************/
-        //id to timers + state
-        /*val minuteStopWatches = remember {
-            mutableStateMapOf<Int, StopWatch>()
-        }*/
-        //val currentPlayerMinute = remember { mutableStateOf(0) }
-
-        //var questionsMinute by remember { mutableStateOf(listOf<QuestionClassicData>()) }
-        //var currentQuestionMinute by remember { mutableStateOf(0) }
-
-
-        //********
-
-
     var playersData by remember { mutableStateOf(mapOf<Int, PlayerInfoAPI>()) }
+    val soundPlayer = remember { SoundPlayer() }
+    var displayedInfoImage: String? by remember { mutableStateOf(null) }
 
-    //var players by remember { mutableStateOf(listOf<PlayerInfoAPI>()) }
-        //var playersTheFloor by remember { mutableStateOf(listOf<Pair<Int, PlayerInfoAPI>>()) }
-        //var playersMinute by remember { mutableStateOf(listOf<Pair<Int, PlayerInfoAPI>>()) }
-        //var playersM3 by remember { mutableStateOf(listOf<Pair<Int, PlayerInfoAPI>>()) }
-        //var playersFINAL by remember { mutableStateOf(listOf<Pair<Int, PlayerInfoAPI>>()) }
+    val playerVoiceState = remember { mutableStateListOf<Boolean>() }
+    if (playerVoiceState.isEmpty()) {
+        for (i in 0 until RoundGameState.M1.players) playerVoiceState.add(false)
+    }
 
-        //Get Players from api
-        LaunchedEffect(currentRoundIndex) {
-            if (roundsState.getVMByTag<HomeViewModel>("HOME")?.state?.value?.players?.isEmpty() == true) {
-                println("GETTING PLAYERS...")
-
-                coroutineScope.launch {
-                    val playersResponse: ResultCall<List<PlayerInfoAPI>> =
-                        try {
-                            client.get("http://localhost:3000/players") {
-                                contentType(ContentType.Application.Json)
-                            }.toResource()
-                        } catch (e: Exception) {
-                            ResultCall.Error(Exception("CALL FAILED $e"))
-                        }
-
-                    val mockedPlayers =
-                        listOf(
-                            0 to PlayerInfoAPI("Aodrenn", null, "243477125653463040"),
-                            1 to PlayerInfoAPI("Blaw", null, "0"),
-                            2 to PlayerInfoAPI("Helios", null, "1386709746559619244"),
-                            3 to PlayerInfoAPI("Tat", null, "0"),
-                            4 to PlayerInfoAPI("Poui", null, "0"),
-                            5 to PlayerInfoAPI("TheIpple", null, "0"),
-                            6 to PlayerInfoAPI("Antho", null, "0"),
-                            7 to PlayerInfoAPI("Helios2", null, "0"),
-                            8 to PlayerInfoAPI("Tat2", null, "0"),
-                            9 to PlayerInfoAPI("Poui2", null, "0"),
-                            10 to PlayerInfoAPI("Blaw2", null, "0"),
-                            11 to PlayerInfoAPI("Antho2", null, "0"),
-                            12 to PlayerInfoAPI("Tat3", null, "0"),
-                            13 to PlayerInfoAPI("Poui3", null, "0"),
-                            14 to PlayerInfoAPI("Blaw3", null, "0"),
-                            15 to PlayerInfoAPI("Antho3", null, "0")
-                        )
-
-                    when (playersResponse) {
-                        is ResultCall.Error -> {
-                            println("GET PLAYERS ERROR " + playersResponse.exception)
-
-                            if (TEST_DATA) {
-                                playersData = mockedPlayers.toMap()
-                                roundsState.getVMByTag<HomeViewModel>("HOME")?.updateState { copy(players = mockedPlayers) }
-                                //roundsState.getVMByTag<QCMViewModel>("QCM")?.updateState { copy(players = mockedPlayers) }
-                                //roundsState.getVMByTag<FinalViewModel>("FINAL")?.updateState { copy(players = mockedPlayers) }
-                                //roundsState.getVMByTag<PodiumViewModel>("PODIUM")?.updateState { copy(players = mockedPlayers) }
-
-                                //players = mockedPlayers.map { it.second }
-                                //playersM3 = mockedPlayers.subList(0,5)
-                                //playersFINAL = mockedPlayers.subList(0,3)
-                            }
-                        }
-                        is ResultCall.Success -> {
-                            println("GET PLAYERS SUCCESS " + playersResponse.data.map { it.nickname })
-
-                            if (TEST_DATA) {
-                                val testData = mutableListOf<Pair<Int, PlayerInfoAPI>>()
-
-                                for (i in 1..4)
-                                    testData.addAll(playersResponse.data.mapIndexed { id, playerInfoAPI ->
-                                        id to playerInfoAPI.copy(nickname = playerInfoAPI.nickname.split(" ")[0] + i)
-                                    })
-
-                                playersData = mockedPlayers.toMap()
-                                roundsState.getVMByTag<HomeViewModel>("HOME")?.updateState { copy(players = mockedPlayers) }
-                                roundsState.getVMByTag<QCMViewModel>("QCM")?.updateState { copy(players = mockedPlayers) }
-                                roundsState.getVMByTag<FinalViewModel>("FINAL")?.updateState { copy(players = mockedPlayers) }
-                                roundsState.getVMByTag<PodiumViewModel>("PODIUM")?.updateState { copy(players = mockedPlayers) }
-
-                                //players = testData.map { it.second }
-                                //playersM3 = testData.subList(0,5)
-                                //playersFINAL = testData.subList(0,3)
-                            } else {
-                                val players = playersResponse.data.mapIndexed { id, player -> id to player }
-                                playersData = players.toMap()
-
-                                roundsState.getVMByTag<HomeViewModel>("HOME")?.updateState {
-                                    copy(players = players.sortedBy { (id, player) -> id })
-                                }
-
-                                //players = playersResponse.data
-                            }
-                        }
-                    }
+    val client by remember {
+        mutableStateOf(
+            HttpClient(CIO) {
+                install(ContentNegotiation) {
+                    json(Json {
+                        prettyPrint = true
+                        coerceInputValues = true
+                        ignoreUnknownKeys = true
+                    })
                 }
+                engine {
+                    endpoint.connectTimeout = 35_000
+                    endpoint.socketTimeout = 35_000
+                    endpoint.keepAliveTime = 30_000
+                }
+                //install(Logging)
             }
-        }
+        )
+    }
 
-        val playerVoiceState = remember { mutableStateListOf<Boolean>() }
-        if (playerVoiceState.isEmpty()) {
-            for (i in 0 until RoundGameState.M1.players) playerVoiceState.add(false)
-        }
+    val server by remember {
+        mutableStateOf(
+            Server.getServer(object : IServer {
+                override fun onPostVoiceState(data: PlayerVoiceStateAPI) {
+                    val playerUiId = playersData.entries.indexOfFirst { it.value.discordId == data.id }.takeIf { it != -1 } ?: return
+                    playerVoiceState[playerUiId] = data.isSpeaking
+                }
+            }).start(wait = false)
+        )
+    }
 
-        val server by remember {
-            mutableStateOf(
-                Server.getServer(object : IServer {
-                    override fun onPostVoiceState(data: PlayerVoiceStateAPI) {
-                        val playerUiId = playersData.entries.indexOfFirst { it.value.discordId == data.id }.takeIf { it != -1 } ?: return
-                        playerVoiceState[playerUiId] = data.isSpeaking
-                    }
-                }).start(wait = false)
-            )
-        }
+    //******************** TIE BREAK *******************/
+    val tieBreakData = remember { mutableStateOf(TieBreakData()) }
+    var questionsBonus by remember { mutableStateOf(listOf<QuestionClassicData>()) }
+    //**************************************************/
 
-
-        //var questionsQCM: Iterator<QuestionM1Data> by remember { mutableStateOf(listOf<QuestionM1Data>().iterator()) }
-        //var currentQuestion by remember { mutableStateOf<QuestionM1Data?>(null) }
-
-        val questionsM2 by remember { mutableStateOf(listOf<QuestionClassicData>()) }
-        var currentQuestionM2 by remember { mutableStateOf(0) }
-
-        //var themes by remember { mutableStateOf<List<ThemeWithQuestionsData>>(listOf()) }
-
-        //var questionsFINAL by remember { mutableStateOf(listOf<QuestionClassicData>()) }
-        //var currentQuestionFINAL by remember { mutableStateOf(0) }
-
-
-        var questionsLoaded by remember { mutableStateOf(false) }
-        //val qcmState = roundsState.getRound<Round.QCM>("QCM").state.currentQuestion
-        //if (currentQuestion == null && !questionsQCM.hasNext()) {
-        LaunchedEffect(questionsLoaded) {
-            if (questionsLoaded) return@LaunchedEffect
+    //Get Players from api
+    LaunchedEffect(currentRoundIndex) {
+        if (roundsState.getVMByTag<HomeViewModel>("HOME")?.state?.value?.players?.isEmpty() == true) {
+            println("GETTING PLAYERS...")
 
             coroutineScope.launch {
-                println("GET QUESTIONS...")
+                val playersResponse: ResultCall<List<PlayerInfoAPI>> =
+                    try {
+                        client.get("http://localhost:3000/players") {
+                            contentType(ContentType.Application.Json)
+                        }.toResource()
+                    } catch (e: Exception) {
+                        ResultCall.Error(Exception("CALL FAILED $e"))
+                    }
 
-                val questionFileSuffix = if (TEST_DATA) "-test" else ""
-
-                val questionsQCM = DataFileManager.loadList<QuestionQCMJsonData>(Res.readBytes("files/questions/questions-QCM$questionFileSuffix.json"))
-                    .mapIndexed { index, questionJsonData ->
-                    QuestionM1Data.from(questionJsonData, index + 1)
-                }
-                roundsState.getVMByTag<QCMViewModel>("QCM")?.updateState {
-                    copy(
-                        questions = questionsQCM,
-                        currentQuestionIndex = -1
+                val mockedPlayers =
+                    listOf(
+                        0 to PlayerInfoAPI("Aodrenn", null, "243477125653463040"),
+                        1 to PlayerInfoAPI("Blaw", null, "0"),
+                        2 to PlayerInfoAPI("Helios", null, "1386709746559619244"),
+                        3 to PlayerInfoAPI("Tat", null, "0"),
+                        4 to PlayerInfoAPI("Poui", null, "0"),
+                        5 to PlayerInfoAPI("TheIpple", null, "0"),
+                        6 to PlayerInfoAPI("Antho", null, "0"),
+                        7 to PlayerInfoAPI("Helios2", null, "0"),
+                        8 to PlayerInfoAPI("Tat2", null, "0"),
+                        9 to PlayerInfoAPI("Poui2", null, "0"),
+                        10 to PlayerInfoAPI("Blaw2", null, "0"),
+                        11 to PlayerInfoAPI("Antho2", null, "0"),
+                        12 to PlayerInfoAPI("Tat3", null, "0"),
+                        13 to PlayerInfoAPI("Poui3", null, "0"),
+                        14 to PlayerInfoAPI("Blaw3", null, "0"),
+                        15 to PlayerInfoAPI("Antho3", null, "0")
                     )
-                }
 
-                val themesTheFloor = DataFileManager.loadList<ThemeTheFloorJson>(Res.readBytes("files/TheFloor/theFloor$questionFileSuffix.json")).mapIndexed { index, theme ->
-                    ThemeTheFloor.fromJson(theme)
-                }
-                roundsState.getVMByTag<TheFloorViewModel>("THE_FLOOR")?.updateState {
-                    copy(themes = themesTheFloor)
-                }
+                when (playersResponse) {
+                    is ResultCall.Error -> {
+                        println("GET PLAYERS ERROR " + playersResponse.exception)
 
-                val questionsMinute = DataFileManager.loadList<QuestionClassicJson>(Res.readBytes("files/questions/questions-Minute$questionFileSuffix.json")).mapIndexed { index, question ->
-                    QuestionClassicData(index + 1, question)
-                }
-                roundsState.getVMByTag<MinuteViewModel>("MINUTE")?.updateState {
-                    copy(questions = questionsMinute)
-                }
-
-                val themesM3 = DataFileManager.loadList<ThemeWithQuestionsJson>(Res.readBytes("files/questions/questions-Theme$questionFileSuffix.json")).map {
-                    ThemeWithQuestionsData(it)
-                }
-                roundsState.getVMByTag<M3ViewModel>("M3")?.updateState {
-                    copy(themes = themesM3)
-                }
-
-                val questionsFINAL = DataFileManager.loadList<QuestionClassicJson>(Res.readBytes("files/questions/questions-Final$questionFileSuffix.json")).mapIndexed { index, question ->
-                    QuestionClassicData(index + 1, question)
-                }
-                roundsState.getVMByTag<FinalViewModel>("FINAL")?.updateState {
-                    copy(questions = questionsFINAL)
-                }
-
-                /*questionsQCM =
-                    DataFileManager.loadList<QuestionQCMJsonData>(Res.readBytes("files/questions/questions-QCM$questionFileSuffix.json"))
-                        .mapIndexed { index, questionJsonData ->
-                            QuestionM1Data.from(questionJsonData, index + 1)
-                        }.iterator()*/
-
-                /*questionsM2 = DataFileManager.loadList<String>("files/questions/questionsM2$questionFileSuffix.json").mapIndexed { index, question ->
-                    QuestionClassicData(index + 1, question, null, null)
-                }*/
-
-                /*themes = DataFileManager.loadList<ThemeWithQuestionsJson>(Res.readBytes("files/questions/questions-Theme$questionFileSuffix.json")).map {
-                    ThemeWithQuestionsData(it)
-                }
-
-                questionsMinute = DataFileManager.loadList<QuestionClassicJson>(Res.readBytes("files/questions/questions-Minute$questionFileSuffix.json")).mapIndexed { index, question ->
-                    QuestionClassicData(index + 1, question)
-                }
-
-                questionsFINAL = DataFileManager.loadList<QuestionClassicJson>(Res.readBytes("files/questions/questions-Final$questionFileSuffix.json")).mapIndexed { index, question ->
-                    QuestionClassicData(index + 1, question)
-                }
-
-                themesTheFloor = DataFileManager.loadList<ThemeTheFloorJson>(Res.readBytes("files/TheFloor/theFloor$questionFileSuffix.json")).mapIndexed { index, theme ->
-                    ThemeTheFloor.fromJson(theme)
-                }
-
-                questionsBonus = DataFileManager.loadList<QuestionClassicJson>(Res.readBytes("files/questions/questions-Bonus$questionFileSuffix.json")).mapIndexed { index, question ->
-                    QuestionClassicData(index + 1, question)
-                }*/
-
-                questionsLoaded = true
-            }
-        }
-
-        //var answers by remember { mutableStateOf<List<Char?>>(listOf()) }
-        //val state = remember { mutableStateOf(QuizQuestionState.SCORES) }
-
-        //var scoresM1 by remember { mutableStateOf(listOf<Int>()) }
-        var scoresM2 by remember { mutableStateOf(listOf<Int>()) }
-        /*if (scoresM1.isEmpty()) {
-            for (i in 0 until RoundGameState.M1.players) {
-                scoresM1 += listOf(0)
-                scoresM2 += listOf(0)
-            }
-        }*/
-
-        //val scoresTheFloor = remember { mutableStateListOf<TheFloorScore.Duel>() }
-        //val scoresM3 = remember { mutableStateMapOf<Int, Int>() }
-        //val scoresFINAL = remember { mutableStateMapOf<Int, Int>() }
-
-        //val stateM3 = remember { mutableStateOf(StateM3.OVERVIEW) }
-        //val currentPlayerM3 = remember { mutableStateOf(0) }
-
-        //val correctAnswer = remember { mutableStateOf('X')} //nullable?
-
-        val iChangeUsername = object: IChangeUserName {
-            override fun newUsername(id: Int, username: String) {
-                playersData = playersData.let {
-                    val newMap = it.toMutableMap()
-                    newMap[id] = newMap[id]?.copy(nickname = username) ?: return
-                    newMap
-                }
-                //TODO: handle PlayerInfoAPI only in game state, not round state
-            }
-        }
-
-        //var pointsToAdd by remember { mutableStateOf(1) }
-        //val desksState = remember { mutableStateListOf<DeskState>() }
-        /*if (desksState.isEmpty()) {
-            for (i in 0 until RoundGameState.M1.players) desksState.add(DeskState.IDLE)
-        }*/
-
-
-
-        val buzzerManager = remember { BuzzerManager(
-            getPlayerData = { playersData },
-            getCurrentInterface = { roundState as? IBuzzerRound },
-            hasBuzzersRemaining = { id ->
-                roundState.state.value.desksState.getOrDefault(id, DeskState.IDLE).hasBuzzersRemaining(roundState.roundData.legacyState, tieBreakData.value, id)
-            },
-            updateCurrentBuzzerState = { id, buzzNumber ->
-                if (tieBreakData.value.isTieBreakOn) {
-                    roundState.updateDeskState { desksState ->
-                        desksState.toMutableMap().also {
-                            it[id] = DeskState.LAST_BUZZING //TODO - ok ??
+                        if (TEST_DATA) {
+                            playersData = mockedPlayers.toMap()
+                            roundsState.getVMByTag<HomeViewModel>("HOME")?.updateState { copy(players = mockedPlayers) }
                         }
                     }
-                    //desksState[id] = DeskState.LAST_BUZZING //TODO ???
-                } else {
-                    (roundState as? IBuzzerRound)?.selectCurrentBuzzingPlayer(id, buzzNumber)
-                }
-            },
-            updatePreviousBuzzerState = { previousBuzzes ->
-                if (tieBreakData.value.isTieBreakOn) {
-                    roundState.updateDeskState { desksState ->
-                        desksState.toMutableMap().also { it.forEach { (id, _) ->
-                            it[id] = DeskState.ALL_BUZZ_USED //TODO - ok ??
-                        }}
+                    is ResultCall.Success -> {
+                        println("GET PLAYERS SUCCESS " + playersResponse.data.map { it.nickname })
+
+                        if (TEST_DATA) {
+                            val testData = mutableListOf<Pair<Int, PlayerInfoAPI>>()
+
+                            for (i in 1..4)
+                                testData.addAll(playersResponse.data.mapIndexed { id, playerInfoAPI ->
+                                    id to playerInfoAPI.copy(nickname = playerInfoAPI.nickname.split(" ")[0] + i)
+                                })
+
+                            playersData = mockedPlayers.toMap()
+                            roundsState.getVMByTag<HomeViewModel>("HOME")?.updateState { copy(players = mockedPlayers) }
+                        } else {
+                            val players = playersResponse.data.mapIndexed { id, player -> id to player }
+                            playersData = players.toMap()
+
+                            roundsState.getVMByTag<HomeViewModel>("HOME")?.updateState {
+                                copy(players = players.sortedBy { (id, player) -> id })
+                            }
+                        }
                     }
-                } else {
-                    (roundState as? IBuzzerRound)?.updatePlayerWhoBuzzed(previousBuzzes)
-                }
-            },
-            onNewBuzz = { },
-            onRemoveBuzz = { id ->
-                roundState.updateDeskState { it.toMutableMap().also { desksState ->
-                    desksState[id] = DeskState.IDLE
-                } }
-            },
-            onRemoveAllBuzz = { }
-        ) }
-
-        //val buzzersState by buzzerManager.state.collectAsState()
-
-
-
-        //val playerBuzzerWebsiteId = remember { mutableStateMapOf<String, String>() } //Playername in app, Id from buzzer site
-        //val playerBuzzerOrder = remember { mutableStateListOf<Int>() }
-        //var playerBuzzerCurrentPosition by remember { mutableStateOf(0) }
-
-        /*val getPlayerBuzzerCurrentID = {
-            playerBuzzerOrder.getOrNull(playerBuzzerCurrentPosition)
-        }*/
-
-
-
-        //Select current buzzed desk
-        /*getPlayerBuzzerCurrentID()?.let { id ->
-            val buzzNumber = playerBuzzerOrder.subList(0, playerBuzzerCurrentPosition + 1).count { it == id }
-
-            if (tieBreakData.value.isTieBreakOn) {
-                desksState[id] = DeskState.LAST_BUZZING
-            } else {
-                when (roundState.roundData.legacyState) {
-                    RoundGameState.M2 -> desksState[id] = DeskState.LAST_BUZZING
-                    RoundGameState.FINAL -> desksState[id] = if (buzzNumber < FinalConst.MAX_BUZZER_PER_PLAYER) DeskState.FIRST_BUZZING else DeskState.LAST_BUZZING
-                    else -> {}
                 }
             }
-        }*/
+        }
+    }
 
-        /************buzzerManager.playerBuzzerCurrentID?.let { id ->
-            val buzzNumber = buzzersState.playerBuzzerOrder.subList(0, buzzersState.playerBuzzerCurrentPosition + 1).count { it == id }
+    var questionsLoaded by remember { mutableStateOf(false) }
+    LaunchedEffect(questionsLoaded) {
+        if (questionsLoaded) return@LaunchedEffect
 
+        coroutineScope.launch {
+            println("GET QUESTIONS...")
+
+            val questionFileSuffix = if (TEST_DATA) "-test" else ""
+
+            val questionsQCM = DataFileManager.loadList<QuestionQCMJsonData>(Res.readBytes("files/questions/questions-QCM$questionFileSuffix.json"))
+                .mapIndexed { index, questionJsonData ->
+                    QuestionM1Data.from(questionJsonData, index + 1)
+                }
+            roundsState.getVMByTag<QCMViewModel>("QCM")?.updateState {
+                copy(
+                    questions = questionsQCM,
+                    currentQuestionIndex = -1
+                )
+            }
+
+            val themesTheFloor = DataFileManager.loadList<ThemeTheFloorJson>(Res.readBytes("files/TheFloor/theFloor$questionFileSuffix.json")).mapIndexed { index, theme ->
+                ThemeTheFloor.fromJson(theme)
+            }
+            roundsState.getVMByTag<TheFloorViewModel>("THE_FLOOR")?.updateState {
+                copy(themes = themesTheFloor)
+            }
+
+            val questionsMinute = DataFileManager.loadList<QuestionClassicJson>(Res.readBytes("files/questions/questions-Minute$questionFileSuffix.json")).mapIndexed { index, question ->
+                QuestionClassicData(index + 1, question)
+            }
+            roundsState.getVMByTag<MinuteViewModel>("MINUTE")?.updateState {
+                copy(questions = questionsMinute)
+            }
+
+            val themesM3 = DataFileManager.loadList<ThemeWithQuestionsJson>(Res.readBytes("files/questions/questions-Theme$questionFileSuffix.json")).map {
+                ThemeWithQuestionsData(it)
+            }
+            roundsState.getVMByTag<M3ViewModel>("M3")?.updateState {
+                copy(themes = themesM3)
+            }
+
+            val questionsFINAL = DataFileManager.loadList<QuestionClassicJson>(Res.readBytes("files/questions/questions-Final$questionFileSuffix.json")).mapIndexed { index, question ->
+                QuestionClassicData(index + 1, question)
+            }
+            roundsState.getVMByTag<FinalViewModel>("FINAL")?.updateState {
+                copy(questions = questionsFINAL)
+            }
+
+            /*questionsQCM =
+                DataFileManager.loadList<QuestionQCMJsonData>(Res.readBytes("files/questions/questions-QCM$questionFileSuffix.json"))
+                    .mapIndexed { index, questionJsonData ->
+                        QuestionM1Data.from(questionJsonData, index + 1)
+                    }.iterator()*/
+
+            /*questionsM2 = DataFileManager.loadList<String>("files/questions/questionsM2$questionFileSuffix.json").mapIndexed { index, question ->
+                QuestionClassicData(index + 1, question, null, null)
+            }*/
+
+            /*themes = DataFileManager.loadList<ThemeWithQuestionsJson>(Res.readBytes("files/questions/questions-Theme$questionFileSuffix.json")).map {
+                ThemeWithQuestionsData(it)
+            }
+
+            questionsMinute = DataFileManager.loadList<QuestionClassicJson>(Res.readBytes("files/questions/questions-Minute$questionFileSuffix.json")).mapIndexed { index, question ->
+                QuestionClassicData(index + 1, question)
+            }
+
+            questionsFINAL = DataFileManager.loadList<QuestionClassicJson>(Res.readBytes("files/questions/questions-Final$questionFileSuffix.json")).mapIndexed { index, question ->
+                QuestionClassicData(index + 1, question)
+            }
+
+            themesTheFloor = DataFileManager.loadList<ThemeTheFloorJson>(Res.readBytes("files/TheFloor/theFloor$questionFileSuffix.json")).mapIndexed { index, theme ->
+                ThemeTheFloor.fromJson(theme)
+            }
+
+            questionsBonus = DataFileManager.loadList<QuestionClassicJson>(Res.readBytes("files/questions/questions-Bonus$questionFileSuffix.json")).mapIndexed { index, question ->
+                QuestionClassicData(index + 1, question)
+            }*/
+
+            questionsLoaded = true
+        }
+    }
+
+    val iChangeUsername = object: IChangeUserName {
+        override fun newUsername(id: Int, username: String) {
+            playersData = playersData.let {
+                val newMap = it.toMutableMap()
+                newMap[id] = newMap[id]?.copy(nickname = username) ?: return
+                newMap
+            }
+            //TODO: handle PlayerInfoAPI only in game state, not round state
+        }
+    }
+
+    val buzzerManager = remember { BuzzerManager(
+        getPlayerData = { playersData },
+        getCurrentInterface = { roundState as? IBuzzerRound },
+        hasBuzzersRemaining = { id ->
+            roundState.state.value.desksState.getOrDefault(id, DeskState.IDLE).hasBuzzersRemaining(roundState.roundData.legacyState, tieBreakData.value, id)
+        },
+        updateCurrentBuzzerState = { id, buzzNumber ->
             if (tieBreakData.value.isTieBreakOn) {
                 roundState.updateDeskState { desksState ->
                     desksState.toMutableMap().also {
-                        it[id] = DeskState.LAST_BUZZING //TODO - ok ??
+                        it[id] = DeskState.LAST_BUZZING
                     }
                 }
-                //desksState[id] = DeskState.LAST_BUZZING //TODO ???
             } else {
                 (roundState as? IBuzzerRound)?.selectCurrentBuzzingPlayer(id, buzzNumber)
             }
-        }*/
-
-
-        //Edit DeskState depending on buzzers
-        /*if (playerBuzzerCurrentPosition >= 0) {
-            playerBuzzerOrder.subList(0, min(playerBuzzerCurrentPosition, playerBuzzerOrder.size)).let { subList ->
-                subList.forEach { id ->
-                    //player is not currently buzzing
-                    if (id != getPlayerBuzzerCurrentID()) {
-                        if (tieBreakData.value.isTieBreakOn) {
-                            desksState[id] = DeskState.ALL_BUZZ_USED
-                        } else if (roundState.roundData.legacyState == RoundGameState.M2) {
-                            desksState[id] = DeskState.ALL_BUZZ_USED
-                        } else if (roundState.roundData.legacyState == RoundGameState.FINAL) {
-                            if (subList.count { it == id } < FinalConst.MAX_BUZZER_PER_PLAYER) {
-                                desksState[id] = DeskState.FIRST_BUZZ_USED
-                            } else {
-                                desksState[id] = DeskState.ALL_BUZZ_USED
-                            }
-                        }
-                    }
-                }
-            }
-        }*/
-        /**************if (buzzersState.playerBuzzerCurrentPosition >= 0) {
-            buzzersState.playerBuzzerOrder
-                .subList(0, min(buzzersState.playerBuzzerCurrentPosition, buzzersState.playerBuzzerOrder.size))
-                .filter { it != buzzerManager.playerBuzzerCurrentID } //player is not currently buzzing
-                .let { subList ->
-                    if (tieBreakData.value.isTieBreakOn) {
-                        roundState.updateDeskState { desksState ->
-                            desksState.toMutableMap().also { it.forEach { (id, _) ->
-                                it[id] = DeskState.ALL_BUZZ_USED //TODO - ok ??
-                            }}
-                        }
-                    } else {
-                        (roundState as? IBuzzerRound)?.updatePlayerWhoBuzzed(subList)
-                    }
-            }
-        }*/
-
-        /*val clearBuzzStatesByAdmin: () -> Unit = {
-            roundState.updateDeskState { desksState ->
-                desksState.toMutableMap().also { it.forEach { (id, state) ->
-                    if (state.isInABuzzingOrientedState()) {
-                        it[id] = DeskState.IDLE //TODO - ok ??
-                    }
-                }}
-            }
-
-            /*desksState.forEachIndexed { id, state ->
-                if (state.isInABuzzingOrientedState()) {
-                    desksState[id] = DeskState.IDLE
-                }
-            }*/
-        }*/
-
-        /*val clearBuzzersByAdmin: () -> Unit = {
-            playerBuzzerOrder.removeAll(playerBuzzerOrder)
-            playerBuzzerCurrentPosition = 0
-            clearBuzzStatesByAdmin()
-        }*/
-
-        /*val clearBuzzerByAdmin: (id: Int) -> Unit = {
-
-        }*/
-
-
-
-        /*var buzzerWS: WebSocket? by remember { mutableStateOf(null) }
-
-        fun initWS() {
-            buzzerWS?.cancel()
-
-            buzzerWS = Buzzer.initWebSocket { buzzEvent ->
-                when (buzzEvent) {
-                    is NewBuzzData -> {
-                        //playerBuzzerId[buzzEvent.user] = buzzEvent.name
-                        buzzEvent.user?.let {
-                            playerBuzzerWebsiteId[buzzEvent.name] = buzzEvent.user
-                        }
-
-                        val player = buzzEvent.name
-                        val id = playersData.entries.indexOfFirst { it.value.nickname.equals(player, ignoreCase = true) }
-                        if (id == -1) return@initWebSocket
-
-                        if (desksState[id].hasBuzzersRemaining(roundState.roundData.legacyState, tieBreakData.value, id)) {
-                            playerBuzzerOrder.add(id)
-                        }
-                    }
-
-                    RemoveAllBuzzData -> {
-                        clearBuzzStatesByAdmin()
-                    }
-
-                    is RemoveBuzzData -> {
-                        //val player = playerBuzzerId.getOrDefault(buzzEvent.user, "")
-                        val player = playerBuzzerWebsiteId.entries.find { it.value == buzzEvent.user }?.key
-                        val id = playersData.entries.indexOfFirst { it.value.nickname.equals(player, ignoreCase = true) }
-                        if (id != -1) {
-                            desksState[id] = DeskState.IDLE
-                        }
-                    }
-                }
-            }
-        }*/
-
-
-
-        //var transitioningOutRound by remember { mutableStateOf(RoundGameState.Home) }
-        var transitioningOutRound by remember { mutableStateOf<RoundViewModel<out Round, out RoundState>>(roundsState.roundsVM.first().second) }
-        var isTransitioning by remember { mutableStateOf(false) }
-        //var isPreviousQuestionDisplayed by remember { mutableStateOf(false) }
-
-
-        val adminAction: IAdminAction = object: IAdminAction {
-            override fun saveDataToServer() {
-                /*
-            }
-                val data = players.mapIndexed { id, player ->
-                    PlayerDataServerSaved(player.nickname, scoresM1[id], desksState[id])
-                }
-                val dataM3 = playersM3.map { (id, _) ->
-                    PlayerRoundDataServerSaved(id, scoresM3[id] ?: 0)
-                }
-                val dataFINAL = playersFINAL.map { (id, _) ->
-                    PlayerRoundDataServerSaved(id, scoresFINAL[id] ?: 0)
-                }
-
-                coroutineScope.launch {
-                    val response: ResultCall<Unit> = try {
-                        client.post("http://localhost:3000/save") {
-                            contentType(ContentType.Application.Json)
-                            setBody(
-                                DataServerSaved(
-                                    nCurrentQuestion = currentQuestion?.n,
-                                    playersData = data,
-                                    theFloor = TheFloorDataServerSaved(
-                                        players = playersTheFloor.map { it.first },
-                                        scores = scoresTheFloor.toList(),
-                                        themes = themesTheFloor.map {
-                                            ThemeDataServerSaved(status = it.status, n = it.n)
-                                        },
-                                        playerStates = playerStatesTheFloor.value,
-                                        playerStopWatches = theFloorStopWatches.first.timeMillis to theFloorStopWatches.second.timeMillis,
-                                        state = theFloorState.value
-                                    ),
-                                    minute = MinuteDataServerSaved(
-                                        players = playersMinute.map {
-                                            MinutePlayerDataServerSaved(it.first, minuteStopWatches[it.first]?.timeMillis  ?: 0)
-                                        },
-                                        currentPlayer = currentPlayerMinute.value
-                                    )
-                                    ,
-                                    playersM3Data = dataM3,
-                                    playersFINALData = dataFINAL,
-                                    desksState = desksState,
-                                    themes = themes.map {
-                                        ThemeDataServerSaved(status = it.status, n = it.n)
-                                    }
-                                )
-                            )
-                        }.toResource()
-                    } catch (e: Exception) {
-                        ResultCall.Error(Exception("Failed to save data: $e"))
-                    }
-
-                    when (response) {
-                        is ResultCall.Error -> {
-                            println("SAVE DATA FAILED " + response.exception)
-                        }
-                        is ResultCall.Success -> {
-                            println("DATA SAVED")
-                        }
-                    }
-                }*/
-            }
-
-            override fun retrieveDataFromServer() {
-                /*coroutineScope.launch {
-                    val response: ResultCall<DataServerSaved> = try {
-                        client.get("http://localhost:3000/retrieve") {
-                            contentType(ContentType.Application.Json)
-                        }.toResource()
-                    } catch (e: Exception) {
-                        ResultCall.Error(Exception("Failed to retrieve data: $e"))
-                    }
-
-                    when (response) {
-                        is ResultCall.Error -> {
-                            println("RETRIEVE DATA FAILED " + response.exception)
-                        }
-                        is ResultCall.Success -> {
-                            println("DATA RETRIEVED")
-
-                            for (k in (currentQuestion?.n ?: 0) until (response.data.nCurrentQuestion ?: 0) - 1) {
-                                questionsQCM.next()
-                            }
-                            currentQuestion = questionsQCM.next()
-
-                            val data = response.data.playersData
-                            players = players.mapIndexed { id, player ->
-                                player.copy(nickname = data[id].customName)
-                            }
-
-                            scoresM1 = data.map {
-                                it.score
-                            }.toMutableStateList()
-
-                            for(i in scoresM1.size until RoundGameState.M1.players)
-                                scoresM1 += listOf(0) //fill all desks
-
-                            data.forEachIndexed { id, playerDataServerSaved ->
-                                desksState[id] = playerDataServerSaved.state
-                            }
-
-                            val dataM3 = response.data.playersM3Data
-                            playersM3 = dataM3.map { (id, _) ->
-                                id to players[id]
-                            }
-                            dataM3.forEach { (id, score) ->
-                                scoresM3[id] = score
-                            }
-
-                            val dataFINAL = response.data.playersFINALData
-                            playersFINAL = dataFINAL.map { (id, _) ->
-                                id to players[id]
-                            }
-                            dataFINAL.forEach { (id, score) ->
-                                scoresFINAL[id] = score
-                            }
-
-                            response.data.themes.forEachIndexed { id, theme ->
-                                themes = themes.toMutableList().also {
-                                    it[id] = it[id].copy(status = theme.status, n = theme.n)
-                                }
-                            }
-
-                            //the floor
-                            response.data.theFloor.let { savedData ->
-                                playersTheFloor = savedData.players.map { it to players[it] }
-                                scoresTheFloor.clear()
-                                savedData.scores.toMutableStateList().forEach {
-                                    scoresTheFloor.add(it)
-                                }
-                                themesTheFloor = themesTheFloor.mapIndexed { index, themeTheFloor ->
-                                    themeTheFloor.copy(
-                                        n = savedData.themes[index].n,
-                                        status = savedData.themes[index].status
-                                    )
-                                }
-                                playerStatesTheFloor.value = savedData.playerStates
-                                theFloorStopWatches.first.setTime(savedData.playerStopWatches.first)
-                                theFloorStopWatches.second.setTime(savedData.playerStopWatches.second)
-                                theFloorState.value = savedData.state
-                            }
-
-                            //minute
-                            response.data.minute.let { savedData ->
-                                playersMinute = savedData.players.map { it.player to players[it.player] }
-
-                                savedData.players.forEach { playerData ->
-                                    minuteStopWatches[playerData.player] = getMinutePlayerStopwatch(playerData.player)
-                                    minuteStopWatches[playerData.player]?.setTime (playerData.stopWatch)
-                                }
-                                currentPlayerMinute.value = savedData.currentPlayer
-                            }
-                        }
-                    }*/
-                }
-
-
-
-            //Clear buzzers if needed and increase playerBuzzerCurrent
-            /*override fun nextBuzzer() {
-                if (roundState.roundData.legacyState == RoundGameState.FINAL && playerBuzzerOrder.count { it == getPlayerBuzzerCurrentID() } < FinalConst.MAX_BUZZER_PER_PLAYER) {
-                    //val playerBuzzId = playerBuzzerId.entries.find { it.value == players[playerBuzzerCurrent].nickname }?.key
-
-
-                    /*val playerNickname = playersData[getPlayerBuzzerCurrentID() ?: -1]?.nickname
-                    val playerBuzzId = playerBuzzerWebsiteId.firstNotNullOfOrNull { (name, wsID) -> wsID.takeIf { name.equals(playerNickname,true) } }
-                    buzzerWS?.send("42[\"deletebuzz\",{\"id\":\"$playerBuzzId\",\"room\":\"heliosquiz\"}]")*/
-                    this.clearCurrentBuzzer()
-
-
-                    //buzzerWS.send("42[\"remove_buzz\",{\"user\":\"$playerBuzzId\"}]")
-                    //clearBuzzerByAdmin(playerBuzzerCurrent)
-                }
-
-
-                clearBuzzStatesByAdmin()
-                playerBuzzerCurrentPosition++
-            }
-
-            override fun previousBuzzer() {
-                clearBuzzStatesByAdmin()
-                if (playerBuzzerCurrentPosition > 0)
-                    playerBuzzerCurrentPosition--
-            }
-
-            override fun clearCurrentBuzzer() {
-                val playerNickname = playersData[getPlayerBuzzerCurrentID() ?: -1]?.nickname
-                val playerBuzzId = playerBuzzerWebsiteId.firstNotNullOfOrNull { (name, wsID) -> wsID.takeIf { name.equals(playerNickname,true) } }
-
-                buzzerWS?.send("42[\"deletebuzz\",{\"id\":\"$playerBuzzId\",\"room\":\"heliosquiz\"}]")
-            }
-
-            override fun clearBuzzers() {
-                buzzerWS?.send("42[\"allcleared\",{\"room\":\"heliosquiz\"}]")
-                clearBuzzersByAdmin()
-            }
-
-            override fun resetWS() {
-                initWS()
-            }*/
-
-            override fun displayInfoImage(url: String) {
-                if (displayedInfoImage == url) {
-                    displayedInfoImage = null
-                } else {
-                    displayedInfoImage = url
-                }
-            }
-
-
-
-
-
-            /*override fun getPointsToAdd(): Int {
-                return pointsToAdd
-            }
-
-            override fun increasePointsToAdd() {
-                pointsToAdd++
-            }
-
-            override fun decreasePointsToAdd() {
-                pointsToAdd--
-            }*/
-
-            /*
-            override fun increasePlayerScore(id: Int, points: Int?) {
-                if (roundState.value == RoundGameState.M1) {
-                    scoresM1 = scoresM1.toMutableList().let {
-                        it[id] += (points ?: pointsToAdd)
-                        it
-                    }
-                }
-                if (roundState.value == RoundGameState.M2) {
-                    scoresM2 = scoresM2.toMutableList().let {
-                        it[id] += (points ?: pointsToAdd)
-                        it
-                    }
-                }
-            }
-
-            override fun decreasePlayerScore(id: Int, points: Int?) {
-                if (roundState.value == RoundGameState.M1) {
-                    scoresM1 = scoresM1.toMutableList().let {
-                        it[id] -= (points ?: pointsToAdd)
-                        it
-                    }
-                }
-                if (roundState.value == RoundGameState.M2) {
-                    scoresM2 = scoresM2.toMutableList().let {
-                        it[id] -= (points ?: pointsToAdd)
-                        it
-                    }
-                }
-            }
-            */
-
-            /*override fun eliminatePlayer(id: Int, isEliminated: Boolean) {
-                desksState[id] = if (isEliminated) DeskState.ELIMINATED else DeskState.IDLE
-            }
-
-            override fun setPlayersAfterM2(players: List<Pair<Int, PlayerInfoAPI>>, seeding: Map<Int, Int>) {
-                playersM3 = players.compareWithSeeding(
-                    scoresM1.mapIndexed { index, scoreM1 -> index to scoreM1 + scoresM2.getOrElse(index) { 0 } }.toMap(),
-                    seeding
-                )
-            }*/
-
-            /*override fun increasePlayerScoreM3(id: Int) {
-                scoresM3[id] = (scoresM3[id] ?: 0) + 1
-            }
-
-            override fun decreasePlayerScoreM3(id: Int) {
-                scoresM3[id] = (scoresM3[id] ?: 0) - 1
-            }*/
-
-           /* override fun increasePlayerScoreFINAL(id: Int, points: Int) {
-                scoresFINAL[id] = (scoresFINAL[id] ?: 0) + points
-            }
-
-            override fun decreasePlayerScoreFINAL(id: Int, points: Int) {
-                scoresFINAL[id] = (scoresFINAL[id] ?: 0) - points
-            }*/
-
-            /*override fun selectTheme(id: Int, preselect: Boolean) {
-                when (roundState.value) {
-                    RoundGameState.M3 -> {
-                        themes = themes.changeSelectedTheme(id)
-                    }
-                    else -> {}
-                }
-            }*/
-
-            /*override fun startTimer() {
-                ambientMusic?.stop()
-                ambientMusic = null
-                timerStateM3 = TimerStateM3.START
-
-                if (roundState.value == RoundGameState.THE_FLOOR) {
-                    coroutineScope.launch {
-                        ambientMusic = soundPlayer.getClip(TheFloorConst.Sound.COUNTDOWN)
-                        ambientMusic?.loop(2)
-                    }
-                    //Player 2 begins
-                    playerStatesTheFloor.value = playerStatesTheFloor.value.copy(
-                        states = listOf(TheFloorPlayerState.WAITING, TheFloorPlayerState.ANSWERING)
-                    )
-                }
-            }
-
-            override fun pauseTimer() {
-                if (timerStateM3 == TimerStateM3.PAUSE) {
-                    timerStateM3 = TimerStateM3.START
-                    ambientMusic?.start()
-                } else if (timerStateM3 == TimerStateM3.START) {
-                    timerStateM3 = TimerStateM3.PAUSE
-                    ambientMusic?.stop()
-                }
-            }
-
-            override fun resetTimer() {
-                timerStateM3 = TimerStateM3.IDLE
-                ambientMusic = null
-
-                if (roundState.value == RoundGameState.THE_FLOOR) {
-                    theFloorStopWatches.first.reset()
-                    theFloorStopWatches.second.reset()
-
-                    playerStatesTheFloor.value = playerStatesTheFloor.value.copy(
-                        states = listOf(TheFloorPlayerState.IDLE, TheFloorPlayerState.IDLE),
-                        scores = listOf(0, 0)
-                    )
-                }
-            }*/
-
-            /*override fun playerPlayedM3(id: Int) {
-                desksState[id] = if(desksState[id] == DeskState.ALL_BUZZ_USED) {
-                    DeskState.IDLE
-                } else {
-                    DeskState.ALL_BUZZ_USED
-                }
-            }
-
-            override fun switchStateM3(playerM3: Int) {
-                stateM3.value = when (stateM3.value) {
-                    StateM3.OVERVIEW -> {
-                        currentPlayerM3.value = playerM3
-                        timerStateM3 = TimerStateM3.IDLE
-                        StateM3.QUESTIONS
-                    }
-                    StateM3.QUESTIONS -> {
-                        themes = themes.toMutableList().also {
-                            for ((i, theme) in it.withIndex()) {
-                                if (theme.status == ThemeStatus.SELECTED) {
-                                    it[i] = it[i].copy(status = ThemeStatus.DISABLED)
-                                }
-                            }
-                        }
-                        desksState[currentPlayerM3.value] = DeskState.ALL_BUZZ_USED
-
-                        saveDataToServer()
-                        StateM3.OVERVIEW
-                    }
-                }
-            }
-
-            override fun setPlayersAfterM3(players: List<Pair<Int, PlayerInfoAPI>>, seeding: Map<Int, Int>) {
-                playersFINAL = players.compareWithSeeding(scoresM3, seeding).take(RoundGameState.M3.qualified)
-            }*/
-
-            override fun changeRound(roundTag: String) {
-                tieBreakData.value = tieBreakData.value.copy(isTieBreakOn = false)
-
-                transitioningOutRound = roundState//.roundData.legacyState// roundState.value
-                val nextRound = roundsState.setRound(roundTag)
-
-                when (val nextRound = nextRound) {
-                    is HomeViewModel -> {}
-                    is QCMViewModel -> {}
-                    is TheFloorViewModel -> { nextRound.initStopWatches(soundPlayer) }
-                    is MinuteViewModel -> { nextRound.initVM(this, soundPlayer) }
-                    is M3ViewModel -> { }
-                    is FinalViewModel -> { nextRound.setBuzzerManager(buzzerManager) }
-                    is PodiumViewModel -> {}
-                }
-
-                //roundState.value = round
-
-                isTransitioning = true
-
-                //useless because deskstate in each round
-                /*when (round) {
-                    RoundGameState.M1 -> {
-                        players.filterIndexed { id, _ -> desksState[id] != DeskState.ELIMINATED }.forEachIndexed { id, _ ->
-                            desksState[id] = DeskState.IDLE
-                        }
-                    }
-                    RoundGameState.THE_FLOOR -> {
-                        playersTheFloor.filter { desksState[it.first] != DeskState.ELIMINATED }.forEach { (id, _) ->
-                            desksState[id] = DeskState.IDLE
-                        }
-                    }
-                    RoundGameState.MINUTE -> {
-                        playersMinute.filter { desksState[it.first] != DeskState.ELIMINATED }.forEach { (id, _) ->
-                            desksState[id] = DeskState.IDLE
-                        }
-                    }
-                    RoundGameState.M3 -> {
-                        playersM3.filter { desksState[it.first] != DeskState.ELIMINATED && desksState[it.first] != DeskState.ALL_BUZZ_USED }.forEach { (id, _) ->
-                            desksState[id] = DeskState.IDLE
-                        }
-                    }
-                    RoundGameState.FINAL -> { //why ?
-                        playersFINAL.filter { desksState[it.first] != DeskState.ELIMINATED }.forEach { (id, _) ->
-                            desksState[id] = DeskState.IDLE
-                        }
-
-                        //why ?
-                        /*for((id, _) in playersM3) {
-                            desksState[id] = DeskState.IDLE
-                        }*/
-                    }
-                    else -> {}
-                }*/
-
-                /*coroutineScope.launch {
-                    delay(3000)
-                    isTransitioning = false
-                    transitioningOutRound = round
-                }*/
-            }
-
-            override fun nextQuestion() {
-                if (tieBreakData.value.isTieBreakOn) {
-                    tieBreakData.value = tieBreakData.value.copy(currentQuestion = tieBreakData.value.currentQuestion + 1)
-                } else {
-                    (roundState as? IChangeQuestion)?.nextQuestion()
-
-                    /*when(roundState.value) {
-                        RoundGameState.Home, RoundGameState.PODIUM -> {}
-                        RoundGameState.M1 -> {}
-                        RoundGameState.M2 -> currentQuestionM2++
-                        RoundGameState.THE_FLOOR -> {
-                            setTheFloorNextQuestion {}
-                        }
-                        RoundGameState.MINUTE -> {
-                            currentQuestionMinute++
-                        }
-                        RoundGameState.M3 -> {
-                            themes.indexOfFirst { it.status == ThemeStatus.SELECTED }.takeIf { it != -1 }?.let { index ->
-                                themes = themes.toMutableList().also { themes ->
-                                    themes[index] = themes[index].copy(n = themes[index].n + 1)
-                                }
-                            }
-                        }
-                    }*/
-                }
-            }
-
-            override fun previousQuestion() {
-                if (tieBreakData.value.isTieBreakOn) {
-                    tieBreakData.value = tieBreakData.value.copy(currentQuestion = tieBreakData.value.currentQuestion - 1)
-                } else {
-                    (roundState as? IChangeQuestion)?.previousQuestion()
-
-                    /*when(roundState.value) {
-                        RoundGameState.Home, RoundGameState.PODIUM -> {}
-                        RoundGameState.M1 -> {}
-                        RoundGameState.M2 -> currentQuestionM2--
-                        RoundGameState.THE_FLOOR -> {
-                            themesTheFloor.indexOfFirst { it.status == ThemeStatus.SELECTED }.takeIf { it != -1 }?.let { index ->
-                                themesTheFloor = themesTheFloor.toMutableList().also { themes ->
-                                    themes[index] = themes[index].copy(n = themes[index].n - 1)
-                                }
-                            }
-                        }
-                        RoundGameState.MINUTE -> {
-                            currentQuestionMinute--
-                        }
-                        RoundGameState.M3 -> {
-                            themes.indexOfFirst { it.status == ThemeStatus.SELECTED }.takeIf { it != -1 }?.let { index ->
-                                themes = themes.toMutableList().also { themes ->
-                                    themes[index] = themes[index].copy(n = themes[index].n - 1)
-                                }
-                            }
-                        }
-                    }*/
-                }
-            }
-
-            override fun correctAnswer() {
-                if (tieBreakData.value.isTieBreakOn) {
-                    buzzerManager.clearBuzzers()
-                } else {
-                    (roundState as? IValidatePlayerAnswer)?.let { roundVM ->
-                        coroutineScope.launch {
-                            roundVM.onCorrectAnswer(soundPlayer)
-                        }
-                    }
-                }
-            }
-
-            override fun rejectAnswer() {
-                if (tieBreakData.value.isTieBreakOn) {
-                    buzzerManager.nextBuzzer()
-                } else {
-                    (roundState as? IValidatePlayerAnswer)?.let { roundVM ->
-                        coroutineScope.launch {
-                            roundVM.onRejectAnswer(soundPlayer)
-                        }
-                    }
-                }
-            }
-
-            override fun pauseTimer() {
-                (roundState as? TimerManager)?.let { roundVM ->
-                    coroutineScope.launch {
-                        when (roundVM.timerState) {
-                            TimerStateM3.IDLE -> roundVM.startTimer(soundPlayer)
-                            TimerStateM3.START -> roundVM.pauseTimer(soundPlayer)
-                            TimerStateM3.PAUSE -> roundVM.pauseTimer(soundPlayer)
-                            TimerStateM3.END -> roundVM.startTimer(soundPlayer)
-                        }
-                    }
-                }
-            }
-
-            //THE FLOOR
-
-            /** [sortedPlayers] must be sorted for this round */
-            /*override fun setPlayersAfterTheFloor(sortedPlayers: List<Pair<Int, PlayerInfoAPI>>) {
-                if (sortedPlayers.isEmpty()) return
-
-                playersM3 = sortedPlayers.take(RoundGameState.THE_FLOOR.qualified)
-                playersMinute = playersMinute.take((players.size - RoundGameState.M1.qualified).coerceAtLeast(0)) +
-                        sortedPlayers.takeLast((sortedPlayers.size - RoundGameState.THE_FLOOR.qualified).coerceAtLeast(0)).reversed()
-                initMinutePlayersAndRound()
-            }*/
-
-
-            //MINUTE
-            /*fun initMinutePlayersAndRound() {
-                playersMinute.forEach { (id, _) ->
-                    minuteStopWatches[id] = getMinutePlayerStopwatch(id)
-                }
-
-                currentPlayerMinute.value = playersMinute.firstOrNull()?.first ?: 0
-
-                timerStateM3 = TimerStateM3.IDLE
-            }
-
-            fun getMinutePlayerStopwatch(id: Int): StopWatch {
-                return StopWatch(
-                    maxTime = if (TEST_DATA) 5_000 else MinuteConst.MAX_TIME,
-                    //timePattern = "ss:SS",
-                    format = { seconds, nanoseconds -> "${StopWatch.formatNumber(seconds, 2, 2)}:${StopWatch.formatNumber(nanoseconds, 9, 2)}" },
-                    onTimerEnd = {
-                        onMinutePlayerEliminated(id)
-                    }
-                )
-            }
-
-            fun onMinutePlayerEliminated(id: Int) {
-                minuteSkipToNextPlayer()
-                desksState[id] = DeskState.ELIMINATED
-
-                ambientMusic?.stop()
-                ambientMusic = null
-                coroutineScope.launch {
-                    soundPlayer.getClip(MinuteConst.Sound.TIMEOUT).start()
-                }
-            }
-
-            fun minuteSkipToNextPlayer() {
-                timerStateM3 = TimerStateM3.PAUSE
-
-                val playerNotEliminated = playersMinute.filterNot { desksState[it.first] == DeskState.ELIMINATED }
-
-                if (playerNotEliminated.size <= 1) return
-
-                playerNotEliminated.filter { desksState[it.first] == DeskState.CORRECT_ANSWER }.forEach { (id, _) ->
-                    desksState[id] = DeskState.NOT_PLAYING
-                }
-
-                //desksState[currentPlayerMinute.value] = DeskState.CORRECT_ANSWER
-
-                val currentPlayerIndex = playerNotEliminated.indexOfFirst { it.first == currentPlayerMinute.value }
-                val nextPlayerId = playerNotEliminated[(currentPlayerIndex + 1) % playerNotEliminated.size].first
-                currentPlayerMinute.value = nextPlayerId
-                desksState[nextPlayerId] = DeskState.IDLE
-            }
-
-            override fun onMinuteSelectPlayer(id: Int) {
-                if (desksState[id] != DeskState.ELIMINATED) {
-                    playersMinute.filter { desksState[it.first] != DeskState.ELIMINATED }.forEach { (id, _) ->
-                        desksState[id] = DeskState.NOT_PLAYING
-                    }
-
-                    currentPlayerMinute.value = id
-                    desksState[id] = DeskState.IDLE
-                }
-            }
-
-            override fun onMinuteCorrectAnswer() {
-                if (timerStateM3 == TimerStateM3.START) {
-                    val currentPlayer = currentPlayerMinute.value
-                    minuteSkipToNextPlayer()
-                    desksState[currentPlayer] = DeskState.CORRECT_ANSWER
-
-                    nextQuestion()
-
-                    saveDataToServer()
-                }
-            }
-
-            override fun setPlayersAfterMinute(players: List<Pair<Int, PlayerInfoAPI>>) {
-                playersM3 = playersM3.take(RoundGameState.THE_FLOOR.qualified) + players.sortedByDescending { minuteStopWatches[it.first]?.timeMillis ?: 0 }.take(RoundGameState.MINUTE.qualified)
-            }*/
-
-
-            //TODO
-            /*override fun onTimerAdd(player: Int, seconds: Int) {
-                when (roundState.value) {
-                    RoundGameState.THE_FLOOR -> {
-                        when (player) {
-                            0 -> { theFloorStopWatches.first.addTime(seconds) }
-                            1 -> { theFloorStopWatches.second.addTime(seconds) }
-                        }
-                    }
-
-                    RoundGameState.MINUTE -> {
-                        minuteStopWatches[player]?.addTime(seconds)
-
-                        if ((minuteStopWatches[player]?.timeMillis ?: 0) > 0 && desksState[player] == DeskState.ELIMINATED) {
-                            desksState[player] = DeskState.NOT_PLAYING
-                        }
-                    }
-                    else -> {}
-                }
-            }*/
-        }
-
-
-
-        val deskButtonHeight = remember { mutableStateOf(0) }
-        var previousDeskButtonHeight by remember { mutableStateOf(0) }
-
-        val transitionProgress by animateFloatAsState(
-            targetValue = if (isTransitioning) 1f else 0f,
-            animationSpec = tween(durationMillis = if (isTransitioning) 1500 else 0, easing = LinearEasing)
-        )
-
-        if (transitionProgress == 1f) {
-            previousDeskButtonHeight = deskButtonHeight.value
-            transitioningOutRound = roundState
-        }
-
-        val onKeyEvent: (KeyEvent) -> Boolean =  {
-            if (it.type == KeyEventType.KeyDown) {
-                when(it.key) {
-                    //Correct answer
-                    Key.One -> {
-                        adminAction.correctAnswer()
-
-
-                        /*if (tieBreakData.value.isTieBreakOn) {
-                            adminAction.clearBuzzers()
-                        } else {
-                            (roundState as? IValidatePlayerAnswer)?.let { roundVM ->
-                                coroutineScope.launch {
-                                    roundVM.onCorrectAnswer(soundPlayer)
-                                }
-                            }
-
-                            /*when (roundState.roundData.legacyState) {
-                                RoundGameState.THE_FLOOR -> adminAction.onTheFloorCorrectAnswer()
-                                RoundGameState.MINUTE -> adminAction.onMinuteCorrectAnswer()
-                                RoundGameState.M3 -> {
-                                    adminAction.increasePlayerScoreM3(currentPlayerM3.value)
-                                    adminAction.nextQuestion()
-                                }
-                                RoundGameState.FINAL -> {
-                                    getPlayerBuzzerCurrentID()?.let { buzzerId ->
-                                        val buzzNumber = playerBuzzerOrder.subList(0, playerBuzzerCurrentPosition + 1).count { id -> id == buzzerId }
-                                        adminAction.increasePlayerScoreFINAL(buzzerId, if (buzzNumber < FinalConst.MAX_BUZZER_PER_PLAYER) 2 else 1)
-
-                                        adminAction.clearBuzzers()
-                                    }
-                                }
-                                else -> {}
-                            }*/
-                        }*/
-                        true
-                    }
-
-                    //Wrong answer
-                    Key.Two -> {
-                        adminAction.rejectAnswer()
-
-                        /*if (tieBreakData.value.isTieBreakOn) {
-                            adminAction.nextBuzzer()
-                        } else {
-                            (roundState as? IValidatePlayerAnswer)?.let { roundVM ->
-                                coroutineScope.launch {
-                                    roundVM.onRejectAnswer(soundPlayer)
-                                }
-                            }
-
-                            /*when (roundState.value) {
-                                RoundGameState.THE_FLOOR -> adminAction.onTheFloorSkip()
-                                RoundGameState.MINUTE -> adminAction.nextQuestion()
-                                RoundGameState.M3 -> adminAction.nextQuestion()
-                                RoundGameState.FINAL -> adminAction.nextBuzzer()
-                                else -> {}
-                            }*/
-                        }*/
-                        true
-                    }
-
-                    //Previous Question
-                    Key.Three -> {
-                        adminAction.previousQuestion()
-                        true
-                    }
-
-                    //Next question (THE_FLOOR, MINUTE)
-                    Key.Four -> {
-                        adminAction.nextQuestion()
-                        true
-                    }
-
-                    //Remove point (M3)
-                    Key.A -> {
-                        (roundState as? IUpdatePlayerScore)?.decreasePlayerScore(points = 1)
-                        /*when (roundState.value) {
-                            RoundGameState.M3 -> adminAction.decreasePlayerScoreM3(currentPlayerM3.value)
-                            else -> {}
-                        }*/
-                        true
-                    }
-
-                    //Timer
-                    Key.Spacebar -> {
-                        adminAction.pauseTimer()
-                        true
-                    }
-                    else -> {
-                        false
-                    }
+        },
+        updatePreviousBuzzerState = { previousBuzzes ->
+            if (tieBreakData.value.isTieBreakOn) {
+                roundState.updateDeskState { desksState ->
+                    desksState.toMutableMap().also { it.forEach { (id, _) ->
+                        it[id] = DeskState.ALL_BUZZ_USED
+                    }}
                 }
             } else {
-                false
+                (roundState as? IBuzzerRound)?.updatePlayerWhoBuzzed(previousBuzzes)
+            }
+        },
+        onNewBuzz = { },
+        onRemoveBuzz = { id ->
+            roundState.updateDeskState { it.toMutableMap().also { desksState ->
+                desksState[id] = DeskState.IDLE
+            } }
+        },
+        onRemoveAllBuzz = { }
+    ) }
+
+
+    var transitioningOutRound by remember { mutableStateOf(roundsState.roundsVM.first().second) }
+    var isTransitioning by remember { mutableStateOf(false) }
+
+    val adminAction: IAdminAction = object: IAdminAction {
+        override fun saveDataToServer() {
+            /*
+        }
+            val data = players.mapIndexed { id, player ->
+                PlayerDataServerSaved(player.nickname, scoresM1[id], desksState[id])
+            }
+            val dataM3 = playersM3.map { (id, _) ->
+                PlayerRoundDataServerSaved(id, scoresM3[id] ?: 0)
+            }
+            val dataFINAL = playersFINAL.map { (id, _) ->
+                PlayerRoundDataServerSaved(id, scoresFINAL[id] ?: 0)
+            }
+
+            coroutineScope.launch {
+                val response: ResultCall<Unit> = try {
+                    client.post("http://localhost:3000/save") {
+                        contentType(ContentType.Application.Json)
+                        setBody(
+                            DataServerSaved(
+                                nCurrentQuestion = currentQuestion?.n,
+                                playersData = data,
+                                theFloor = TheFloorDataServerSaved(
+                                    players = playersTheFloor.map { it.first },
+                                    scores = scoresTheFloor.toList(),
+                                    themes = themesTheFloor.map {
+                                        ThemeDataServerSaved(status = it.status, n = it.n)
+                                    },
+                                    playerStates = playerStatesTheFloor.value,
+                                    playerStopWatches = theFloorStopWatches.first.timeMillis to theFloorStopWatches.second.timeMillis,
+                                    state = theFloorState.value
+                                ),
+                                minute = MinuteDataServerSaved(
+                                    players = playersMinute.map {
+                                        MinutePlayerDataServerSaved(it.first, minuteStopWatches[it.first]?.timeMillis  ?: 0)
+                                    },
+                                    currentPlayer = currentPlayerMinute.value
+                                )
+                                ,
+                                playersM3Data = dataM3,
+                                playersFINALData = dataFINAL,
+                                desksState = desksState,
+                                themes = themes.map {
+                                    ThemeDataServerSaved(status = it.status, n = it.n)
+                                }
+                            )
+                        )
+                    }.toResource()
+                } catch (e: Exception) {
+                    ResultCall.Error(Exception("Failed to save data: $e"))
+                }
+
+                when (response) {
+                    is ResultCall.Error -> {
+                        println("SAVE DATA FAILED " + response.exception)
+                    }
+                    is ResultCall.Success -> {
+                        println("DATA SAVED")
+                    }
+                }
+            }*/
+        }
+
+        override fun retrieveDataFromServer() {
+            /*coroutineScope.launch {
+                val response: ResultCall<DataServerSaved> = try {
+                    client.get("http://localhost:3000/retrieve") {
+                        contentType(ContentType.Application.Json)
+                    }.toResource()
+                } catch (e: Exception) {
+                    ResultCall.Error(Exception("Failed to retrieve data: $e"))
+                }
+
+                when (response) {
+                    is ResultCall.Error -> {
+                        println("RETRIEVE DATA FAILED " + response.exception)
+                    }
+                    is ResultCall.Success -> {
+                        println("DATA RETRIEVED")
+
+                        for (k in (currentQuestion?.n ?: 0) until (response.data.nCurrentQuestion ?: 0) - 1) {
+                            questionsQCM.next()
+                        }
+                        currentQuestion = questionsQCM.next()
+
+                        val data = response.data.playersData
+                        players = players.mapIndexed { id, player ->
+                            player.copy(nickname = data[id].customName)
+                        }
+
+                        scoresM1 = data.map {
+                            it.score
+                        }.toMutableStateList()
+
+                        for(i in scoresM1.size until RoundGameState.M1.players)
+                            scoresM1 += listOf(0) //fill all desks
+
+                        data.forEachIndexed { id, playerDataServerSaved ->
+                            desksState[id] = playerDataServerSaved.state
+                        }
+
+                        val dataM3 = response.data.playersM3Data
+                        playersM3 = dataM3.map { (id, _) ->
+                            id to players[id]
+                        }
+                        dataM3.forEach { (id, score) ->
+                            scoresM3[id] = score
+                        }
+
+                        val dataFINAL = response.data.playersFINALData
+                        playersFINAL = dataFINAL.map { (id, _) ->
+                            id to players[id]
+                        }
+                        dataFINAL.forEach { (id, score) ->
+                            scoresFINAL[id] = score
+                        }
+
+                        response.data.themes.forEachIndexed { id, theme ->
+                            themes = themes.toMutableList().also {
+                                it[id] = it[id].copy(status = theme.status, n = theme.n)
+                            }
+                        }
+
+                        //the floor
+                        response.data.theFloor.let { savedData ->
+                            playersTheFloor = savedData.players.map { it to players[it] }
+                            scoresTheFloor.clear()
+                            savedData.scores.toMutableStateList().forEach {
+                                scoresTheFloor.add(it)
+                            }
+                            themesTheFloor = themesTheFloor.mapIndexed { index, themeTheFloor ->
+                                themeTheFloor.copy(
+                                    n = savedData.themes[index].n,
+                                    status = savedData.themes[index].status
+                                )
+                            }
+                            playerStatesTheFloor.value = savedData.playerStates
+                            theFloorStopWatches.first.setTime(savedData.playerStopWatches.first)
+                            theFloorStopWatches.second.setTime(savedData.playerStopWatches.second)
+                            theFloorState.value = savedData.state
+                        }
+
+                        //minute
+                        response.data.minute.let { savedData ->
+                            playersMinute = savedData.players.map { it.player to players[it.player] }
+
+                            savedData.players.forEach { playerData ->
+                                minuteStopWatches[playerData.player] = getMinutePlayerStopwatch(playerData.player)
+                                minuteStopWatches[playerData.player]?.setTime (playerData.stopWatch)
+                            }
+                            currentPlayerMinute.value = savedData.currentPlayer
+                        }
+                    }
+                }*/
+        }
+
+        override fun displayInfoImage(url: String) {
+            if (displayedInfoImage == url) {
+                displayedInfoImage = null
+            } else {
+                displayedInfoImage = url
             }
         }
 
+        override fun changeRound(roundTag: String) {
+            tieBreakData.value = tieBreakData.value.copy(isTieBreakOn = false)
 
+            transitioningOutRound = roundState//.roundData.legacyState// roundState.value
+            val nextRound = roundsState.setRound(roundTag)
 
-        val deskButtonHeightChange = object : IDeskButtonHeightChange {
-            override fun onChange(height: Int) {
-                deskButtonHeight.value = height
+            when (val nextRound = nextRound) {
+                is HomeViewModel -> {}
+                is QCMViewModel -> {}
+                is TheFloorViewModel -> { nextRound.initStopWatches(soundPlayer) }
+                is MinuteViewModel -> { nextRound.initVM(this, soundPlayer) }
+                is M3ViewModel -> { }
+                is FinalViewModel -> { nextRound.setBuzzerManager(buzzerManager) }
+                is PodiumViewModel -> {}
+            }
+
+            isTransitioning = true
+        }
+
+        override fun nextQuestion() {
+            if (tieBreakData.value.isTieBreakOn) {
+                tieBreakData.value = tieBreakData.value.copy(currentQuestion = tieBreakData.value.currentQuestion + 1)
+            } else {
+                (roundState as? IChangeQuestion)?.nextQuestion()
             }
         }
 
-        val mainWindowState = rememberWindowState(
-            placement = WindowPlacement.Floating,
-            size = DpSize(1920.dp, (1080 * 250 / (250 - 7.3)).dp)
+        override fun previousQuestion() {
+            if (tieBreakData.value.isTieBreakOn) {
+                tieBreakData.value = tieBreakData.value.copy(currentQuestion = tieBreakData.value.currentQuestion - 1)
+            } else {
+                (roundState as? IChangeQuestion)?.previousQuestion()
+            }
+        }
+
+        override fun correctAnswer() {
+            if (tieBreakData.value.isTieBreakOn) {
+                buzzerManager.clearBuzzers()
+            } else {
+                (roundState as? IValidatePlayerAnswer)?.let { roundVM ->
+                    coroutineScope.launch {
+                        roundVM.onCorrectAnswer(soundPlayer)
+                    }
+                }
+            }
+        }
+
+        override fun rejectAnswer() {
+            if (tieBreakData.value.isTieBreakOn) {
+                buzzerManager.nextBuzzer()
+            } else {
+                (roundState as? IValidatePlayerAnswer)?.let { roundVM ->
+                    coroutineScope.launch {
+                        roundVM.onRejectAnswer(soundPlayer)
+                    }
+                }
+            }
+        }
+
+        override fun pauseTimer() {
+            (roundState as? TimerManager)?.let { roundVM ->
+                coroutineScope.launch {
+                    when (roundVM.timerState) {
+                        TimerStateM3.IDLE -> roundVM.startTimer(soundPlayer)
+                        TimerStateM3.START -> roundVM.pauseTimer(soundPlayer)
+                        TimerStateM3.PAUSE -> roundVM.pauseTimer(soundPlayer)
+                        TimerStateM3.END -> roundVM.startTimer(soundPlayer)
+                    }
+                }
+            }
+        }
+    }
+
+    val deskButtonHeight = remember { mutableStateOf(0) }
+    var previousDeskButtonHeight by remember { mutableStateOf(0) }
+
+    val transitionProgress by animateFloatAsState(
+        targetValue = if (isTransitioning) 1f else 0f,
+        animationSpec = tween(durationMillis = if (isTransitioning) 1500 else 0, easing = LinearEasing)
+    )
+
+    if (transitionProgress == 1f) {
+        previousDeskButtonHeight = deskButtonHeight.value
+        transitioningOutRound = roundState
+    }
+
+    val onKeyEvent: (KeyEvent) -> Boolean =  {
+        if (it.type == KeyEventType.KeyDown) {
+            when(it.key) {
+                //Correct answer
+                Key.One -> {
+                    adminAction.correctAnswer()
+                    true
+                }
+
+                //Wrong answer
+                Key.Two -> {
+                    adminAction.rejectAnswer()
+                    true
+                }
+
+                //Previous Question
+                Key.Three -> {
+                    adminAction.previousQuestion()
+                    true
+                }
+
+                //Next question (THE_FLOOR, MINUTE)
+                Key.Four -> {
+                    adminAction.nextQuestion()
+                    true
+                }
+
+                //Remove point (M3)
+                Key.A -> {
+                    (roundState as? IUpdatePlayerScore)?.decreasePlayerScore(points = 1)
+                    true
+                }
+
+                //Timer
+                Key.Spacebar -> {
+                    adminAction.pauseTimer()
+                    true
+                }
+                else -> {
+                    false
+                }
+            }
+        } else {
+            false
+        }
+    }
+
+    val deskButtonHeightChange = object : IDeskButtonHeightChange {
+        override fun onChange(height: Int) {
+            deskButtonHeight.value = height
+        }
+    }
+
+    val mainWindowState = rememberWindowState(
+        placement = WindowPlacement.Floating,
+        size = DpSize(1920.dp, (1080 * 250 / (250 - 7.3)).dp)
+    )
+    Window(
+        onCloseRequest = exitApplication,
+        title = "QuizLeGrandConcours",
+        state = mainWindowState,
+        onKeyEvent = onKeyEvent
+    ) {
+        Image(
+            modifier = Modifier.fillMaxSize(),
+            painter = painterResource(Res.drawable.fond),
+            contentDescription = ""
         )
-        Window(
-            onCloseRequest = exitApplication,
-            title = "QuizLeGrandConcours",
-            state = mainWindowState,
-            //resizable = false,
-            onKeyEvent = onKeyEvent
-        ) {
-            Image(
-                modifier = Modifier.fillMaxSize(),
-                painter = painterResource(Res.drawable.fond),
-                contentDescription = ""
+
+        Box {
+            displayManche(
+                roundState = transitioningOutRound,
+                soundPlayer = soundPlayer,
+                mainWindowState = mainWindowState,
+                deskButtonHeight = previousDeskButtonHeight,
+                deskButtonHeightChange = deskButtonHeightChange,
+                deskHeightUpdate = transitionProgress == 1f,
+                tieBreakData = tieBreakData.value,
+                displayedInfoImage = displayedInfoImage,
+                iChangeUsername = iChangeUsername,
+                playerVoiceState = playerVoiceState.mapIndexed { id, player -> id to player }.toMap(),
+                modifier = Modifier.drawWithCache {
+                    val path = Path().apply {
+                        val radius = transitionProgress * size.maxDimension
+                        addOval(
+                            Rect(
+                                center = Offset(size.width / 2, size.height / 2),
+                                radius = radius
+                            )
+                        )
+                    }
+                    onDrawWithContent {
+                        clipPath(path, clipOp = ClipOp.Difference) {
+                            this@onDrawWithContent.drawContent()
+                        }
+                    }
+                }
             )
 
-            Box {
+            //let 1 recompose to cancel animations
+            if (transitionProgress == 1f) {
+                isTransitioning = false
+            }
+
+            if (transitionProgress > 0.01f)
                 displayManche(
-                    roundState = transitioningOutRound,
+                    roundState = roundState,
                     soundPlayer = soundPlayer,
                     mainWindowState = mainWindowState,
-                    deskButtonHeight = previousDeskButtonHeight,
+                    deskButtonHeight = deskButtonHeight.value,
                     deskButtonHeightChange = deskButtonHeightChange,
-                    deskHeightUpdate = transitionProgress == 1f,
+                    deskHeightUpdate = true,
                     tieBreakData = tieBreakData.value,
                     displayedInfoImage = displayedInfoImage,
                     iChangeUsername = iChangeUsername,
-                    //playerBuzzerOrder = playerBuzzerOrder,
                     playerVoiceState = playerVoiceState.mapIndexed { id, player -> id to player }.toMap(),
-
-                    /*
-                    transitioningOutRound,
-                    mainWindowState,
-                    mutableStateOf(previousDeskButtonHeight),
-                    transitionProgress == 1f, //false
-                    tieBreakData.value,
-                    currentQuestionOfRound,
-                    displayedInfoImage,
-                    state,
-                    answers,
-                    correctAnswer,
-                    scoresM1,
-                    scoresM2,
-                    players,
-                    adminAction,
-                    desksState,
-                    iChangeUsername,
-                    isPreviousQuestionDisplayed,
-                    playersTheFloor,
-                    scoresTheFloor,
-                    themesTheFloor,
-                    playerStatesTheFloor,
-                    theFloorStopWatches,
-                    theFloorState.value,
-                    playersMinute,
-                    minuteStopWatches,
-                    currentPlayerMinute.value,
-                    scoresM3,
-                    playersM3,
-                    themes,
-                    timerStateM3,
-                    stateM3.value,
-                    currentPlayerM3.value,
-                    scoresFINAL,
-                    playersFINAL,
-                    playerBuzzerOrder.subList(0, min(playerBuzzerCurrentPosition + 1, playerBuzzerOrder.size)),
-                    playerVoiceState.toList(),
-                    */
-
-                    modifier = Modifier.drawWithCache {
+                    Modifier.drawWithCache {
                         val path = Path().apply {
                             val radius = transitionProgress * size.maxDimension
                             addOval(
@@ -1451,197 +735,48 @@ fun MainScreen(
                             )
                         }
                         onDrawWithContent {
-                            clipPath(path, clipOp = ClipOp.Difference) {
+                            clipPath(path) {
                                 this@onDrawWithContent.drawContent()
                             }
                         }
-                    }
-                )
-
-                //let 1 recompose to cancel animations
-                if (transitionProgress == 1f) {
-                    isTransitioning = false
-                }
-
-                if (transitionProgress > 0.01f)
-                    displayManche(
-                        roundState = roundState,
-                        soundPlayer = soundPlayer,
-                        mainWindowState = mainWindowState,
-                        deskButtonHeight = deskButtonHeight.value,
-                        deskButtonHeightChange = deskButtonHeightChange,
-                        deskHeightUpdate = true,
-                        tieBreakData = tieBreakData.value,
-                        displayedInfoImage = displayedInfoImage,
-                        iChangeUsername = iChangeUsername,
-                        //playerBuzzerOrder = playerBuzzerOrder,
-                        playerVoiceState = playerVoiceState.mapIndexed { id, player -> id to player }.toMap(),
-
-                        /*
-                        roundState.value,
-                        mainWindowState,
-
-                        deskButtonHeight,
-                        true,
-
-                        tieBreakData.value,
-                        currentQuestionOfRound,
-                        displayedInfoImage,
-                        state,
-                        answers,
-                        correctAnswer,
-                        scoresM1,
-                        scoresM2,
-                        players,
-                        adminAction,
-                        desksState,
-                        iChangeUsername,
-                        isPreviousQuestionDisplayed,
-                        playersTheFloor,
-                        scoresTheFloor,
-                        themesTheFloor,
-                        playerStatesTheFloor,
-                        theFloorStopWatches,
-                        theFloorState.value,
-                        playersMinute,
-                        minuteStopWatches,
-                        currentPlayerMinute.value,
-                        scoresM3,
-                        playersM3,
-                        themes,
-                        timerStateM3,
-                        stateM3.value,
-                        currentPlayerM3.value,
-                        scoresFINAL,
-                        playersFINAL,
-                        playerBuzzerOrder.subList(0, min(playerBuzzerCurrentPosition + 1, playerBuzzerOrder.size)),
-                        playerVoiceState.toList(),
-                         */
-
-                        Modifier.drawWithCache {
-                            val path = Path().apply {
-                                val radius = transitionProgress * size.maxDimension
-                                addOval(
-                                    Rect(
-                                        center = Offset(size.width / 2, size.height / 2),
-                                        radius = radius
-                                    )
-                                )
-                            }
-                            onDrawWithContent {
-                                clipPath(path) {
-                                    this@onDrawWithContent.drawContent()
-                                }
-                            }
-                        })
-            }
+                    })
         }
+    }
 
-        val adminPanelsState = rememberWindowState(
-            size = DpSize(500.dp, 1000.dp),
-            position = WindowPosition(Alignment.CenterEnd)
+    val adminPanelsState = rememberWindowState(
+        size = DpSize(500.dp, 1000.dp),
+        position = WindowPosition(Alignment.CenterEnd)
+    )
+    Window(
+        state = adminPanelsState,
+        onCloseRequest = {},
+        title = "Admin",
+        alwaysOnTop = true,
+        onKeyEvent = onKeyEvent
+    ) {
+        AdminPanel(
+            iAdminPanel = adminAction,
+            roundsState = roundsState,
+            buzzerManager = buzzerManager,
+            tieBreakData,
+            soundPlayer,
+            client
         )
-        Window(
-            state = adminPanelsState,
-            onCloseRequest = {},
-            title = "Admin",
-            alwaysOnTop = true,
-            onKeyEvent = onKeyEvent
-        ) {
-            AdminPanel(
-                iAdminPanel = adminAction,
-                //currentQuestion = currentQuestionOfRound,
-                roundsState = roundsState,
-                buzzerManager = buzzerManager,
-                //playerBuzzerCurrentPosition,
-                //playerBuzzerOrder,
-                tieBreakData,
-                soundPlayer,
-                client
-            )
-
-            /*(adminAction,
-                players,
-                state.value,
-                currentQuestionOfRound,
-                roundState,
-                desksState,
-                themesTheFloor,
-                themes,
-                playersTheFloor,
-                playersMinute,
-                playersM3,
-                playersFINAL,
-                playerBuzzerCurrentPosition,
-                playerBuzzerOrder,
-                playerStatesTheFloor.value,
-                scoresTheFloor,
-                timerStateM3,
-                currentPlayerM3.value,
-                isPreviousQuestionDisplayed,
-                answers,
-                correctAnswer.value,
-                tieBreakData
-            )*/
-        }
+    }
 }
 
 @Composable
 fun displayManche(
     roundState: RoundViewModel<out Round, out RoundState>,
     soundPlayer: SoundPlayer,
-    //roundState: RoundGameState,
     mainWindowState: WindowState,
-
     deskButtonHeight: Int,
     deskButtonHeightChange: IDeskButtonHeightChange,
     deskHeightUpdate: Boolean,
-
     tieBreakData: TieBreakData,
-
-    //currentQuestionOfRound: IQuestionData?,
-
     displayedInfoImage: String?,
-    //state: MutableState<QuizQuestionState>,
-
-    /*answers: List<Char?>,
-    correctAnswer: MutableState<Char>,
-    scores: List<Int>, //Inter only getScore
-    scoresM2: List<Int>,
-    players: List<PlayerInfoAPI>,
-    isPreviousQuestionDisplayed: Boolean,*/
-
-    //adminAction: IAdminAction,
-    //desksState: SnapshotStateList<DeskState>,
     iChangeUsername: IChangeUserName,
-
-    //the floor
-    /*playersTheFloor: List<Pair<Int, PlayerInfoAPI>>,
-    scoresTheFloor: List<TheFloorScore.Duel>,
-    themesTheFloor: List<ThemeTheFloor>,
-    playerStatesTheFloor: MutableState<TheFloorPlayerStates>,
-    theFloorStopWatches: Pair<StopWatch, StopWatch>,
-    theFloorState: StateTheFloor,*/
-
-    //Minute
-    /*playersMinute: List<Pair<Int, PlayerInfoAPI>>,
-    minuteStopWatches: SnapshotStateMap<Int, StopWatch>,
-    currentPlayerMinute: Int,*/
-
-    /*scoresM3: SnapshotStateMap<Int, Int>, //Inter only getScore
-    playersM3: List<Pair<Int, PlayerInfoAPI>>,
-    themes: List<ThemeWithQuestionsData>,
-    timerStateM3: TimerStateM3,
-    stateM3: StateM3,
-    currentPlayerM3: Int,*/
-
-    /*scoresFINAL: SnapshotStateMap<Int, Int>, //Inter only getScore
-    playersFINAL: List<Pair<Int, PlayerInfoAPI>>,*/
-
-    //playerBuzzerOrder: List<Int>,
     playerVoiceState: Map<Int, Boolean>,
-
-
     modifier: Modifier
 ) {
     Box(
@@ -1652,7 +787,6 @@ fun displayManche(
         when (roundState.roundData.legacyState) {
             RoundGameState.Home, RoundGameState.PODIUM -> null
             RoundGameState.M1 -> Res.drawable.titre_manche_warmup
-            RoundGameState.M2 -> Res.drawable.titre_manche_2
             RoundGameState.THE_FLOOR -> Res.drawable.titre_manche_duels
             RoundGameState.MINUTE -> Res.drawable.titre_manche_repechages
             RoundGameState.M3 -> Res.drawable.titre_manche_demifinale

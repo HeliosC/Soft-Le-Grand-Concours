@@ -26,10 +26,6 @@ class BuzzerManager(
     val onRemoveBuzz: (playerId: Int) -> Unit,
     val onRemoveAllBuzz: () -> Unit
 ) {
-    //val playerBuzzerWebsiteId = mutableStateMapOf<String, String>() //Playername in app, Id from buzzer site
-    //val playerBuzzerOrder = mutableStateListOf<Int>()
-    //var playerBuzzerCurrentPosition by mutableStateOf(0)
-
     init {
         initWS()
     }
@@ -55,7 +51,6 @@ class BuzzerManager(
                         ) }
                         //playerBuzzerWebsiteId[buzzEvent.name] = buzzEvent.user
                     }
-
 
                     val player = buzzEvent.name
                     val id = getPlayerData().entries.firstOrNull { it.value.nickname.equals(player, ignoreCase = true) }?.key
@@ -131,15 +126,6 @@ class BuzzerManager(
             updatePreviousBuzzerState(previousBuzz)
         }
     }
-
-    /*fun updateCurrentBuzzerState(id: Int, buzzCount: Int) {
-
-    }
-
-    fun updatePreviousBuzzerState(previousBuzz: List<Int>) {
-
-    }*/
-
 
     fun nextBuzzer() {
         getCurrentInterface()?.onNextBuzzer()

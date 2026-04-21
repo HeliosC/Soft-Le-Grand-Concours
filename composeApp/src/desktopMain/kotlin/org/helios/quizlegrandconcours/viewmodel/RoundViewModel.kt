@@ -12,18 +12,6 @@ import org.helios.quizlegrandconcours.component.DeskState
 import org.helios.quizlegrandconcours.model.Round
 import org.helios.quizlegrandconcours.model.RoundState
 
-/*sealed interface RoundVMDataWithState<R: Round, RS: RoundState> {
-    val roundData: R
-    val state: RS
-
-    data class QCM(
-        override val roundData: Round.QCM,
-        override val state: RoundState.QCM
-    ): RoundVMDataWithState<Round.QCM, RoundState.QCM>
-
-
-}*/
-
 @Composable
 fun <R : Round, RS : RoundState, VM : RoundViewModel<R, RS>> VM.withState(
     //vm: VM,

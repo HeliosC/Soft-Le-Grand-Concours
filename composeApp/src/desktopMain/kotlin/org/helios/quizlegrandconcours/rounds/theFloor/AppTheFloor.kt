@@ -164,29 +164,12 @@ object TheFloorScore {
 @Preview
 fun AppTheFloor(
     viewModel: TheFloorViewModel,
-    /*: List<Pair<Int, PlayerInfoAPI>>,
-    desksState: SnapshotStateList<DeskState>,
-    scores: List<TheFloorScore.Duel>,
-    themes: List<ThemeTheFloor>,
-    playerStates: MutableState<TheFloorPlayerStates>,
-    timerState: TimerStateM3,
-    playerStopWatches: Pair<StopWatch, StopWatch>,
-    state: StateTheFloor,*/
-    //adminAction: IAdminAction,
-    //playerVoiceState : List<Boolean>,
-    //deskButtonHeight: MutableState<Int>,
-    //deskHeightUpdate: Boolean,
-
     playerVoiceState: Map<Int, Boolean>,
-
     deskButtonHeight: Int,
     deskButtonHeightChange: IDeskButtonHeightChange,
     deskHeightUpdate: Boolean,
-
-    //adminAction: IAdminAction,
-    iChangeUsername: IChangeUserName,
-
-    ) {
+    iChangeUsername: IChangeUserName
+) {
     val uiState by viewModel.state.collectAsState()
 
     val currentThemeIndex = uiState.themes.singleOrNull { it.status == ThemeStatus.SELECTED }?.let {

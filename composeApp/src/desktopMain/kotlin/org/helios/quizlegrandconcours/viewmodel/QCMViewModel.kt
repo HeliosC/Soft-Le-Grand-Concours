@@ -62,12 +62,6 @@ class QCMViewModel(
                 }
             )}
         }
-        /*if (roundData.legacyState == RoundGameState.M2) {
-            scoresM2 = scoresM2.toMutableList().let {
-                it[id] += (points ?: pointsToAdd)
-                it
-            }
-        }*/
     }
 
     override fun decreasePlayerScore(id: Int, points: Int) {
@@ -80,12 +74,6 @@ class QCMViewModel(
                 )
             }
         }
-        /*if (roundData.legacyState == RoundGameState.M2) {
-            scoresM2 = scoresM2.toMutableList().let {
-                it[id] -= (points ?: pointsToAdd)
-                it
-            }
-        }*/
     }
 
     fun displayNextM1Question() {
@@ -94,9 +82,6 @@ class QCMViewModel(
             && state.value.currentQuestionIndex <= state.value.questions.lastIndex
             && !state.value.isPreviousQuestionDisplayed
         ) {
-            //currentQuestion = questionsQCM.next()
-            //state.value = QuizQuestionState.QUESTION_DISPLAYED
-
             _state.update { it.copy(
                 currentQuestionIndex = it.currentQuestionIndex + 1,
                 questionState = QuizQuestionState.QUESTION_DISPLAYED
@@ -118,43 +103,38 @@ class QCMViewModel(
                 it.copy(questionState = QuizQuestionState.QUESTION_CD)
             }
 
-            //kotlinx.coroutines.coroutineScope.launch {
-                soundPlayer.playAmbientSound(
-                    ConstQCM.Sound.COUNTDOWN
-                ){ start() }
-            //}
+            soundPlayer.playAmbientSound(
+                ConstQCM.Sound.COUNTDOWN
+            ){ start() }
 
-            //kotlinx.coroutines.coroutineScope.launch {
-                val response: ResultCall<QuestionResponseAPI> = try {
-                    apiClient.post("http://localhost:3000/question") {
-                        contentType(ContentType.Application.Json)
-                        setBody(_state.value.currentQuestion)
-                    }.toResource()
-                } catch (e: Exception) {
-                    ResultCall.Error(Exception("Failed to send question: $e"))
-                }
+            val response: ResultCall<QuestionResponseAPI> = try {
+                apiClient.post("http://localhost:3000/question") {
+                    contentType(ContentType.Application.Json)
+                    setBody(_state.value.currentQuestion)
+                }.toResource()
+            } catch (e: Exception) {
+                ResultCall.Error(Exception("Failed to send question: $e"))
+            }
 
-                println("response: $response")
+            println("response: $response")
 
-                when (response) {
-                    is ResultCall.Error -> {
-                        println("GET ANSWERS FAILED: " + response.exception)
-                        _state.update {
-                            it.copy(questionState = QuizQuestionState.QUESTION_DISPLAYED)
-                        }
-                    }
-                    is ResultCall.Success -> {
-                        println("GET ANSWERS: " + response.data.answers)
-                        //answers = response.data.answers
-                        _state.update {
-                            it.copy(
-                                answers = response.data.answers.mapIndexed { id, player -> id to player }.toMap(),
-                                questionState = QuizQuestionState.ANSWER_CD_END
-                            )
-                        }
+            when (response) {
+                is ResultCall.Error -> {
+                    println("GET ANSWERS FAILED: " + response.exception)
+                    _state.update {
+                        it.copy(questionState = QuizQuestionState.QUESTION_DISPLAYED)
                     }
                 }
-            //}
+                is ResultCall.Success -> {
+                    println("GET ANSWERS: " + response.data.answers)
+                    _state.update {
+                        it.copy(
+                            answers = response.data.answers.mapIndexed { id, player -> id to player }.toMap(),
+                            questionState = QuizQuestionState.ANSWER_CD_END
+                        )
+                    }
+                }
+            }
         }
     }
 
@@ -177,9 +157,7 @@ class QCMViewModel(
 
             val desksState = state.value.desksState.toMutableMap()
             state.value.players.forEach { (id, _) ->
-                val playerAnswer = state.value.answers[id] //?: ""
-                //}
-                //answers.forEachIndexed { id, playerAnswer ->
+                val playerAnswer = state.value.answers[id]
                 if (state.value.desksState[id] != DeskState.ELIMINATED) {
                     desksState[id] =
                         if (playerAnswer == state.value.correctAnswer) DeskState.CORRECT_ANSWER else DeskState.WRONG_ANSWER
@@ -213,18 +191,7 @@ class QCMViewModel(
                 answers = mutableMapOf()
             )}
 
-            //state.value = QuizQuestionState.SCORES
-            //answers = mutableStateListOf()
-
             saveDataToServer()
         }
     }
-
-    /*fun setPlayersAfterM1(players: List<Pair<Int, PlayerInfoAPI>>, seeding: Map<Int, Int>) {
-        if (players.isEmpty()) return
-
-        val sortedPlayers = players.compareWithSeeding(scoresM1.mapIndexed { index, score -> index to score }.toMap(), seeding)
-        playersTheFloor = sortedPlayers.take(RoundGameState.M1.qualified)
-        playersMinute = sortedPlayers.takeLast((sortedPlayers.size - RoundGameState.M1.qualified).coerceAtLeast(0)).reversed()
-    }*/
 }

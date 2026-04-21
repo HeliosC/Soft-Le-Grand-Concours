@@ -104,20 +104,11 @@ class MinuteViewModel(
     }
 
     fun minuteSkipToNextPlayer() {
-        //timerStateM3 = TimerStateM3.PAUSE
-
         val playerNotEliminated = state.value.players.filterNot { state.value.desksState[it.first] == DeskState.ELIMINATED }.map { it.first }
-
         if (playerNotEliminated.size <= 1) return
-
-        /*playerNotEliminated.filter { state.value.desksState[it.first] == DeskState.CORRECT_ANSWER }.forEach { (id, _) ->
-            desksState[id] = DeskState.NOT_PLAYING
-        }*/
 
         val currentPlayerIndex = playerNotEliminated.indexOfFirst { it == state.value.currentPlayer }
         val nextPlayerId = playerNotEliminated[(currentPlayerIndex + 1) % playerNotEliminated.size]
-        //currentPlayerMinute.value = nextPlayerId
-        //desksState[nextPlayerId] = DeskState.IDLE
 
         _state.update { state -> state.copy(
             timerState = TimerStateM3.PAUSE,

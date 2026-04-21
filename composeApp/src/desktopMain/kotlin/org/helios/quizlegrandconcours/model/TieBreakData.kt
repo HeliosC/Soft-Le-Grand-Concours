@@ -9,5 +9,5 @@ data class TieBreakData(
 val RoundGameState.isTieBreakable: Boolean
     get() = when (this) {
         RoundGameState.M1, RoundGameState.M3 -> true
-        RoundGameState.Home, RoundGameState.M2, RoundGameState.THE_FLOOR, RoundGameState.MINUTE, RoundGameState.FINAL, RoundGameState.PODIUM -> false
+        RoundGameState.Home, RoundGameState.THE_FLOOR, RoundGameState.MINUTE, RoundGameState.FINAL, RoundGameState.PODIUM -> false
     }

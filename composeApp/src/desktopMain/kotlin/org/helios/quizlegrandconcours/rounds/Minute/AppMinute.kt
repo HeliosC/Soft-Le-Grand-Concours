@@ -53,17 +53,6 @@ fun AppMinute(
     deskButtonHeightChange: IDeskButtonHeightChange,
     deskHeightUpdate: Boolean,
     iChangeUsername: IChangeUserName
-
-    //players: List<Pair<Int, PlayerInfoAPI>>,
-    //currentPlayer: Int,
-    //desksState: SnapshotStateList<DeskState>,
-    //playerStopWatches: SnapshotStateMap<Int, StopWatch>,
-    //timerState: TimerStateM3,
-    //playerVoiceState : List<Boolean>,
-    //deskButtonHeight: MutableState<Int>,
-    //deskHeightUpdate: Boolean,
-
-    //scores: SnapshotStateMap<Int, Int>
 ) {
     val uiState by viewModel.state.collectAsState()
 

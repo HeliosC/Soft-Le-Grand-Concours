@@ -67,51 +67,15 @@ object ConstQCM {
 @Composable
 @Preview
 fun App(
-    /*players: List<Pair<Int, PlayerInfoAPI>>,
-    desksState: Map<Int, DeskState>,
-    answers: Map<Int, Char?>,
-    scores: Map<Int, Int>,
-    currentQuestion: QuestionM1Data?,
-    questionState: QuizQuestionState,
-    correctAnswer: Char?,
-    isPreviousQuestionDisplayed: Boolean,*/
     viewModel: QCMViewModel,
-
     tieBreakData: TieBreakData,
     playerVoiceState: Map<Int, Boolean>,
-
     deskButtonHeight: Int,
     deskButtonHeightChange: IDeskButtonHeightChange,
     deskHeightUpdate: Boolean,
-
-    //adminAction: IAdminAction,
     iChangeUsername: IChangeUserName,
-
-
-    /*
-    currentQuestion: QuestionM1Data?,
-    state: MutableState<QuizQuestionState>,
-    answers: List<Char?>,
-    correctAnswer: MutableState<Char>,
-    scores: List<Int>, //Inter only getScore
-    scoresM2: List<Int>,
-    players: List<PlayerInfoAPI>,
-    adminAction: IAdminAction,
-    desksState: SnapshotStateList<DeskState>,
-    roundState: RoundGameState,
-    iChangeUsername: IChangeUserName,
-    isPreviousQuestionDisplayed: Boolean,
-    tieBreakData: TieBreakData,
-    playerVoiceState : List<Boolean>,
-    deskButtonHeight: MutableState<Int>,
-    deskHeightUpdate: Boolean
-    */
 ) {
-    //TODO: temp for handle only M1
-    val roundState = RoundGameState.M1
-
     val uiState by viewModel.state.collectAsState()
-
 
     var isTransitioning by remember { mutableStateOf(false) }
     isTransitioning = uiState.questionState != QuizQuestionState.SCORES && uiState.questionState != QuizQuestionState.PLAYER_ANSWERS_DISPLAYED || uiState.isPreviousQuestionDisplayed
@@ -119,12 +83,10 @@ fun App(
     val onScoreChangeOnDesk = object : OnScoreChangeOnDesk {
         override fun onScoreDecrease(id: Int) {
             viewModel.decreasePlayerScore(id, 1)
-            //adminAction.decreasePlayerScore(id, if (roundState == RoundGameState.M1) 1 else null)
         }
 
         override fun onScoreIncrease(id: Int) {
             viewModel.increasePlayerScore(id, 1)
-            //adminAction.increasePlayerScore(id, if (roundState == RoundGameState.M1) 1 else null)
         }
     }
 
@@ -138,7 +100,7 @@ fun App(
         Box(Modifier.fillMaxSize()
             .drawWithCache {
                 val path = Path().apply {
-                    val radius = if (roundState == RoundGameState.M1) questionTransitionProgress * size.maxDimension else 0f
+                    val radius = questionTransitionProgress * size.maxDimension
                     addOval(
                         Rect(
                             center = Offset(size.width / 2, size.height / 2),
@@ -208,31 +170,26 @@ fun App(
                                 Desk(
                                     modifier = deskModifier.weight(1f).wrapContentHeight(),
                                     id = id,
-                                    score = uiState.scores[id] ?: 0, // + (if (roundState == RoundGameState.M2) scoresM2[nDesk] else 0),
+                                    score = uiState.scores[id] ?: 0,
                                     answer = uiState.answers[id],
                                     onScoreChangedOnDesk = onScoreChangeOnDesk,
-                                    //correctAnswer = 'X', //TODO: USELESS
                                     gameState = uiState.questionState,
                                     player = player,
                                     deskState = uiState.desksState[id] ?: DeskState.IDLE,
-                                        /*if (roundState == RoundGameState.M1 && uiState.desksState[id] == DeskState.ELIMINATED)
-                                            DeskState.IDLE
-                                        else
-                                            uiState.desksState[id] ?: DeskState.ELIMINATED,*/
                                     iChangeUsername = iChangeUsername,
                                     deskButtonHeight = deskButtonHeight,
                                     deskButtonHeightChange = deskButtonHeightChange,
                                     deskHeightUpdate = deskHeightUpdate,
-                                    withBuzzer = (tieBreakData.isTieBreakOn && id in tieBreakData.players) || roundState == RoundGameState.M2,
+                                    withBuzzer = (tieBreakData.isTieBreakOn && id in tieBreakData.players),
                                     isOnePlayerBuzzing = uiState.desksState.any { it.value.isBuzzing() },
-                                    hasBuzzersRemaining = uiState.desksState[id]?.hasBuzzersRemaining(roundState, tieBreakData, id) ?: false,
+                                    hasBuzzersRemaining = uiState.desksState[id]?.hasBuzzersRemaining(viewModel.roundData.legacyState, tieBreakData, id) ?: false,
                                     isSpeaking = playerVoiceState[id] ?: false
                                 )
                             }
                         }
 
                         uiState.players.splitIndexed(*RoundGameState.M1.playerRows).forEachIndexed { rowIndex, playersRow ->
-                            verticalGrid3Layers(rowIndex, roundState == RoundGameState.M2) {
+                            verticalGrid3Layers(rowIndex) {
                                 repeatElementHorizontally(playersRow.size, RoundGameState.M1.playerRows.max()) { indexInRow ->
                                     getDesk(playersRow[indexInRow].index)
                                 }
@@ -338,7 +295,7 @@ fun App(
 
         val currentQuestion = uiState.currentQuestion
 
-        if (roundState == RoundGameState.M1 && currentQuestion != null) {
+        if (currentQuestion != null) {
             Box(Modifier.fillMaxSize()
                 .drawWithCache {
                     val path = Path().apply {

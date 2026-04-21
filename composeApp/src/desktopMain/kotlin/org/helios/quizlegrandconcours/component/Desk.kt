@@ -423,12 +423,11 @@ enum class DeskState(
     }
 
     fun isLastBuzzing(state: RoundGameState) =
-        state == RoundGameState.M2 && this == FIRST_BUZZING ||
+        this == FIRST_BUZZING ||
                 state == RoundGameState.FINAL && this == LAST_BUZZING
 
     fun hasBuzzersRemaining(state: RoundGameState) =
         when(state) {
-            RoundGameState.M2 -> this in listOf(IDLE)
             RoundGameState.FINAL -> (this == IDLE || (FinalConst.MAX_BUZZER_PER_PLAYER > 1 && this in listOf(IDLE, FIRST_BUZZING, FIRST_BUZZ_USED)))
 
             RoundGameState.Home,RoundGameState.M1, RoundGameState.THE_FLOOR, RoundGameState.MINUTE, RoundGameState.M3, RoundGameState.PODIUM -> false
