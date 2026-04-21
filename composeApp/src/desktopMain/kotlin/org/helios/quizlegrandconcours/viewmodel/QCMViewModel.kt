@@ -37,6 +37,10 @@ class QCMViewModel(
         _state.value = update(state.value)
     }
 
+    override fun updateDeskState(update: (Map<Int, DeskState>) -> Map<Int, DeskState>) {
+        _state.update { it.copy(desksState = update(it.desksState)) }
+    }
+
     override val seeding: Map<Int, Int>
         get() = state.value.seeding
 

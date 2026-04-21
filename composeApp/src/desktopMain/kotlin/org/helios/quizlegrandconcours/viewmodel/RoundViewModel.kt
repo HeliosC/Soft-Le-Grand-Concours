@@ -7,6 +7,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import org.helios.quizlegrandconcours.component.DeskState
 import org.helios.quizlegrandconcours.model.Round
 import org.helios.quizlegrandconcours.model.RoundState
 
@@ -44,6 +46,8 @@ sealed class RoundViewModel<R: Round, RS: RoundState>: ViewModel() {
 
     //TODO: remove when clean
     abstract fun updateState(update: RS.() -> RS)
+
+    abstract fun updateDeskState(update: (Map<Int, DeskState>) -> Map<Int, DeskState>)
 }
 
 class HomeViewModel(
@@ -57,6 +61,10 @@ class HomeViewModel(
     override fun updateState(update: RoundState.Home.() -> RoundState.Home) {
         _state.value = update(state.value)
     }
+
+    override fun updateDeskState(update: (Map<Int, DeskState>) -> Map<Int, DeskState>) {
+        _state.update { it.copy(desksState = update(it.desksState)) }
+    }
 }
 
 class PodiumViewModel(
@@ -69,5 +77,9 @@ class PodiumViewModel(
 
     override fun updateState(update: RoundState.Podium.() -> RoundState.Podium) {
         _state.value = update(state.value)
+    }
+
+    override fun updateDeskState(update: (Map<Int, DeskState>) -> Map<Int, DeskState>) {
+        _state.update { it.copy(desksState = update(it.desksState)) }
     }
 }

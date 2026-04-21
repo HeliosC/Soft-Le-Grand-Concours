@@ -37,7 +37,7 @@ import org.helios.quizlegrandconcours.icons.getPupitreSvg
 import org.helios.quizlegrandconcours.model.QuizQuestionState
 import org.helios.quizlegrandconcours.model.RoundGameState
 import org.helios.quizlegrandconcours.model.TieBreakData
-import org.helios.quizlegrandconcours.rounds.FinalConst
+import org.helios.quizlegrandconcours.rounds.final.FinalConst
 import org.helios.quizlegrandconcours.util.ColorUtil
 import org.jetbrains.compose.resources.InternalResourceApi
 import quizlegrandconcours.composeapp.generated.resources.BD_Cartoon_Shout

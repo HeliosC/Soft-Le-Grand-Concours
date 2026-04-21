@@ -24,10 +24,15 @@ interface IAdminAction {
     //fun selectTheme(id: Int, preselect: Boolean = false)
 
     //Buzzer
-    fun nextBuzzer()
-    fun previousBuzzer()
-    fun clearBuzzers()
-    fun resetWS()
+    //val getPlayerBuzzerCurrentID: Int?
+    //val playerBuzzerOrder: List<Int>
+    //val playerBuzzerCurrentPosition: Int
+
+    //fun nextBuzzer()
+    //fun previousBuzzer()
+    //fun clearCurrentBuzzer()
+    //fun clearBuzzers()
+    //fun resetWS()
 
     //M1
     /*

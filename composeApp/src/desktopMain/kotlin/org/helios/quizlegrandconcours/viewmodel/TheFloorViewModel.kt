@@ -45,6 +45,10 @@ class TheFloorViewModel(
         _state.value = update(state.value)
     }
 
+    override fun updateDeskState(update: (Map<Int, DeskState>) -> Map<Int, DeskState>) {
+        _state.update { it.copy(desksState = update(it.desksState)) }
+    }
+
     override var timerState: TimerStateM3
         get() = state.value.timerState
         set(value) { _state.update { it.copy(timerState = value) }}

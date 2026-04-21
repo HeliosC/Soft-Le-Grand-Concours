@@ -13,6 +13,7 @@ import org.helios.quizlegrandconcours.rounds.theFloor.TheFloorScore
 import org.helios.quizlegrandconcours.rounds.theFloor.TheFloorScore.getSortedPlayersTotal
 import org.helios.quizlegrandconcours.viewmodel.QCMViewModel
 import org.helios.quizlegrandconcours.util.ScoreUtil.compareWithSeeding
+import org.helios.quizlegrandconcours.viewmodel.FinalViewModel
 import org.helios.quizlegrandconcours.viewmodel.HomeViewModel
 import org.helios.quizlegrandconcours.viewmodel.PodiumViewModel
 import org.helios.quizlegrandconcours.viewmodel.RoundViewModel
@@ -70,6 +71,14 @@ sealed interface Round {
         override val qualified: Int,
     ): Round {
         override val legacyState: RoundGameState = RoundGameState.THE_FLOOR
+    }
+
+    data class Final(
+        override val title: String = "FINAL",
+        override val players: Int,
+        override val qualified: Int,
+    ): Round {
+        override val legacyState: RoundGameState = RoundGameState.FINAL
     }
 
     object Podium : Round {
@@ -139,6 +148,18 @@ sealed interface RoundState {
             scores.getSortedPlayersTotal(players.map { it.first })
     }
 
+    data class Final(
+        override val desksState: Map<Int, DeskState> = emptyMap(),
+        override val players: List<Pair<Int, PlayerInfoAPI>> = emptyList(),
+        val scores: Map<Int, Int> = emptyMap(),
+        val seeding: Map<Int, Int> = emptyMap(),
+        val questions: List<QuestionClassicData> = emptyList(),
+        val currentQuestionIndex: Int = 0
+    ): RoundState {
+        val currentQuestion: QuestionClassicData?
+            get() = questions.getOrNull(currentQuestionIndex)
+    }
+
     data class Podium(
         override val desksState: Map<Int, DeskState> = emptyMap(),
         override val players: List<Pair<Int, PlayerInfoAPI>> = emptyList(),
@@ -160,8 +181,6 @@ class RoundsUIState(
 
     fun setRound(tag: String): RoundViewModel<out Round, out RoundState> {
         _currentRoundIndex.value = roundsVM.indexOfFirst { it.first == tag }
-        println("ROUND SET ${currentRound.first}")
-
         return currentRound.second
     }
 }
@@ -171,16 +190,25 @@ class RoundsUIState(
 val ROUNDS: List<Pair<String, RoundViewModel<out Round, out RoundState>>> = listOf(
     "HOME" to HomeViewModel { rounds ->
         val homeState = (rounds.toMap()["HOME"] as? HomeViewModel)?.state?.value ?: return@HomeViewModel
-        val qcmVM = rounds.toMap()["QCM"] as? QCMViewModel ?: return@HomeViewModel
+        //val qcmVM = rounds.toMap()["QCM"] as? QCMViewModel ?: return@HomeViewModel
 
-        qcmVM.updateState {
+        /*qcmVM.updateState {
             copy(
                 players = homeState.players,
+            )
+        }*/
+
+        val finalVM = rounds.toMap()["FINAL"] as? FinalViewModel ?: return@HomeViewModel
+
+        finalVM.updateState {
+            copy(
+                players = homeState.players.take(4),
+                desksState = homeState.players.take(4).toMap().mapValues { DeskState.IDLE }
             )
         }
     },
 
-    "QCM" to QCMViewModel(
+    /*"QCM" to QCMViewModel(
         Round.QCM(
             players = 12,
             qualified = 12
@@ -221,7 +249,17 @@ val ROUNDS: List<Pair<String, RoundViewModel<out Round, out RoundState>>> = list
                 scores = qcmState.scores + playerScores.associate { it.id to it.score } //PAS BON
             )
         }
+    },*/
+
+    "FINAL" to FinalViewModel(
+        Round.Final(
+            players = 4,
+            qualified = 1
+        )
+    ) { rounds ->
+
     },
+
     /*if (sortedPlayers.isEmpty()) return
 
     playersM3 = sortedPlayers.take(RoundGameState.THE_FLOOR.qualified)

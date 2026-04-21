@@ -22,6 +22,7 @@ import io.ktor.client.HttpClient
 import korlibs.io.async.launch
 import korlibs.math.roundDecimalPlaces
 import korlibs.memory.toInt
+import org.helios.quizlegrandconcours.BuzzerManager
 import org.helios.quizlegrandconcours.IAdminAction
 import org.helios.quizlegrandconcours.component.AnswerEnum
 import org.helios.quizlegrandconcours.component.DeskState
@@ -58,7 +59,7 @@ fun AdminPanel(
     //stateM1: QuizQuestionState,
     //currentQuestion: IQuestionData?,
     roundsState: RoundsUIState,
-
+    buzzerManager: BuzzerManager,
     //desksState: SnapshotStateList<DeskState>,
     //themesTheFloor: List<ThemeTheFloor>,
     //themesM3: List<ThemeWithQuestionsData>,
@@ -66,8 +67,8 @@ fun AdminPanel(
     //playersMinute: List<Pair<Int, PlayerInfoAPI>>,
     //playersM3: List<Pair<Int, PlayerInfoAPI>>,
     //playersFINAL: List<Pair<Int, PlayerInfoAPI>>,
-    playerBuzzerCurrent: Int,
-    playerBuzzerOrder: SnapshotStateList<Int>,
+    //playerBuzzerCurrent: Int,
+    //playerBuzzerOrder: SnapshotStateList<Int>,
     //playerStatesTheFloor: TheFloorPlayerStates,
     //scoresTheFloor: List<TheFloorScore.Duel>,
     //timerStateM3: TimerStateM3,
@@ -92,6 +93,8 @@ fun AdminPanel(
     //only for update ui?
     val uiState by roundVM.state.collectAsState() // roundVM.state.map { it to roundVM }.collectAsState(roundVM.state.value to roundVM)
     //val stateWithVM = uiState to roundVM
+
+    val buzzersState by buzzerManager.state.collectAsState()
 
     //val players by derivedStateOf { uiState.players }
 
@@ -150,7 +153,7 @@ fun AdminPanel(
 
             SmallButton(
                 modifier = adminButtonStyle.weight(1f),
-                onClick = iAdminPanel::resetWS
+                onClick = buzzerManager::resetWS
             ) {
                 Text("Reset WS")
             }
@@ -616,36 +619,36 @@ fun AdminPanel(
 
                     Button(
                         modifier = adminButtonStyle,
-                        onClick = iAdminPanel::nextBuzzer
+                        onClick = buzzerManager::nextBuzzer
                     ) {
                         Text("NEXT")
                     }
 
                     Text(
                         modifier = Modifier.align(Alignment.CenterVertically),
-                        text = playerBuzzerCurrent.toString()
+                        text = buzzersState.playerBuzzerCurrentPosition.toString()
                     )
 
                     Button(
                         modifier = adminButtonStyle,
-                        onClick = iAdminPanel::previousBuzzer
+                        onClick = buzzerManager::previousBuzzer
                     ) {
                         Text("PREVIOUS")
                     }
 
                     Button(
                         modifier = adminButtonStyle,
-                        onClick = iAdminPanel::clearBuzzers
+                        onClick = buzzerManager::clearBuzzers
                     ) {
                         Text("CLEAR")
                     }
                 }
 
                 Column {
-                    playerBuzzerOrder.forEach { id ->
-                        if (showBuzzer || playerBuzzerOrder.getOrNull(playerBuzzerCurrent) == id) {
+                    buzzersState.playerBuzzerOrder.forEach { id ->
+                        if (showBuzzer || buzzersState.playerBuzzerOrder.getOrNull(buzzersState.playerBuzzerCurrentPosition) == id) {
                             Row(
-                                Modifier.border(2.dp, if (playerBuzzerOrder.getOrNull(playerBuzzerCurrent) == id) Color.Green else Color.Transparent)
+                                Modifier.border(2.dp, if (buzzersState.playerBuzzerOrder.getOrNull(buzzersState.playerBuzzerCurrentPosition) == id) Color.Green else Color.Transparent)
                             ) {
                                 Text(roundPlayersMap[id]?.nickname ?: "")
                             }
@@ -695,7 +698,7 @@ fun AdminPanel(
                                 + ((uiState as? RoundState.QCM)?.answers[id]?.let { " ($it)" } ?: ""),
                             maxLines = 1,
                             modifier = Modifier.weight(weight1).fillMaxHeight().align(Alignment.CenterVertically),
-                            color = if(playerBuzzerOrder.getOrNull(playerBuzzerCurrent) == id ||
+                            color = if(buzzersState.playerBuzzerOrder.getOrNull(buzzersState.playerBuzzerCurrentPosition) == id ||
                                 (uiState as? RoundState.QCM)?.let { it.correctAnswer != null && it.answers[id] == it.correctAnswer } == true)
                                 //(roundState.value == RoundGameState.M1 && answers.getOrNull(id) == correctAnswer))
                                 Color.Green

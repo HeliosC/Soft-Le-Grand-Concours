@@ -1,16 +1,19 @@
-package org.helios.quizlegrandconcours.rounds
+package org.helios.quizlegrandconcours.rounds.final
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.runtime.snapshots.SnapshotStateMap
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import org.helios.quizlegrandconcours.IAdminAction
 import org.helios.quizlegrandconcours.IChangeUserName
+import org.helios.quizlegrandconcours.IDeskButtonHeightChange
 import org.helios.quizlegrandconcours.api.PlayerInfoAPI
 import org.helios.quizlegrandconcours.component.Desk
 import org.helios.quizlegrandconcours.component.DeskState
@@ -20,6 +23,7 @@ import org.helios.quizlegrandconcours.model.QuizQuestionState
 import org.helios.quizlegrandconcours.model.RoundGameState
 import org.helios.quizlegrandconcours.util.repeatElementHorizontally
 import org.helios.quizlegrandconcours.util.verticalGrid1Layer
+import org.helios.quizlegrandconcours.viewmodel.FinalViewModel
 import org.jetbrains.compose.ui.tooling.preview.Preview
 
 object FinalConst {
@@ -30,23 +34,22 @@ object FinalConst {
 @Composable
 @Preview
 fun AppFINAL(
-    scores: SnapshotStateMap<Int, Int>, //Inter only getScore
-    players: List<Pair<Int, PlayerInfoAPI>>,
-    adminAction: IAdminAction,
-    desksState: SnapshotStateList<DeskState>,
-    iChangeUsername: IChangeUserName,
-    playerBuzzerOrder: List<Int>,
-    playerVoiceState : List<Boolean>,
-    deskButtonHeight: MutableState<Int>,
-    deskHeightUpdate: Boolean
+    viewModel: FinalViewModel,
+    playerVoiceState: Map<Int, Boolean>,
+    deskButtonHeight: Int,
+    deskButtonHeightChange: IDeskButtonHeightChange,
+    deskHeightUpdate: Boolean,
+    iChangeUsername: IChangeUserName
 ) {
+    val uiState by viewModel.state.collectAsState()
+
     val onScoreChangeOnDesk = object : OnScoreChangeOnDesk {
         override fun onScoreDecrease(id: Int) {
-            TODO("adminAction.decreasePlayerScoreFINAL(id, 1)")
+            viewModel.decreasePlayerScore(id, 1)
         }
 
         override fun onScoreIncrease(id: Int) {
-            TODO("adminAction.increasePlayerScoreFINAL(id, 1)")
+            viewModel.increasePlayerScore(id, 1)
         }
     }
 
@@ -57,25 +60,26 @@ fun AppFINAL(
                 //.padding(horizontal = 16.dp)
             ) {
                 val getDesk: @Composable RowScope.(nDesk: Int) -> Unit = { nDesk ->
-                    if (nDesk <= players.lastIndex) {
-                        val id = players[nDesk].first
+                    if (nDesk <= uiState.players.lastIndex) {
+                        val (id, player) = uiState.players[nDesk]
                         Desk(
                             modifier = deskModifier.weight(1f),
                             id = id,
-                            score = scores[id] ?: 0,
+                            score = uiState.scores[id] ?: 0,
                             answer = null,
                             onScoreChangedOnDesk = onScoreChangeOnDesk,
                             gameState = QuizQuestionState.SCORES,
-                            player = players[nDesk].second,
-                            deskState = desksState[id],
+                            player = player,
+                            deskState = uiState.desksState[id] ?: DeskState.IDLE,
                             //visibleBuzzRemaining = 2 - playerBuzzerOrder.count { it == players[nDesk].first },
                             iChangeUsername = iChangeUsername,
-                            //TODO("deskButtonHeight = deskButtonHeight,")
+                            deskButtonHeight = deskButtonHeight,
+                            deskButtonHeightChange = deskButtonHeightChange,
                             deskHeightUpdate = deskHeightUpdate,
                             withBuzzer = true,
-                            isOnePlayerBuzzing = desksState.any { it.isBuzzing() },
-                            hasBuzzersRemaining = desksState[id].hasBuzzersRemaining(RoundGameState.FINAL),
-                            isSpeaking = playerVoiceState[nDesk]
+                            isOnePlayerBuzzing = uiState.desksState.any { it.value.isBuzzing() },
+                            hasBuzzersRemaining = uiState.desksState[id]?.hasBuzzersRemaining(RoundGameState.FINAL) ?: false,
+                            isSpeaking = playerVoiceState[nDesk] ?: false
                         )
                     }
                 }
