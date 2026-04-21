@@ -44,6 +44,7 @@ import org.helios.quizlegrandconcours.model.*
 import org.helios.quizlegrandconcours.rounds.*
 import org.helios.quizlegrandconcours.rounds.M3.AppM3
 import org.helios.quizlegrandconcours.rounds.M3.StateM3
+import org.helios.quizlegrandconcours.rounds.Minute.AppMinute
 import org.helios.quizlegrandconcours.rounds.final.AppFINAL
 import org.helios.quizlegrandconcours.rounds.qcm.App
 import org.helios.quizlegrandconcours.rounds.theFloor.AppTheFloor
@@ -53,6 +54,7 @@ import org.helios.quizlegrandconcours.viewmodel.FinalViewModel
 import org.helios.quizlegrandconcours.viewmodel.HomeViewModel
 import org.helios.quizlegrandconcours.viewmodel.IChangeQuestion
 import org.helios.quizlegrandconcours.viewmodel.M3ViewModel
+import org.helios.quizlegrandconcours.viewmodel.MinuteViewModel
 import org.helios.quizlegrandconcours.viewmodel.PodiumViewModel
 import org.helios.quizlegrandconcours.viewmodel.RoundViewModel
 import org.helios.quizlegrandconcours.viewmodel.TheFloorViewModel
@@ -150,13 +152,13 @@ fun MainScreen(
 
         //******************** MINUTE *******************/
         //id to timers + state
-        val minuteStopWatches = remember {
+        /*val minuteStopWatches = remember {
             mutableStateMapOf<Int, StopWatch>()
-        }
-        val currentPlayerMinute = remember { mutableStateOf(0) }
+        }*/
+        //val currentPlayerMinute = remember { mutableStateOf(0) }
 
-        var questionsMinute by remember { mutableStateOf(listOf<QuestionClassicData>()) }
-        var currentQuestionMinute by remember { mutableStateOf(0) }
+        //var questionsMinute by remember { mutableStateOf(listOf<QuestionClassicData>()) }
+        //var currentQuestionMinute by remember { mutableStateOf(0) }
 
 
         //********
@@ -166,8 +168,8 @@ fun MainScreen(
 
     //var players by remember { mutableStateOf(listOf<PlayerInfoAPI>()) }
         //var playersTheFloor by remember { mutableStateOf(listOf<Pair<Int, PlayerInfoAPI>>()) }
-        var playersMinute by remember { mutableStateOf(listOf<Pair<Int, PlayerInfoAPI>>()) }
-        var playersM3 by remember { mutableStateOf(listOf<Pair<Int, PlayerInfoAPI>>()) }
+        //var playersMinute by remember { mutableStateOf(listOf<Pair<Int, PlayerInfoAPI>>()) }
+        //var playersM3 by remember { mutableStateOf(listOf<Pair<Int, PlayerInfoAPI>>()) }
         //var playersFINAL by remember { mutableStateOf(listOf<Pair<Int, PlayerInfoAPI>>()) }
 
         //Get Players from api
@@ -308,12 +310,18 @@ fun MainScreen(
                     )
                 }
 
-
                 val themesTheFloor = DataFileManager.loadList<ThemeTheFloorJson>(Res.readBytes("files/TheFloor/theFloor$questionFileSuffix.json")).mapIndexed { index, theme ->
                     ThemeTheFloor.fromJson(theme)
                 }
                 roundsState.getVMByTag<TheFloorViewModel>("THE_FLOOR")?.updateState {
                     copy(themes = themesTheFloor)
+                }
+
+                val questionsMinute = DataFileManager.loadList<QuestionClassicJson>(Res.readBytes("files/questions/questions-Minute$questionFileSuffix.json")).mapIndexed { index, question ->
+                    QuestionClassicData(index + 1, question)
+                }
+                roundsState.getVMByTag<MinuteViewModel>("MINUTE")?.updateState {
+                    copy(questions = questionsMinute)
                 }
 
                 val themesM3 = DataFileManager.loadList<ThemeWithQuestionsJson>(Res.readBytes("files/questions/questions-Theme$questionFileSuffix.json")).map {
@@ -596,7 +604,7 @@ fun MainScreen(
         //var transitioningOutRound by remember { mutableStateOf(RoundGameState.Home) }
         var transitioningOutRound by remember { mutableStateOf<RoundViewModel<out Round, out RoundState>>(roundsState.roundsVM.first().second) }
         var isTransitioning by remember { mutableStateOf(false) }
-        var isPreviousQuestionDisplayed by remember { mutableStateOf(false) }
+        //var isPreviousQuestionDisplayed by remember { mutableStateOf(false) }
 
 
         val adminAction: IAdminAction = object: IAdminAction {
@@ -979,6 +987,7 @@ fun MainScreen(
                     is HomeViewModel -> {}
                     is QCMViewModel -> {}
                     is TheFloorViewModel -> { nextRound.initStopWatches(soundPlayer) }
+                    is MinuteViewModel -> { nextRound.initVM(this, soundPlayer) }
                     is M3ViewModel -> { }
                     is FinalViewModel -> { nextRound.setBuzzerManager(buzzerManager) }
                     is PodiumViewModel -> {}
@@ -1669,6 +1678,7 @@ fun displayManche(
 
         when(roundState) {
             is HomeViewModel -> Home()
+
             is QCMViewModel ->
                 App(
                     viewModel = roundState,
@@ -1679,23 +1689,17 @@ fun displayManche(
                     deskHeightUpdate = deskHeightUpdate,
                     iChangeUsername = iChangeUsername
                 )
-                    /*currentQuestionOfRound as? QuestionM1Data,
-                    state,
-                    answers,
-                    correctAnswer,
-                    scores,
-                    scoresM2,
-                    players,
-                    adminAction,
-                    desksState,
-                    roundState,
-                    iChangeUsername,
-                    isPreviousQuestionDisplayed,
-                    tieBreakData,
-                    playerVoiceState,
-                    deskButtonHeight,
-                    deskHeightUpdate*/
+
             is TheFloorViewModel -> AppTheFloor(
+                viewModel = roundState,
+                playerVoiceState = playerVoiceState,
+                deskButtonHeightChange = deskButtonHeightChange,
+                deskButtonHeight = deskButtonHeight,
+                deskHeightUpdate = deskHeightUpdate,
+                iChangeUsername = iChangeUsername
+            )
+
+            is MinuteViewModel -> AppMinute(
                 viewModel = roundState,
                 playerVoiceState = playerVoiceState,
                 deskButtonHeightChange = deskButtonHeightChange,
@@ -1726,20 +1730,11 @@ fun displayManche(
                 iChangeUsername = iChangeUsername
             )
 
-            //RoundGameState.THE_FLOOR ->
-            //    AppTheFloor(playersTheFloor, desksState, scoresTheFloor, themesTheFloor, playerStatesTheFloor, timerStateM3, theFloorStopWatches, theFloorState, adminAction, playerVoiceState, deskButtonHeight, deskHeightUpdate)
-            //RoundGameState.MINUTE ->
-            //    AppMinute(playersMinute, currentPlayerMinute, desksState, minuteStopWatches, timerStateM3, playerVoiceState, deskButtonHeight, deskHeightUpdate)
-            //RoundGameState.M3 ->
-            //    AppM3(scoresM3, playersM3, adminAction, desksState, iChangeUsername, themes, timerStateM3, mainWindowState, stateM3, currentPlayerM3, tieBreakData, playerVoiceState, deskButtonHeight, deskHeightUpdate, currentQuestionOfRound)
-            //RoundGameState.FINAL ->
-            //    AppFINAL(scoresFINAL, playersFINAL, adminAction, desksState, iChangeUsername, playerBuzzerOrder, playerVoiceState, deskButtonHeight, deskHeightUpdate)
             is PodiumViewModel ->
                 Podium(
                     viewModel = roundState,
                     playerVoiceState = playerVoiceState
                 )
-            //(players,playersTheFloor, playersM3, playersFINAL, scores, scoresM2, scoresTheFloor, scoresM3, scoresFINAL, playerVoiceState)
         }
     }
 }

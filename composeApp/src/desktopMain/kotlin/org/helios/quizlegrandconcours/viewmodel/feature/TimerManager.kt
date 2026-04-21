@@ -6,7 +6,7 @@ import org.helios.quizlegrandconcours.util.SoundPlayer
 interface TimerManager {
     var timerState: TimerStateM3
 
-    suspend fun startTimer(soundPlayer: SoundPlayer) {
+    fun startTimer(soundPlayer: SoundPlayer) {
         soundPlayer.stopAmbientSound()
         timerState = TimerStateM3.START
     }
@@ -27,5 +27,5 @@ interface TimerManager {
         soundPlayer.stopAmbientSound()
     }
 
-    suspend fun onTimerAdd(player: Int, seconds: Int)
+    fun onTimerAdd(player: Int, seconds: Int)
 }

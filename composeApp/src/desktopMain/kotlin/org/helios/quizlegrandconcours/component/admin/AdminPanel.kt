@@ -37,6 +37,7 @@ import org.helios.quizlegrandconcours.util.SoundPlayer
 import org.helios.quizlegrandconcours.viewmodel.FinalViewModel
 import org.helios.quizlegrandconcours.viewmodel.HomeViewModel
 import org.helios.quizlegrandconcours.viewmodel.M3ViewModel
+import org.helios.quizlegrandconcours.viewmodel.MinuteViewModel
 import org.helios.quizlegrandconcours.viewmodel.PodiumViewModel
 import org.helios.quizlegrandconcours.viewmodel.feature.IRoundSeeding
 import org.helios.quizlegrandconcours.viewmodel.feature.IUpdatePlayerScore
@@ -123,12 +124,8 @@ fun AdminPanel(
                 uiState.currentQuestion
             }
 
-            //RoundGameState.M2 -> questionsM2.getOrNull(currentQuestionM2)
-            is RoundState.TheFloor -> {
-                uiState.currentQuestion
-            }
-
-            //RoundGameState.MINUTE -> questionsMinute.getOrNull(currentQuestionMinute)
+            is RoundState.TheFloor -> uiState.currentQuestion
+            is RoundState.Minute -> uiState.currentQuestion
             is RoundState.M3 -> uiState.currentQuestion
             is RoundState.Final -> uiState.currentQuestion
         }
@@ -912,30 +909,30 @@ fun AdminPanel(
                             }
                         }
 
-                        /*if (roundState.value == RoundGameState.MINUTE) {
+                        (roundVM as? MinuteViewModel)?.let {
                             Row {
                                 SmallButton(
                                     modifier = adminButtonStyle.weight(1f),
-                                    onClick = { iAdminPanel.onTimerAdd(id, 1) }
+                                    onClick = { it.onTimerAdd(id, 1) }
                                 ) {
                                     Text("+ 1s")
                                 }
 
                                 SmallButton(
                                     modifier = adminButtonStyle.weight(1f),
-                                    onClick = { iAdminPanel.onTimerAdd(id, -1) }
+                                    onClick = { it.onTimerAdd(id, -1) }
                                 ) {
                                     Text("- 1 s")
                                 }
 
                                 SmallButton(
                                     modifier = adminButtonStyle.weight(1f),
-                                    onClick = { iAdminPanel.onMinuteSelectPlayer(id) }
+                                    onClick = { it.onMinuteSelectPlayer(id) }
                                 ) {
                                     Text("Select")
                                 }
                             }
-                        }*/
+                        }
                     }
                 }
             }

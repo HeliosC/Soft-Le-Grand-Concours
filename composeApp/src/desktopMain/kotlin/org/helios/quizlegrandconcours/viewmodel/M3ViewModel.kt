@@ -111,7 +111,7 @@ class M3ViewModel(
         }
     }
 
-    override suspend fun onTimerAdd(player: Int, seconds: Int) {
+    override fun onTimerAdd(player: Int, seconds: Int) {
         //TODO("NOT IMPLEMENTED FOR THIS ROUND")
     }
 

@@ -7,30 +7,37 @@ import java.io.ByteArrayInputStream
 import javax.sound.sampled.AudioSystem
 import javax.sound.sampled.Clip
 
-class SoundPlayer {
+interface ISoundPlayer {
+    suspend fun playSound(clipPath: String, stopAmbientSound: Boolean = false, action: Clip.() -> Unit)
+    suspend fun playAmbientSound(clipPath: String, action: Clip.() -> Unit)
+    fun getAmbientSound(action: Clip.() -> Unit)
+    fun stopAmbientSound()
+}
+
+class SoundPlayer: ISoundPlayer {
     private val cachedSound = mutableMapOf<String, ByteArray>()
 
     //private val soundPlayer = SoundPlayer()
     private var ambientMusic: Clip? = null
 
-    suspend fun playSound(clipPath: String, stopAmbientSound: Boolean = false, action: Clip.() -> Unit) {
+    override suspend fun playSound(clipPath: String, stopAmbientSound: Boolean, action: Clip.() -> Unit) {
         if (stopAmbientSound) {
             stopAmbientSound()
         }
         getClip(clipPath).action()
     }
 
-    suspend fun playAmbientSound(clipPath: String, action: Clip.() -> Unit) {
+    override suspend fun playAmbientSound(clipPath: String, action: Clip.() -> Unit) {
         stopAmbientSound()
         ambientMusic = getClip(clipPath)
         ambientMusic?.action()
     }
 
-    fun getAmbientSound(action: Clip.() -> Unit) {
+    override fun getAmbientSound(action: Clip.() -> Unit) {
         ambientMusic?.action()
     }
 
-    fun stopAmbientSound() {
+    override fun stopAmbientSound() {
         ambientMusic?.stop()
         ambientMusic = null
     }

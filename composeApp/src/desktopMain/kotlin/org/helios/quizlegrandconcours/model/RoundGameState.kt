@@ -17,6 +17,7 @@ import org.helios.quizlegrandconcours.util.ScoreUtil.compareWithSeeding
 import org.helios.quizlegrandconcours.viewmodel.FinalViewModel
 import org.helios.quizlegrandconcours.viewmodel.HomeViewModel
 import org.helios.quizlegrandconcours.viewmodel.M3ViewModel
+import org.helios.quizlegrandconcours.viewmodel.MinuteViewModel
 import org.helios.quizlegrandconcours.viewmodel.PodiumViewModel
 import org.helios.quizlegrandconcours.viewmodel.RoundViewModel
 import org.helios.quizlegrandconcours.viewmodel.TheFloorViewModel
@@ -73,6 +74,14 @@ sealed interface Round {
         override val qualified: Int,
     ): Round {
         override val legacyState: RoundGameState = RoundGameState.THE_FLOOR
+    }
+
+    data class Minute(
+        override val title: String = "MINUTE",
+        override val players: Int,
+        override val qualified: Int,
+    ): Round {
+        override val legacyState: RoundGameState = RoundGameState.MINUTE
     }
 
     data class M3(
@@ -158,6 +167,18 @@ sealed interface RoundState {
             scores.getSortedPlayersTotal(players.map { it.first })
     }
 
+    data class Minute(
+        override val desksState: Map<Int, DeskState> = emptyMap(),
+        override val players: List<Pair<Int, PlayerInfoAPI>> = emptyList(),
+        val currentPlayer: Int = 0,
+        val questions: List<QuestionClassicData> = emptyList(),
+        val currentQuestionIndex: Int = 0,
+        val timerState: TimerStateM3 = TimerStateM3.IDLE
+    ): RoundState {
+        val currentQuestion: QuestionClassicData?
+            get() = questions.getOrNull(currentQuestionIndex)
+    }
+
     data class M3(
         override val desksState: Map<Int, DeskState> = emptyMap(),
         override val players: List<Pair<Int, PlayerInfoAPI>> = emptyList(),
@@ -222,12 +243,21 @@ val ROUNDS: List<Pair<String, RoundViewModel<out Round, out RoundState>>> = list
             )
         }*/
 
-        val nextVM = rounds.toMap()["M3"] as? M3ViewModel ?: return@HomeViewModel
+        val nextVM = rounds.toMap()["THE_FLOOR"] as? TheFloorViewModel ?: return@HomeViewModel
 
         nextVM.updateState {
             copy(
-                players = homeState.players.take(8),
-                desksState = homeState.players.take(8).toMap().mapValues { DeskState.IDLE }
+                players = homeState.players.take(16),
+                desksState = homeState.players.take(16).toMap().mapValues { DeskState.IDLE }
+            )
+        }
+
+        val nextVM2 = rounds.toMap()["MINUTE"] as? MinuteViewModel ?: return@HomeViewModel
+
+        nextVM2.updateState {
+            copy(
+                players = homeState.players.take(12),
+                desksState = homeState.players.take(12).toMap().mapValues { DeskState.IDLE }
             )
         }
     },
@@ -248,7 +278,7 @@ val ROUNDS: List<Pair<String, RoundViewModel<out Round, out RoundState>>> = list
                 players = sortedPlayers
             )
         }
-    },
+    },*/
 
     "THE_FLOOR" to TheFloorViewModel(
         Round.TheFloor(
@@ -273,7 +303,25 @@ val ROUNDS: List<Pair<String, RoundViewModel<out Round, out RoundState>>> = list
                 scores = qcmState.scores + playerScores.associate { it.id to it.score } //PAS BON
             )
         }
-    },*/
+    },
+
+    "MINUTE" to MinuteViewModel(
+        Round.Minute(
+            players = 10,
+            qualified = 4
+        )
+    ) { rounds ->
+        //playersFINAL = players.compareWithSeeding(scoresM3, seeding).take(RoundGameState.M3.qualified)
+
+        val state = (rounds.toMap()["MINUTE"] as? MinuteViewModel)?.state?.value ?: return@MinuteViewModel
+        val nextVM = rounds.toMap()["M3"] as? M3ViewModel ?: return@MinuteViewModel
+
+        nextVM.updateState {
+            RoundState.M3(
+                players = state.players.take(8)
+            )
+        }
+    },
 
     "M3" to M3ViewModel(
         Round.M3(

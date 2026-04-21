@@ -1,5 +1,7 @@
 package org.helios.quizlegrandconcours.viewmodel
 
+import androidx.lifecycle.viewModelScope
+import korlibs.io.async.launch
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -53,10 +55,12 @@ class TheFloorViewModel(
         get() = state.value.timerState
         set(value) { _state.update { it.copy(timerState = value) }}
 
-    override suspend fun startTimer(soundPlayer: SoundPlayer) {
+    override fun startTimer(soundPlayer: SoundPlayer) {
         super.startTimer(soundPlayer)
 
-        soundPlayer.playAmbientSound(TheFloorConst.Sound.COUNTDOWN) { loop(2) }
+        viewModelScope.launch {
+            soundPlayer.playAmbientSound(TheFloorConst.Sound.COUNTDOWN) { loop(2) }
+        }
 
         //Player 2 begins
         _state.update { it.copy(
@@ -80,7 +84,7 @@ class TheFloorViewModel(
         )}
     }
 
-    override suspend fun onTimerAdd(player: Int, seconds: Int) {
+    override fun onTimerAdd(player: Int, seconds: Int) {
         when (player) {
             0 -> { stopWatches.first.addTime(seconds) }
             1 -> { stopWatches.second.addTime(seconds) }
@@ -109,7 +113,7 @@ class TheFloorViewModel(
         )
     }
 
-    private suspend fun onStopWatchTimerEnd(stopWatchOutOfTime: Int, soundPlayer: SoundPlayer) {
+    private fun onStopWatchTimerEnd(stopWatchOutOfTime: Int, soundPlayer: SoundPlayer) {
         _state.update { it.copy(
             playerStates = it.playerStates.copy(
                 states = if (stopWatchOutOfTime == 0) {
@@ -121,10 +125,13 @@ class TheFloorViewModel(
         )}
 
         timerState = TimerStateM3.END
-        soundPlayer.playSound(
-            TheFloorConst.Sound.TIMEOUT,
-            stopAmbientSound = true
-        ) { start() }
+
+        viewModelScope.launch {
+            soundPlayer.playSound(
+                TheFloorConst.Sound.TIMEOUT,
+                stopAmbientSound = true
+            ) { start() }
+        }
     }
 
     override fun nextQuestion() {

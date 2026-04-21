@@ -16,12 +16,14 @@ import org.helios.quizlegrandconcours.viewmodel.QCMViewModel
 import org.helios.quizlegrandconcours.viewmodel.RoundViewModel
 import org.helios.quizlegrandconcours.model.RoundsUIState
 import org.helios.quizlegrandconcours.rounds.M3.AppM3
+import org.helios.quizlegrandconcours.rounds.Minute.AppMinute
 import org.helios.quizlegrandconcours.rounds.final.AppFINAL
 import org.helios.quizlegrandconcours.rounds.qcm.App
 import org.helios.quizlegrandconcours.rounds.theFloor.AppTheFloor
 import org.helios.quizlegrandconcours.util.SoundPlayer
 import org.helios.quizlegrandconcours.viewmodel.FinalViewModel
 import org.helios.quizlegrandconcours.viewmodel.M3ViewModel
+import org.helios.quizlegrandconcours.viewmodel.MinuteViewModel
 import org.helios.quizlegrandconcours.viewmodel.TheFloorViewModel
 
 @Composable
@@ -72,24 +74,15 @@ fun RoundScreen(
     when (roundVM) {
         is HomeViewModel -> Home()
         is QCMViewModel -> App(
-            /*players = roundVM.state.players,
-            desksState = roundVM.state.desksState,
-            answers = roundVM.state.answers,
-            scores = roundVM.state.scores,
-            currentQuestion = roundVM.state.questions.getOrNull(roundVM.state.currentQuestion),
-            questionState = roundVM.state.questionState,
-            correctAnswer = roundVM.state.correctAnswer,
-            isPreviousQuestionDisplayed = roundVM.state.isPreviousQuestionDisplayed,*/
-
             viewModel = roundVM,
             tieBreakData = gameState.tieBreakData,
             playerVoiceState = gameState.playerVoiceState,
             deskButtonHeight = deskButtonHeight,
             deskButtonHeightChange = deskButtonHeightChange,
             deskHeightUpdate = deskHeightUpdate,
-            //adminAction = adminAction,
             iChangeUsername = iChangeUsername
         )
+
         is TheFloorViewModel ->
             AppTheFloor(
                 viewModel = roundVM,
@@ -99,6 +92,15 @@ fun RoundScreen(
                 deskHeightUpdate = deskHeightUpdate,
                 iChangeUsername = iChangeUsername
             )
+
+        is MinuteViewModel -> AppMinute(
+            viewModel = roundVM,
+            playerVoiceState = gameState.playerVoiceState,
+            deskButtonHeightChange = deskButtonHeightChange,
+            deskButtonHeight = deskButtonHeight,
+            deskHeightUpdate = deskHeightUpdate,
+            iChangeUsername = iChangeUsername
+        )
 
         is M3ViewModel -> AppM3(
             viewModel = roundVM,
@@ -120,6 +122,7 @@ fun RoundScreen(
             deskHeightUpdate = deskHeightUpdate,
             iChangeUsername = iChangeUsername
         )
+
         is PodiumViewModel -> Podium(
             viewModel = roundVM,
             /*orderedPlayers = roundVM.state.players,
