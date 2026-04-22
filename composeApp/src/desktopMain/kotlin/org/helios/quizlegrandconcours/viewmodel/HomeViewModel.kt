@@ -25,4 +25,6 @@ class HomeViewModel(
     override fun updateDeskState(update: (Map<Int, DeskState>) -> Map<Int, DeskState>) {
         _state.update { it.copy(desksState = update(it.desksState)) }
     }
+
+    override suspend fun loadQuestions(questionFileSuffix: String) {}
 }

@@ -7,14 +7,18 @@ import kotlinx.coroutines.flow.update
 import org.helios.quizlegrandconcours.buzzer.BuzzerManager
 import org.helios.quizlegrandconcours.viewmodel.feature.IBuzzerRound
 import org.helios.quizlegrandconcours.component.DeskState
+import org.helios.quizlegrandconcours.model.QuestionClassicData
+import org.helios.quizlegrandconcours.model.QuestionClassicJson
 import org.helios.quizlegrandconcours.model.round.Round
 import org.helios.quizlegrandconcours.model.round.RoundState
 import org.helios.quizlegrandconcours.model.RoundStateDataServerSaved
 import org.helios.quizlegrandconcours.rounds.winningPoints.WinningPointsConst
+import org.helios.quizlegrandconcours.util.DataFileManager
 import org.helios.quizlegrandconcours.util.SoundPlayer
 import org.helios.quizlegrandconcours.viewmodel.feature.IChangeQuestion
 import org.helios.quizlegrandconcours.viewmodel.feature.IUpdatePlayerScore
 import org.helios.quizlegrandconcours.viewmodel.feature.IValidatePlayerAnswer
+import quizlegrandconcours.composeapp.generated.resources.Res
 import kotlin.collections.set
 
 class WinningPointsViewModel(
@@ -27,6 +31,13 @@ class WinningPointsViewModel(
     IUpdatePlayerScore,
     IBuzzerRound
 {
+    override suspend fun loadQuestions(questionFileSuffix: String) {
+        val questions = DataFileManager.loadList<QuestionClassicJson>(Res.readBytes("files/questions/questions-${roundData.fileSuffix}$questionFileSuffix.json")).mapIndexed { index, question ->
+            QuestionClassicData(index + 1, question)
+        }
+        _state.update { it.copy(questions = questions) }
+    }
+
     private val _state = MutableStateFlow(initialState)
     override val state: StateFlow<RoundState.WinningPoints> = _state.asStateFlow()
     override fun toSavableState() = RoundStateDataServerSaved.WinningPoints(state.value)

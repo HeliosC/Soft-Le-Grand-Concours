@@ -13,9 +13,9 @@ import org.helios.quizlegrandconcours.model.RoundStateDataServerSaved
 sealed class RoundViewModel<R: Round, RS: RoundState>: ViewModel() {
     abstract val state: StateFlow<RS>
     abstract val roundData: R
-
     abstract val initNextRound: (List<Pair<String, RoundViewModel<*,* >>>) -> Unit
 
+    abstract suspend fun loadQuestions(questionFileSuffix: String)
     abstract fun toSavableState(): RoundStateDataServerSaved<RS>
 
     //TODO: remove when clean?

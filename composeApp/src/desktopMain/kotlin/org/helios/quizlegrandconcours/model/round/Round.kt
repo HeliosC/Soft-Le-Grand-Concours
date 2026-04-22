@@ -1,10 +1,18 @@
 package org.helios.quizlegrandconcours.model.round
 
+import org.jetbrains.compose.resources.DrawableResource
+import quizlegrandconcours.composeapp.generated.resources.Res
+import quizlegrandconcours.composeapp.generated.resources.titre_manche_demifinale
+import quizlegrandconcours.composeapp.generated.resources.titre_manche_duels
+import quizlegrandconcours.composeapp.generated.resources.titre_manche_finale
+import quizlegrandconcours.composeapp.generated.resources.titre_manche_repechages
+import quizlegrandconcours.composeapp.generated.resources.titre_manche_warmup
+
 sealed interface Round {
     val legacyState: RoundGameState
 
-    //to remove?
-    val title: String
+    val fileSuffix: String
+    val titleResource: DrawableResource?
     val players: Int
     val qualified: Int
 
@@ -13,47 +21,53 @@ sealed interface Round {
     object Home: Round {
         override val legacyState: RoundGameState = RoundGameState.Home
 
-        override val title: String = "HOME"
+        override val fileSuffix: String = "HOME"
+        override val titleResource: DrawableResource? = null
         override val players: Int = Int.MAX_VALUE
         override val qualified: Int = Int.MAX_VALUE
     }
 
     data class QCM(
-        override val title: String = "QCM",
+        override val fileSuffix: String = "QCM",
         override val players: Int,
         override val qualified: Int,
+        override val titleResource: DrawableResource = Res.drawable.titre_manche_warmup
     ): Round {
         override val legacyState: RoundGameState = RoundGameState.QCM
     }
 
     data class TheFloor(
-        override val title: String = "THE FLOOR",
+        override val fileSuffix: String = "TheFloor",
         override val players: Int,
         override val qualified: Int,
+        override val titleResource: DrawableResource = Res.drawable.titre_manche_duels
     ): Round {
         override val legacyState: RoundGameState = RoundGameState.THE_FLOOR
     }
 
     data class Minute(
-        override val title: String = "MINUTE",
+        override val fileSuffix: String = "Minute",
         override val players: Int,
         override val qualified: Int,
+        override val titleResource: DrawableResource = Res.drawable.titre_manche_repechages
     ): Round {
         override val legacyState: RoundGameState = RoundGameState.MINUTE
     }
 
     data class ThemeRush(
-        override val title: String = "THEME_RUSH",
+        override val fileSuffix: String = "ThemeRush",
         override val players: Int,
         override val qualified: Int,
+        override val titleResource: DrawableResource = Res.drawable.titre_manche_demifinale
     ): Round {
         override val legacyState: RoundGameState = RoundGameState.THEME_RUSH
     }
 
     data class WinningPoints(
-        override val title: String = "WINNING POINTS",
+        override val fileSuffix: String = "WinningPoints",
         override val players: Int,
         override val qualified: Int,
+        override val titleResource: DrawableResource = Res.drawable.titre_manche_finale
     ): Round {
         override val legacyState: RoundGameState = RoundGameState.WINNING_POINTS
     }
@@ -61,7 +75,8 @@ sealed interface Round {
     object Podium : Round {
         override val legacyState: RoundGameState = RoundGameState.PODIUM
 
-        override val title: String = "PODIUM"
+        override val fileSuffix: String = "PODIUM"
+        override val titleResource: DrawableResource? = null
         override val players: Int = Int.MAX_VALUE
         override val qualified: Int = Int.MAX_VALUE
     }

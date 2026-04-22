@@ -13,15 +13,19 @@ import org.helios.quizlegrandconcours.api.QuestionResponseAPI
 import org.helios.quizlegrandconcours.api.ResultCall
 import org.helios.quizlegrandconcours.api.toResource
 import org.helios.quizlegrandconcours.component.DeskState
+import org.helios.quizlegrandconcours.model.QuestionQCMData
+import org.helios.quizlegrandconcours.model.QuestionQCMJsonData
 import org.helios.quizlegrandconcours.rounds.qcm.QCMQuestionState
 import org.helios.quizlegrandconcours.model.round.Round
 import org.helios.quizlegrandconcours.model.round.RoundGameState
 import org.helios.quizlegrandconcours.model.round.RoundState
 import org.helios.quizlegrandconcours.model.RoundStateDataServerSaved
 import org.helios.quizlegrandconcours.rounds.qcm.ConstQCM
+import org.helios.quizlegrandconcours.util.DataFileManager
 import org.helios.quizlegrandconcours.util.SoundPlayer
 import org.helios.quizlegrandconcours.viewmodel.feature.IRoundSeeding
 import org.helios.quizlegrandconcours.viewmodel.feature.IUpdatePlayerScore
+import quizlegrandconcours.composeapp.generated.resources.Res
 
 class QCMViewModel(
     override val roundData: Round.QCM,
@@ -31,6 +35,17 @@ class QCMViewModel(
     IUpdatePlayerScore,
     IRoundSeeding
 {
+    override suspend fun loadQuestions(questionFileSuffix: String) {
+        val questions = DataFileManager.loadList<QuestionQCMJsonData>(Res.readBytes("files/questions/questions-${roundData.fileSuffix}$questionFileSuffix.json"))
+            .mapIndexed { index, questionJsonData ->
+                QuestionQCMData.from(questionJsonData, index + 1)
+            }
+        _state.update { it.copy(
+            questions = questions,
+            currentQuestionIndex = -1
+        ) }
+    }
+
     private val _state = MutableStateFlow(initialState)
     override val state: StateFlow<RoundState.QCM> = _state.asStateFlow()
     override fun toSavableState() = RoundStateDataServerSaved.QCM(state.value)

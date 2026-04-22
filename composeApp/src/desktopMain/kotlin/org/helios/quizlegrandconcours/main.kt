@@ -219,49 +219,10 @@ fun MainScreen(
 
             val questionFileSuffix = if (TEST_DATA) "-test" else ""
 
-            val questionsQCM = DataFileManager.loadList<QuestionQCMJsonData>(Res.readBytes("files/questions/questions-QCM$questionFileSuffix.json"))
-                .mapIndexed { index, questionJsonData ->
-                    QuestionQCMData.from(questionJsonData, index + 1)
-                }
-            roundsState.getVMByTag<QCMViewModel>("QCM")?.updateState {
-                copy(
-                    questions = questionsQCM,
-                    currentQuestionIndex = -1
-                )
+            gameViewModel.loadBonusQuestions(questionFileSuffix)
+            roundsState.roundsVM.forEach {
+                it.second.loadQuestions(questionFileSuffix)
             }
-
-            val themesTheFloor = DataFileManager.loadList<ThemeTheFloorJson>(Res.readBytes("files/TheFloor/theFloor$questionFileSuffix.json")).mapIndexed { index, theme ->
-                ThemeTheFloor.fromJson(theme)
-            }
-            roundsState.getVMByTag<TheFloorViewModel>("THE_FLOOR")?.updateState {
-                copy(themes = themesTheFloor)
-            }
-
-            val questionsMinute = DataFileManager.loadList<QuestionClassicJson>(Res.readBytes("files/questions/questions-Minute$questionFileSuffix.json")).mapIndexed { index, question ->
-                QuestionClassicData(index + 1, question)
-            }
-            roundsState.getVMByTag<MinuteViewModel>("MINUTE")?.updateState {
-                copy(questions = questionsMinute)
-            }
-
-            val themesThemeRush = DataFileManager.loadList<ThemeWithQuestionsJson>(Res.readBytes("files/questions/questions-ThemeRush$questionFileSuffix.json")).map {
-                ThemeWithQuestionsData(it)
-            }
-            roundsState.getVMByTag<ThemeRushViewModel>("THEME_RUSH")?.updateState {
-                copy(themes = themesThemeRush)
-            }
-
-            val questionsWinningPoints = DataFileManager.loadList<QuestionClassicJson>(Res.readBytes("files/questions/questions-WinningPoints$questionFileSuffix.json")).mapIndexed { index, question ->
-                QuestionClassicData(index + 1, question)
-            }
-            roundsState.getVMByTag<WinningPointsViewModel>("WINNING_POINTS")?.updateState {
-                copy(questions = questionsWinningPoints)
-            }
-
-            val questionsBonus = DataFileManager.loadList<QuestionClassicJson>(Res.readBytes("files/questions/questions-Bonus$questionFileSuffix.json")).mapIndexed { index, question ->
-                QuestionClassicData(index + 1, question)
-            }
-            gameViewModel.setBonusQuestions(questionsBonus)
 
             questionsLoaded = true
         }
@@ -647,15 +608,7 @@ fun displayManche(
         modifier.fillMaxSize(),
         contentAlignment = Alignment.TopCenter
     ) {
-        //TODO: Dans la manche
-        when (roundState.roundData.legacyState) {
-            RoundGameState.Home, RoundGameState.PODIUM -> null
-            RoundGameState.QCM -> Res.drawable.titre_manche_warmup
-            RoundGameState.THE_FLOOR -> Res.drawable.titre_manche_duels
-            RoundGameState.MINUTE -> Res.drawable.titre_manche_repechages
-            RoundGameState.THEME_RUSH -> Res.drawable.titre_manche_demifinale
-            RoundGameState.WINNING_POINTS -> Res.drawable.titre_manche_finale
-        }?.let {
+        roundState.roundData.titleResource?.let {
             Image(
                 modifier = Modifier.padding(top = 16.dp, start = 16.dp).fillMaxHeight(0.22f),
                 painter = painterResource(it),

@@ -10,17 +10,23 @@ import org.helios.quizlegrandconcours.adminactions.ISaveDataToServer
 import org.helios.quizlegrandconcours.TEST_DATA
 import org.helios.quizlegrandconcours.component.DeskState
 import org.helios.quizlegrandconcours.component.stopwatch.StopWatch
+import org.helios.quizlegrandconcours.model.QuestionClassicData
+import org.helios.quizlegrandconcours.model.QuestionClassicJson
+import org.helios.quizlegrandconcours.model.QuestionQCMData
+import org.helios.quizlegrandconcours.model.QuestionQCMJsonData
 import org.helios.quizlegrandconcours.model.round.Round
 import org.helios.quizlegrandconcours.model.round.RoundState
 import org.helios.quizlegrandconcours.model.RoundStateDataServerSaved
 import org.helios.quizlegrandconcours.model.TimerState
 import org.helios.quizlegrandconcours.rounds.minute.MinuteConst
+import org.helios.quizlegrandconcours.util.DataFileManager
 import org.helios.quizlegrandconcours.util.ISoundPlayer
 import org.helios.quizlegrandconcours.util.SoundPlayer
 import org.helios.quizlegrandconcours.viewmodel.feature.ICanEliminate
 import org.helios.quizlegrandconcours.viewmodel.feature.IChangeQuestion
 import org.helios.quizlegrandconcours.viewmodel.feature.IValidatePlayerAnswer
 import org.helios.quizlegrandconcours.viewmodel.feature.TimerManager
+import quizlegrandconcours.composeapp.generated.resources.Res
 import kotlin.collections.set
 
 class MinuteViewModel(
@@ -33,6 +39,13 @@ class MinuteViewModel(
     IValidatePlayerAnswer,
     TimerManager
 {
+    override suspend fun loadQuestions(questionFileSuffix: String) {
+        val questions = DataFileManager.loadList<QuestionClassicJson>(Res.readBytes("files/questions/questions-${roundData.fileSuffix}$questionFileSuffix.json")).mapIndexed { index, question ->
+            QuestionClassicData(index + 1, question)
+        }
+        _state.update { it.copy(questions = questions) }
+    }
+
     private val _state = MutableStateFlow(initialState)
     override val state: StateFlow<RoundState.Minute> = _state.asStateFlow()
     override fun toSavableState() = RoundStateDataServerSaved.Minute(state.value, stopWatches)

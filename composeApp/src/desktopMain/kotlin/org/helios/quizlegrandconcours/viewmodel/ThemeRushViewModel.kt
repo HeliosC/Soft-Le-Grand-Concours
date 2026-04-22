@@ -11,8 +11,11 @@ import org.helios.quizlegrandconcours.model.ITheme.Companion.changeSelectedTheme
 import org.helios.quizlegrandconcours.model.round.Round
 import org.helios.quizlegrandconcours.model.round.RoundState
 import org.helios.quizlegrandconcours.model.RoundStateDataServerSaved
+import org.helios.quizlegrandconcours.model.ThemeWithQuestionsData
+import org.helios.quizlegrandconcours.model.ThemeWithQuestionsJson
 import org.helios.quizlegrandconcours.model.TimerState
 import org.helios.quizlegrandconcours.rounds.themeRush.ThemeRushState
+import org.helios.quizlegrandconcours.util.DataFileManager
 import org.helios.quizlegrandconcours.util.SoundPlayer
 import org.helios.quizlegrandconcours.viewmodel.feature.IChangeQuestion
 import org.helios.quizlegrandconcours.viewmodel.feature.IRoundSeeding
@@ -20,6 +23,7 @@ import org.helios.quizlegrandconcours.viewmodel.feature.IThemeRound
 import org.helios.quizlegrandconcours.viewmodel.feature.IUpdatePlayerScore
 import org.helios.quizlegrandconcours.viewmodel.feature.IValidatePlayerAnswer
 import org.helios.quizlegrandconcours.viewmodel.feature.TimerManager
+import quizlegrandconcours.composeapp.generated.resources.Res
 
 class ThemeRushViewModel(
     override val roundData: Round.ThemeRush,
@@ -33,6 +37,13 @@ class ThemeRushViewModel(
     IRoundSeeding,
     IUpdatePlayerScore
 {
+    override suspend fun loadQuestions(questionFileSuffix: String) {
+        val themes = DataFileManager.loadList<ThemeWithQuestionsJson>(Res.readBytes("files/questions/questions-${roundData.fileSuffix}$questionFileSuffix.json")).map {
+            ThemeWithQuestionsData(it)
+        }
+        _state.update { it.copy(themes = themes,) }
+    }
+
     private val _state = MutableStateFlow(initialState)
     override val state: StateFlow<RoundState.ThemeRush> = _state.asStateFlow()
     override fun toSavableState() = RoundStateDataServerSaved.ThemeRush(state.value)

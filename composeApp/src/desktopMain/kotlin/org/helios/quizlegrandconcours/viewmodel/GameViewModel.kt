@@ -7,7 +7,10 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import org.helios.quizlegrandconcours.api.PlayerInfoAPI
 import org.helios.quizlegrandconcours.model.QuestionClassicData
+import org.helios.quizlegrandconcours.model.QuestionClassicJson
 import org.helios.quizlegrandconcours.model.TieBreakData
+import org.helios.quizlegrandconcours.util.DataFileManager
+import quizlegrandconcours.composeapp.generated.resources.Res
 import kotlin.collections.set
 
 class GameViewModel: ViewModel() {
@@ -79,6 +82,15 @@ class GameViewModel: ViewModel() {
             tieBreakData = it.tieBreakData.copy(
                 players = it.tieBreakData.players.toMutableSet().also { players -> players.remove(id) }
             )
+        ) }
+    }
+
+    suspend fun loadBonusQuestions(questionFileSuffix: String) {
+        val questionsBonus = DataFileManager.loadList<QuestionClassicJson>(Res.readBytes("files/questions/questions-Bonus$questionFileSuffix.json")).mapIndexed { index, question ->
+            QuestionClassicData(index + 1, question)
+        }
+        _uiState.update { it.copy(
+            questionsBonus = questionsBonus
         ) }
     }
 

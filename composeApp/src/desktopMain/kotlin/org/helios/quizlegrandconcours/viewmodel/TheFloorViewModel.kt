@@ -12,21 +12,27 @@ import org.helios.quizlegrandconcours.component.ThemeStatus
 import org.helios.quizlegrandconcours.component.stopwatch.StopWatch
 import org.helios.quizlegrandconcours.model.ITheme
 import org.helios.quizlegrandconcours.model.ITheme.Companion.changeSelectedTheme
+import org.helios.quizlegrandconcours.model.QuestionClassicData
+import org.helios.quizlegrandconcours.model.QuestionClassicJson
 import org.helios.quizlegrandconcours.model.round.Round
 import org.helios.quizlegrandconcours.model.round.RoundState
 import org.helios.quizlegrandconcours.model.RoundStateDataServerSaved
+import org.helios.quizlegrandconcours.model.ThemeTheFloor
+import org.helios.quizlegrandconcours.model.ThemeTheFloorJson
 import org.helios.quizlegrandconcours.model.TimerState
 import org.helios.quizlegrandconcours.rounds.theFloor.StateTheFloor
 import org.helios.quizlegrandconcours.rounds.theFloor.TheFloorConst
 import org.helios.quizlegrandconcours.rounds.theFloor.TheFloorPlayerState
 import org.helios.quizlegrandconcours.rounds.theFloor.TheFloorScore
 import org.helios.quizlegrandconcours.rounds.theFloor.TheFloorScore.isLocked
+import org.helios.quizlegrandconcours.util.DataFileManager
 import org.helios.quizlegrandconcours.util.SoundPlayer
 import org.helios.quizlegrandconcours.viewmodel.feature.ICanEliminate
 import org.helios.quizlegrandconcours.viewmodel.feature.IChangeQuestion
 import org.helios.quizlegrandconcours.viewmodel.feature.IThemeRound
 import org.helios.quizlegrandconcours.viewmodel.feature.IValidatePlayerAnswer
 import org.helios.quizlegrandconcours.viewmodel.feature.TimerManager
+import quizlegrandconcours.composeapp.generated.resources.Res
 import java.util.Timer
 import kotlin.concurrent.timerTask
 
@@ -41,6 +47,12 @@ class TheFloorViewModel(
     IValidatePlayerAnswer,
     ICanEliminate
 {
+    override suspend fun loadQuestions(questionFileSuffix: String) {
+        val themes = DataFileManager.loadList<ThemeTheFloorJson>(Res.readBytes("files/TheFloor/${roundData.fileSuffix}$questionFileSuffix.json")).mapIndexed { index, theme ->
+            ThemeTheFloor.fromJson(theme)
+        }
+        _state.update { it.copy(themes = themes,) }
+    }
 
     private val _state = MutableStateFlow(initialState)
     override val state: StateFlow<RoundState.TheFloor> = _state.asStateFlow()
