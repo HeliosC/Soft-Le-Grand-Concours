@@ -11,10 +11,10 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.path
 import androidx.compose.ui.unit.dp
 import org.helios.quizlegrandconcours.component.AnswerStateEnum
-import org.helios.quizlegrandconcours.model.QuizQuestionState
+import org.helios.quizlegrandconcours.rounds.qcm.QCMQuestionState
 
 @Composable
-fun getQuestion(answer: Char?, stateM1: QuizQuestionState): ImageVector {
+fun getQuestion(answer: Char?, state: QCMQuestionState): ImageVector {
     return ImageVector.Builder(
         name = "Questions",
         defaultWidth = 1207.9.dp,
@@ -23,7 +23,7 @@ fun getQuestion(answer: Char?, stateM1: QuizQuestionState): ImageVector {
         viewportHeight = 529.5f
     ).apply {
 
-        val animDuration = if (stateM1 != QuizQuestionState.QUESTION_DISPLAYED) 1000 else 0
+        val animDuration = if (state != QCMQuestionState.QUESTION_DISPLAYED) 1000 else 0
 
         val colorA by animateColorAsState(
             when (answer) {

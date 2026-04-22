@@ -1,5 +1,9 @@
 package org.helios.quizlegrandconcours.model
 
+import kotlinx.serialization.Serializable
+import org.helios.quizlegrandconcours.model.round.RoundGameState
+
+@Serializable
 data class TieBreakData(
     val isTieBreakOn: Boolean = false,
     val players: Set<Int> = setOf(),
@@ -8,6 +12,6 @@ data class TieBreakData(
 
 val RoundGameState.isTieBreakable: Boolean
     get() = when (this) {
-        RoundGameState.M1, RoundGameState.M3 -> true
-        RoundGameState.Home, RoundGameState.M2, RoundGameState.THE_FLOOR, RoundGameState.MINUTE, RoundGameState.FINAL, RoundGameState.PODIUM -> false
+        RoundGameState.QCM, RoundGameState.THEME_RUSH -> true
+        RoundGameState.Home, RoundGameState.THE_FLOOR, RoundGameState.MINUTE, RoundGameState.WINNING_POINTS, RoundGameState.PODIUM -> false
     }

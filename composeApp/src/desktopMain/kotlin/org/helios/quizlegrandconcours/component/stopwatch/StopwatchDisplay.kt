@@ -13,8 +13,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import org.helios.quizlegrandconcours.model.TimerStateM3
-import org.helios.quizlegrandconcours.rounds.StateM3
+import org.helios.quizlegrandconcours.model.TimerState
 
 @Composable
 fun StopwatchDisplay(
@@ -78,7 +77,7 @@ fun stopwatchPreview() {
 @Composable
 fun stopwatchPlayer(
     modifier: Modifier = Modifier,
-    state: TimerStateM3,
+    state: TimerState,
     stopwatch: StopWatch,
     //fontSize: TextUnit = 42.sp,
     content: (@Composable BoxScope.() -> Unit)? = null
@@ -107,10 +106,10 @@ fun stopwatchPlayer(
         }
 
         when (state) {
-            TimerStateM3.IDLE -> { } //stopwatch.reset()
-            TimerStateM3.START -> stopwatch.start()
-            TimerStateM3.PAUSE -> stopwatch.pause()
-            TimerStateM3.END -> stopwatch.pause()
+            TimerState.IDLE -> { } //stopwatch.reset()
+            TimerState.START -> stopwatch.start()
+            TimerState.PAUSE -> stopwatch.pause()
+            TimerState.END -> stopwatch.pause()
         }
     }
 }

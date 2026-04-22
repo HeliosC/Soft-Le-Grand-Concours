@@ -29,14 +29,15 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.*
 import coil3.compose.AsyncImage
-import org.helios.quizlegrandconcours.IChangeUserName
+import org.helios.quizlegrandconcours.adminactions.IChangeUserName
+import org.helios.quizlegrandconcours.adminactions.IDeskButtonHeightChange
 import org.helios.quizlegrandconcours.api.PlayerInfoAPI
 import org.helios.quizlegrandconcours.icons.getPupitreBuzzerSvg
 import org.helios.quizlegrandconcours.icons.getPupitreSvg
-import org.helios.quizlegrandconcours.model.QuizQuestionState
-import org.helios.quizlegrandconcours.model.RoundGameState
+import org.helios.quizlegrandconcours.rounds.qcm.QCMQuestionState
+import org.helios.quizlegrandconcours.model.round.RoundGameState
 import org.helios.quizlegrandconcours.model.TieBreakData
-import org.helios.quizlegrandconcours.rounds.FinalConst
+import org.helios.quizlegrandconcours.rounds.winningPoints.WinningPointsConst
 import org.helios.quizlegrandconcours.util.ColorUtil
 import org.jetbrains.compose.resources.InternalResourceApi
 import quizlegrandconcours.composeapp.generated.resources.BD_Cartoon_Shout
@@ -58,13 +59,14 @@ fun Desk(
     score: Int,
     answer: Char?,
     onScoreChangedOnDesk: OnScoreChangeOnDesk,
-    correctAnswer: Char,
-    gameState: QuizQuestionState,
+    //correctAnswer: Char, //TODO: remove 'handled as DeskState
+    gameState: QCMQuestionState,
     player: PlayerInfoAPI?,
     deskState: DeskState,
     //visibleBuzzRemaining: Int = 0,
     iChangeUsername: IChangeUserName,
-    deskButtonHeight: MutableState<Int> = mutableStateOf(0),
+    deskButtonHeight: Int = 0,
+    deskButtonHeightChange: IDeskButtonHeightChange? = null,
     deskHeightUpdate: Boolean = false,
     withBuzzer: Boolean = false,
     isOnePlayerBuzzing: Boolean = false,
@@ -74,6 +76,8 @@ fun Desk(
 ) {
     val fontName = FontFamily(org.jetbrains.compose.resources.Font(Res.font.Raleway_Bold))
     val fontScore = FontFamily(org.jetbrains.compose.resources.Font(Res.font.BD_Cartoon_Shout))
+
+    //println("DESK $id $player")
 
     //val painter = rememberVectorPainter(PupitreSvg)
 
@@ -282,7 +286,7 @@ fun Desk(
                             maxLines = 1,
                             textStyle = TextStyle(
                                 fontFamily = fontName,
-                                fontSize = TextUnit(16f * deskButtonHeight.value / 69, TextUnitType.Sp),
+                                fontSize = TextUnit(16f * deskButtonHeight / 69, TextUnitType.Sp),
                                 textAlign = TextAlign.Center,
                                 //fontWeight = FontWeight.SemiBold
                             ),
@@ -333,19 +337,19 @@ fun Desk(
                                 ) {
                                     Column(Modifier.onGloballyPositioned {
                                         if (deskHeightUpdate)
-                                            deskButtonHeight.value = it.size.height
+                                            deskButtonHeightChange?.onChange(it.size.height)
                                     }) {
                                         Box(Modifier.weight(0.15f))
 
                                         Text(
                                             modifier = Modifier.weight(0.85f).background(color = Color.Transparent), //.scale(buttonHeight / 69f),
-                                            text = (if (gameState == QuizQuestionState.PLAYER_ANSWERS_DISPLAYED || gameState == QuizQuestionState.CORRECT_ANSWER_DISPLAYED) {
+                                            text = (if (gameState == QCMQuestionState.PLAYER_ANSWERS_DISPLAYED || gameState == QCMQuestionState.CORRECT_ANSWER_DISPLAYED) {
                                                 answer ?: ""
                                             } else {
                                                 score
                                             }).toString(),
                                             color = Color.Black,
-                                            fontSize = TextUnit(45f * deskButtonHeight.value / 69, TextUnitType.Sp), //69 = calibration for 1080p in M1
+                                            fontSize = TextUnit(45f * deskButtonHeight / 69, TextUnitType.Sp), //69 = calibration for 1080p in QCM
                                             fontFamily = fontScore,
                                             textAlign = TextAlign.Center
                                         )
@@ -419,15 +423,14 @@ enum class DeskState(
     }
 
     fun isLastBuzzing(state: RoundGameState) =
-        state == RoundGameState.M2 && this == FIRST_BUZZING ||
-                state == RoundGameState.FINAL && this == LAST_BUZZING
+        this == FIRST_BUZZING ||
+                state == RoundGameState.WINNING_POINTS && this == LAST_BUZZING
 
     fun hasBuzzersRemaining(state: RoundGameState) =
         when(state) {
-            RoundGameState.M2 -> this in listOf(IDLE)
-            RoundGameState.FINAL -> (this == IDLE || (FinalConst.MAX_BUZZER_PER_PLAYER > 1 && this in listOf(IDLE, FIRST_BUZZING, FIRST_BUZZ_USED)))
+            RoundGameState.WINNING_POINTS -> (this == IDLE || (WinningPointsConst.MAX_BUZZER_PER_PLAYER > 1 && this in listOf(IDLE, FIRST_BUZZING, FIRST_BUZZ_USED)))
 
-            RoundGameState.Home,RoundGameState.M1, RoundGameState.THE_FLOOR, RoundGameState.MINUTE, RoundGameState.M3, RoundGameState.PODIUM -> false
+            RoundGameState.Home,RoundGameState.QCM, RoundGameState.THE_FLOOR, RoundGameState.MINUTE, RoundGameState.THEME_RUSH, RoundGameState.PODIUM -> false
         }
 
     fun hasBuzzersRemaining(state: RoundGameState, tieBreakData: TieBreakData, playerId: Int) =
