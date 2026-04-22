@@ -13,10 +13,10 @@ import org.helios.quizlegrandconcours.api.QuestionResponseAPI
 import org.helios.quizlegrandconcours.api.ResultCall
 import org.helios.quizlegrandconcours.api.toResource
 import org.helios.quizlegrandconcours.component.DeskState
-import org.helios.quizlegrandconcours.model.QuizQuestionState
-import org.helios.quizlegrandconcours.model.Round
-import org.helios.quizlegrandconcours.model.RoundGameState
-import org.helios.quizlegrandconcours.model.RoundState
+import org.helios.quizlegrandconcours.rounds.qcm.QuizQuestionState
+import org.helios.quizlegrandconcours.model.round.Round
+import org.helios.quizlegrandconcours.model.round.RoundGameState
+import org.helios.quizlegrandconcours.model.round.RoundState
 import org.helios.quizlegrandconcours.model.RoundStateDataServerSaved
 import org.helios.quizlegrandconcours.rounds.qcm.ConstQCM
 import org.helios.quizlegrandconcours.util.SoundPlayer

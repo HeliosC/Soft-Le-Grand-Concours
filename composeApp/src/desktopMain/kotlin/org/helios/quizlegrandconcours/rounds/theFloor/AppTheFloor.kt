@@ -1,6 +1,5 @@
 package org.helios.quizlegrandconcours.rounds.theFloor
 
-import androidx.annotation.IntRange
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -28,10 +27,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import korlibs.datastructure.sumOfFloat
-import kotlinx.serialization.Serializable
-import org.helios.quizlegrandconcours.IChangeUserName
-import org.helios.quizlegrandconcours.IDeskButtonHeightChange
+import org.helios.quizlegrandconcours.adminactions.IChangeUserName
+import org.helios.quizlegrandconcours.adminactions.IDeskButtonHeightChange
 import org.helios.quizlegrandconcours.component.*
 import org.helios.quizlegrandconcours.component.stopwatch.StopWatch
 import org.helios.quizlegrandconcours.component.stopwatch.stopwatchPlayer
@@ -39,10 +36,10 @@ import org.helios.quizlegrandconcours.icons.TheFloorDuelLayout
 import org.helios.quizlegrandconcours.icons.getTheFloorDuelClueLayout
 import org.helios.quizlegrandconcours.icons.getTheFloorDuelLayout
 import org.helios.quizlegrandconcours.model.*
-import org.helios.quizlegrandconcours.model.RoundGameState
+import org.helios.quizlegrandconcours.model.round.RoundGameState
+import org.helios.quizlegrandconcours.rounds.qcm.QuizQuestionState
 import org.helios.quizlegrandconcours.rounds.theFloor.TheFloorScore.getPlayerTotal
 import org.helios.quizlegrandconcours.util.ColorUtil
-import org.helios.quizlegrandconcours.util.GlobalConst
 import org.helios.quizlegrandconcours.util.ListUtil.splitIndexed
 import org.helios.quizlegrandconcours.util.repeatElementHorizontally
 import org.helios.quizlegrandconcours.util.verticalGrid2Layers
@@ -53,109 +50,6 @@ import quizlegrandconcours.composeapp.generated.resources.BD_Cartoon_Shout
 import quizlegrandconcours.composeapp.generated.resources.Raleway_Bold
 import quizlegrandconcours.composeapp.generated.resources.Res
 import kotlin.collections.get
-
-object TheFloorConst {
-    val FORMAT: TheFloorFormat = TheFloorFormat.CUP
-    const val MAX_DUELS_PER_PLAYER = 2
-    const val CAN_ELIMINATE_IN_ROUND = false
-
-    const val ANIM_DURATION = 1000
-
-    object Sound {
-        const val CORRECT = "files/sound/the_floor_correct.wav"
-        const val INCORRECT = "files/sound/the_floor_incorrect.wav"
-        const val COUNTDOWN = "files/sound/the_floor_countdown.wav"
-        const val TIMEOUT = GlobalConst.Sound.TIMEOUT
-    }
-
-    enum class TheFloorFormat {
-        /** [MAX_DUELS_PER_PLAYER] duels for everyone, Top N qualified */
-        CHAMPIONSHIP,
-        /** 1 duel lose = eliminate, 2 rounds */
-        CUP
-    }
-}
-
-enum class StateTheFloor {
-    OVERVIEW,
-    DUEL
-}
-
-object TheFloorScore {
-
-    @Serializable
-    data class Duel(
-        val player1: Int,
-        val player2: Int,
-        /** In seconds */
-        val timeDiff: Float,
-        val theme: Int,
-        val scorePlayer1: Int,
-        val scorePlayer2: Int
-    )
-
-    data class PlayerWithScores(
-        val player: Int,
-        val scores: List<PlayerItem>
-    )
-
-    data class PlayerItem(
-        val opponent: Int,
-        @IntRange(0, 1) val asPlayer: Int,
-        val theme: Int,
-        val timeDiff: Float,
-        val score: Int
-    ) {
-        val won: Boolean
-            get() = timeDiff >= 0
-    }
-
-    data class PlayerTotal(
-        val id: Int,
-        val wins: Int,
-        val timeDiff: Float,
-        val score: Int
-    )
-
-    private fun List<Duel>.getPlayerDuels(playerId: Int): List<Duel> =
-        this.filter {
-            it.player1 == playerId || it.player2 == playerId
-        }
-
-    /** Pair<Id, Pair<Wins, TimeDiff>>*/
-    fun List<Duel>.getPlayerScores(playerId: Int): PlayerWithScores =
-        PlayerWithScores(
-            playerId,
-            this.getPlayerDuels(playerId).mapNotNull {
-                when {
-                    it.player1 == playerId -> PlayerItem(it.player2, 0, it.theme, it.timeDiff, it.scorePlayer1)
-                    it.player2 == playerId -> PlayerItem(it.player1, 1, it.theme, -it.timeDiff, it.scorePlayer2)
-                    else -> null
-                }
-            }
-        )
-
-    fun List<Duel>.getPlayerTotal(playerId: Int): PlayerTotal =
-        this.getPlayerScores(playerId).let {playerWithScores ->
-            PlayerTotal(
-                playerWithScores.player,
-                playerWithScores.scores.count { it.won },
-                playerWithScores.scores.sumOfFloat { it.timeDiff },
-                playerWithScores.scores.sumOf { it.score }
-            )
-        }
-
-    fun List<Duel>.getSortedPlayersTotal(playersId: List<Int>): List<PlayerTotal> =
-        playersId.map { id ->
-            this.getPlayerTotal(id)
-        }.sortedWith(compareBy ({ -it.wins }, { -it.timeDiff }))
-
-    fun List<Duel>.isLocked(playerId: Int): Boolean =
-        when (TheFloorConst.FORMAT) {
-            TheFloorConst.TheFloorFormat.CHAMPIONSHIP -> this.getPlayerDuels(playerId).count() >= TheFloorConst.MAX_DUELS_PER_PLAYER
-            TheFloorConst.TheFloorFormat.CUP -> this.getPlayerScores(playerId).scores.any { !it.won }
-        }
-}
 
 
 @Composable
@@ -550,43 +444,4 @@ fun AppTheFloor(
             }
         }
     }
-}
-
-enum class TheFloorPlayerState {
-    IDLE, //before start
-    ANSWERING,
-    ANSWERED,
-    BLOCKED,
-    WAITING //waiting opponent to answer
-}
-
-//TODO: use array instead of list?
-@Serializable
-data class TheFloorPlayerStates(
-    val states: List<TheFloorPlayerState> = listOf(TheFloorPlayerState.IDLE, TheFloorPlayerState.IDLE),
-    val players: List<Int?> = listOf(null, null),
-    val scores: List<Int> = listOf(0, 0)
-) {
-    val player1 = players[0]
-    val player2 = players[1]
-
-    val player1state = states[0]
-    val player2state = states[1]
-
-    val shouldDisplayAnswer = states.any { it in listOf(TheFloorPlayerState.ANSWERED, TheFloorPlayerState.BLOCKED) }
-
-    val currentPlayer = states.singleOrNull {
-        when(it) {
-            TheFloorPlayerState.ANSWERING,
-            TheFloorPlayerState.ANSWERED,
-            TheFloorPlayerState.BLOCKED -> true
-
-            TheFloorPlayerState.WAITING,
-            TheFloorPlayerState.IDLE -> false
-        }
-    }?.let { states.indexOf(it) }
-
-    val currentAnsweringPlayer = states
-        .singleOrNull { it == TheFloorPlayerState.ANSWERING }
-        ?.let { states.indexOf(it) }
 }

@@ -1,0 +1,107 @@
+package org.helios.quizlegrandconcours.model.round
+
+import org.helios.quizlegrandconcours.api.PlayerInfoAPI
+import org.helios.quizlegrandconcours.component.DeskState
+import org.helios.quizlegrandconcours.component.ThemeStatus
+import org.helios.quizlegrandconcours.model.QuestionClassicData
+import org.helios.quizlegrandconcours.model.QuestionM1Data
+import org.helios.quizlegrandconcours.model.QuestionTheFloorData
+import org.helios.quizlegrandconcours.model.ThemeTheFloor
+import org.helios.quizlegrandconcours.model.ThemeWithQuestionsData
+import org.helios.quizlegrandconcours.model.TimerStateM3
+import org.helios.quizlegrandconcours.rounds.m3.StateM3
+import org.helios.quizlegrandconcours.rounds.qcm.QuizQuestionState
+import org.helios.quizlegrandconcours.rounds.theFloor.StateTheFloor
+import org.helios.quizlegrandconcours.rounds.theFloor.TheFloorPlayerStates
+import org.helios.quizlegrandconcours.rounds.theFloor.TheFloorScore
+import org.helios.quizlegrandconcours.rounds.theFloor.TheFloorScore.getSortedPlayersTotal
+
+sealed interface RoundState {
+    val desksState: Map<Int, DeskState>
+    val players: List<Pair<Int, PlayerInfoAPI>>
+
+    //TODO SAVE / RETRIEVE SERVER
+
+    data class Home(
+        override val desksState: Map<Int, DeskState> = emptyMap(),
+        override val players: List<Pair<Int, PlayerInfoAPI>> = emptyList()
+    ): RoundState
+
+    data class QCM(
+        override val desksState: Map<Int, DeskState> = emptyMap(),
+        override val players: List<Pair<Int, PlayerInfoAPI>> = emptyList(),
+        val scores: Map<Int, Int> = emptyMap(),
+        val seeding: Map<Int, Int> = emptyMap(),
+        val answers: Map<Int, Char?> = emptyMap(),
+        val correctAnswer: Char? = null,
+        val questions: List<QuestionM1Data> = emptyList(),
+        val currentQuestionIndex: Int = -1,
+        val questionState: QuizQuestionState = QuizQuestionState.SCORES,
+        val isPreviousQuestionDisplayed: Boolean = false
+    ): RoundState {
+
+        val currentQuestion: QuestionM1Data?
+            get() = questions.getOrNull(currentQuestionIndex)
+    }
+
+    data class TheFloor(
+        override val desksState: Map<Int, DeskState> = emptyMap(),
+        override val players: List<Pair<Int, PlayerInfoAPI>> = emptyList(),
+        val scores: List<TheFloorScore.Duel> = emptyList(),
+        val playerStates: TheFloorPlayerStates = TheFloorPlayerStates(),
+        val themes: List<ThemeTheFloor> = listOf(),
+        val isPreselectingThemes: Boolean = false,
+        val state: StateTheFloor = StateTheFloor.OVERVIEW,
+        val timerState: TimerStateM3 = TimerStateM3.IDLE
+    ): RoundState {
+        val currentQuestion: QuestionTheFloorData?
+            get() = themes.singleOrNull { it.status == ThemeStatus.SELECTED }?.currentQuestion
+
+        val playerScores: List<TheFloorScore.PlayerTotal>
+            get() = scores.getSortedPlayersTotal(players.map { it.first })
+    }
+
+    data class Minute(
+        override val desksState: Map<Int, DeskState> = emptyMap(),
+        override val players: List<Pair<Int, PlayerInfoAPI>> = emptyList(),
+        val currentPlayer: Int = 0,
+        val questions: List<QuestionClassicData> = emptyList(),
+        val currentQuestionIndex: Int = 0,
+        val timerState: TimerStateM3 = TimerStateM3.IDLE
+    ): RoundState {
+        val currentQuestion: QuestionClassicData?
+            get() = questions.getOrNull(currentQuestionIndex)
+    }
+
+    data class M3(
+        override val desksState: Map<Int, DeskState> = emptyMap(),
+        override val players: List<Pair<Int, PlayerInfoAPI>> = emptyList(),
+        val currentPlayer: Int = 0,
+        val state: StateM3 = StateM3.OVERVIEW,
+        val scores: Map<Int, Int> = emptyMap(),
+        val seeding: Map<Int, Int> = emptyMap(),
+        val themes: List<ThemeWithQuestionsData> = listOf(),
+        val timerState: TimerStateM3 = TimerStateM3.IDLE
+    ): RoundState {
+        val currentQuestion: QuestionClassicData?
+            get() = themes.singleOrNull { it.status == ThemeStatus.SELECTED }?.currentQuestion
+    }
+
+    data class Final(
+        override val desksState: Map<Int, DeskState> = emptyMap(),
+        override val players: List<Pair<Int, PlayerInfoAPI>> = emptyList(),
+        val scores: Map<Int, Int> = emptyMap(),
+        val seeding: Map<Int, Int> = emptyMap(),
+        val questions: List<QuestionClassicData> = emptyList(),
+        val currentQuestionIndex: Int = 0
+    ): RoundState {
+        val currentQuestion: QuestionClassicData?
+            get() = questions.getOrNull(currentQuestionIndex)
+    }
+
+    data class Podium(
+        override val desksState: Map<Int, DeskState> = emptyMap(),
+        override val players: List<Pair<Int, PlayerInfoAPI>> = emptyList(),
+        val scores: Map<Int, Int> = emptyMap()
+    ): RoundState
+}

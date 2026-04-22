@@ -1,4 +1,4 @@
-package org.helios.quizlegrandconcours.model
+package org.helios.quizlegrandconcours.rounds.qcm
 
 enum class QuizQuestionState {
     SCORES,

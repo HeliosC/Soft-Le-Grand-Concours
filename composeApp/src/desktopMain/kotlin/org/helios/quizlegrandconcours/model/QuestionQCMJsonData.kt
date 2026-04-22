@@ -11,3 +11,9 @@ data class QuestionQCMJsonData(
     val imageType: QuestionImageType? = null,
     val info: String? = null
 )
+
+enum class QuestionImageType {
+    NONE,
+    VERTICAL,
+    HORIZONTAL
+}

@@ -13,30 +13,21 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import org.helios.quizlegrandconcours.IChangeUserName
-import org.helios.quizlegrandconcours.IDeskButtonHeightChange
+import org.helios.quizlegrandconcours.adminactions.IChangeUserName
+import org.helios.quizlegrandconcours.adminactions.IDeskButtonHeightChange
 import org.helios.quizlegrandconcours.component.Desk
 import org.helios.quizlegrandconcours.component.DeskState
 import org.helios.quizlegrandconcours.component.OnScoreChangeOnDesk
 import org.helios.quizlegrandconcours.component.deskModifier
 import org.helios.quizlegrandconcours.component.stopwatch.stopwatchPlayer
-import org.helios.quizlegrandconcours.model.QuizQuestionState
-import org.helios.quizlegrandconcours.model.RoundGameState
+import org.helios.quizlegrandconcours.rounds.qcm.QuizQuestionState
+import org.helios.quizlegrandconcours.model.round.RoundGameState
 import org.helios.quizlegrandconcours.model.TimerStateM3
-import org.helios.quizlegrandconcours.util.GlobalConst
 import org.helios.quizlegrandconcours.util.ListUtil.splitIndexed
 import org.helios.quizlegrandconcours.util.repeatElementHorizontally
 import org.helios.quizlegrandconcours.util.verticalGrid3Layers
 import org.helios.quizlegrandconcours.viewmodel.MinuteViewModel
 import org.jetbrains.compose.ui.tooling.preview.Preview
-
-object MinuteConst {
-    const val MAX_TIME = 40_000L
-
-    object Sound {
-        const val TIMEOUT = GlobalConst.Sound.TIMEOUT
-    }
-}
 
 @Composable
 @Preview

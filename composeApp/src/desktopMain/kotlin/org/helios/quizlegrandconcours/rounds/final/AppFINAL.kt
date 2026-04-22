@@ -8,22 +8,18 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import org.helios.quizlegrandconcours.IChangeUserName
-import org.helios.quizlegrandconcours.IDeskButtonHeightChange
+import org.helios.quizlegrandconcours.adminactions.IChangeUserName
+import org.helios.quizlegrandconcours.adminactions.IDeskButtonHeightChange
 import org.helios.quizlegrandconcours.component.Desk
 import org.helios.quizlegrandconcours.component.DeskState
 import org.helios.quizlegrandconcours.component.OnScoreChangeOnDesk
 import org.helios.quizlegrandconcours.component.deskModifier
-import org.helios.quizlegrandconcours.model.QuizQuestionState
-import org.helios.quizlegrandconcours.model.RoundGameState
+import org.helios.quizlegrandconcours.rounds.qcm.QuizQuestionState
+import org.helios.quizlegrandconcours.model.round.RoundGameState
 import org.helios.quizlegrandconcours.util.repeatElementHorizontally
 import org.helios.quizlegrandconcours.util.verticalGrid1Layer
 import org.helios.quizlegrandconcours.viewmodel.FinalViewModel
 import org.jetbrains.compose.ui.tooling.preview.Preview
-
-object FinalConst {
-    const val MAX_BUZZER_PER_PLAYER = 1
-}
 
 //const val RATIO_TO_1080 = 1.33f
 @Composable

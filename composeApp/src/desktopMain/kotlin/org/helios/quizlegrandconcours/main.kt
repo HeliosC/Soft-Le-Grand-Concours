@@ -33,25 +33,28 @@ import io.ktor.http.*
 import io.ktor.serialization.kotlinx.json.*
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.Json
+import org.helios.quizlegrandconcours.adminactions.IAdminAction
+import org.helios.quizlegrandconcours.adminactions.IChangeUserName
+import org.helios.quizlegrandconcours.adminactions.IDeskButtonHeightChange
 import org.helios.quizlegrandconcours.api.PlayerInfoAPI
 import org.helios.quizlegrandconcours.api.ResultCall
 import org.helios.quizlegrandconcours.api.server.*
 import org.helios.quizlegrandconcours.api.toResource
+import org.helios.quizlegrandconcours.buzzer.BuzzerManager
 import org.helios.quizlegrandconcours.component.DeskState
 import org.helios.quizlegrandconcours.component.admin.AdminPanel
 import org.helios.quizlegrandconcours.model.*
-import org.helios.quizlegrandconcours.model.ROUNDS
-import org.helios.quizlegrandconcours.model.Round
-import org.helios.quizlegrandconcours.model.RoundGameState
-import org.helios.quizlegrandconcours.model.RoundState
-import org.helios.quizlegrandconcours.model.RoundsUIState
+import org.helios.quizlegrandconcours.model.round.Round
+import org.helios.quizlegrandconcours.model.round.RoundGameState
+import org.helios.quizlegrandconcours.model.round.RoundState
+import org.helios.quizlegrandconcours.model.round.RoundsUIState
 import org.helios.quizlegrandconcours.rounds.*
 import org.helios.quizlegrandconcours.viewmodel.QCMViewModel
 import org.helios.quizlegrandconcours.util.*
 import org.helios.quizlegrandconcours.viewmodel.FinalViewModel
-import org.helios.quizlegrandconcours.model.GameViewModel
+import org.helios.quizlegrandconcours.viewmodel.GameViewModel
 import org.helios.quizlegrandconcours.viewmodel.HomeViewModel
-import org.helios.quizlegrandconcours.viewmodel.IChangeQuestion
+import org.helios.quizlegrandconcours.viewmodel.feature.IChangeQuestion
 import org.helios.quizlegrandconcours.viewmodel.M3ViewModel
 import org.helios.quizlegrandconcours.viewmodel.MinuteViewModel
 import org.helios.quizlegrandconcours.viewmodel.PodiumViewModel
@@ -271,42 +274,49 @@ fun MainScreen(
         }
     }
 
-    val buzzerManager = remember { BuzzerManager(
-        getPlayerData = { gameState.playersData },
-        getCurrentInterface = { roundState as? IBuzzerRound },
-        hasBuzzersRemaining = { id ->
-            roundState.state.value.desksState.getOrDefault(id, DeskState.IDLE).hasBuzzersRemaining(roundState.roundData.legacyState, gameState.tieBreakData, id)
-        },
-        updateCurrentBuzzerState = { id, buzzNumber ->
-            if (gameState.tieBreakData.isTieBreakOn) {
-                roundState.updateDeskState { desksState ->
-                    desksState.toMutableMap().also {
-                        it[id] = DeskState.LAST_BUZZING
+    val buzzerManager = remember {
+        BuzzerManager(
+            getPlayerData = { gameState.playersData },
+            getCurrentInterface = { roundState as? IBuzzerRound },
+            hasBuzzersRemaining = { id ->
+                roundState.state.value.desksState.getOrDefault(id, DeskState.IDLE)
+                    .hasBuzzersRemaining(roundState.roundData.legacyState, gameState.tieBreakData, id)
+            },
+            updateCurrentBuzzerState = { id, buzzNumber ->
+                if (gameState.tieBreakData.isTieBreakOn) {
+                    roundState.updateDeskState { desksState ->
+                        desksState.toMutableMap().also {
+                            it[id] = DeskState.LAST_BUZZING
+                        }
+                    }
+                } else {
+                    (roundState as? IBuzzerRound)?.selectCurrentBuzzingPlayer(id, buzzNumber)
+                }
+            },
+            updatePreviousBuzzerState = { previousBuzzes ->
+                if (gameState.tieBreakData.isTieBreakOn) {
+                    roundState.updateDeskState { desksState ->
+                        desksState.toMutableMap().also {
+                            it.forEach { (id, _) ->
+                                it[id] = DeskState.ALL_BUZZ_USED
+                            }
+                        }
+                    }
+                } else {
+                    (roundState as? IBuzzerRound)?.updatePlayerWhoBuzzed(previousBuzzes)
+                }
+            },
+            onNewBuzz = { },
+            onRemoveBuzz = { id ->
+                roundState.updateDeskState {
+                    it.toMutableMap().also { desksState ->
+                        desksState[id] = DeskState.IDLE
                     }
                 }
-            } else {
-                (roundState as? IBuzzerRound)?.selectCurrentBuzzingPlayer(id, buzzNumber)
-            }
-        },
-        updatePreviousBuzzerState = { previousBuzzes ->
-            if (gameState.tieBreakData.isTieBreakOn) {
-                roundState.updateDeskState { desksState ->
-                    desksState.toMutableMap().also { it.forEach { (id, _) ->
-                        it[id] = DeskState.ALL_BUZZ_USED
-                    }}
-                }
-            } else {
-                (roundState as? IBuzzerRound)?.updatePlayerWhoBuzzed(previousBuzzes)
-            }
-        },
-        onNewBuzz = { },
-        onRemoveBuzz = { id ->
-            roundState.updateDeskState { it.toMutableMap().also { desksState ->
-                desksState[id] = DeskState.IDLE
-            } }
-        },
-        onRemoveAllBuzz = { }
-    ) }
+            },
+            onRemoveAllBuzz = { }
+        )
+    }
 
 
     val deskButtonHeight = remember { mutableStateOf(0) }

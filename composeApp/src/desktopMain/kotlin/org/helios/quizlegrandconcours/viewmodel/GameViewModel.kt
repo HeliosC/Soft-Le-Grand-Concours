@@ -1,4 +1,4 @@
-package org.helios.quizlegrandconcours.model
+package org.helios.quizlegrandconcours.viewmodel
 
 import androidx.lifecycle.ViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -6,6 +6,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import org.helios.quizlegrandconcours.api.PlayerInfoAPI
+import org.helios.quizlegrandconcours.model.QuestionClassicData
+import org.helios.quizlegrandconcours.model.TieBreakData
 import kotlin.collections.set
 
 class GameViewModel: ViewModel() {

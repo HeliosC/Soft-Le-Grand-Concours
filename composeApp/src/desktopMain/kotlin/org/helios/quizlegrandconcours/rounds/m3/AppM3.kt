@@ -31,8 +31,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.WindowState
 import androidx.compose.ui.zIndex
 import kotlinx.coroutines.launch
-import org.helios.quizlegrandconcours.IChangeUserName
-import org.helios.quizlegrandconcours.IDeskButtonHeightChange
+import org.helios.quizlegrandconcours.adminactions.IChangeUserName
+import org.helios.quizlegrandconcours.adminactions.IDeskButtonHeightChange
 import org.helios.quizlegrandconcours.TEST_DATA
 import org.helios.quizlegrandconcours.component.CircularCountdown
 import org.helios.quizlegrandconcours.component.Desk
@@ -43,7 +43,8 @@ import org.helios.quizlegrandconcours.component.ThemeStatus
 import org.helios.quizlegrandconcours.component.deskModifier
 import org.helios.quizlegrandconcours.icons.getQuestionM3
 import org.helios.quizlegrandconcours.model.*
-import org.helios.quizlegrandconcours.model.RoundGameState
+import org.helios.quizlegrandconcours.model.round.RoundGameState
+import org.helios.quizlegrandconcours.rounds.qcm.QuizQuestionState
 import org.helios.quizlegrandconcours.util.SoundPlayer
 import org.helios.quizlegrandconcours.util.repeatElementHorizontally
 import org.helios.quizlegrandconcours.viewmodel.M3ViewModel
@@ -51,17 +52,6 @@ import org.jetbrains.compose.resources.Font
 import org.jetbrains.compose.ui.tooling.preview.Preview
 import quizlegrandconcours.composeapp.generated.resources.Raleway_Bold
 import quizlegrandconcours.composeapp.generated.resources.Res
-
-enum class StateM3 {
-    OVERVIEW,
-    QUESTIONS
-}
-
-object ConstM3 {
-    object Sound {
-        const val END_TIMER = "files/sound/m3_end_timer.wav"
-    }
-}
 
 //const val RATIO_TO_1080 = 1.33f
 @Composable

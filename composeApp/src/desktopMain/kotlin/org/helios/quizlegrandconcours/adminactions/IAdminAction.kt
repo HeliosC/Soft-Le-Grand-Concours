@@ -1,4 +1,4 @@
-package org.helios.quizlegrandconcours
+package org.helios.quizlegrandconcours.adminactions
 
 interface ISaveDataToServer {
     fun saveDataToServer()

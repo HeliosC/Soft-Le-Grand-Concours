@@ -23,7 +23,7 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.TextUnitType
 import androidx.compose.ui.unit.dp
 import org.helios.quizlegrandconcours.model.QuestionM1Data
-import org.helios.quizlegrandconcours.model.QuizQuestionState
+import org.helios.quizlegrandconcours.rounds.qcm.QuizQuestionState
 import quizlegrandconcours.composeapp.generated.resources.Raleway_Bold
 import quizlegrandconcours.composeapp.generated.resources.Res
 

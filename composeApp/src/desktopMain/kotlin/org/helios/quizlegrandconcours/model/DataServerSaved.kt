@@ -5,11 +5,9 @@ import org.helios.quizlegrandconcours.api.PlayerInfoAPI
 import org.helios.quizlegrandconcours.component.DeskState
 import org.helios.quizlegrandconcours.component.ThemeStatus
 import org.helios.quizlegrandconcours.component.stopwatch.StopWatch
-import org.helios.quizlegrandconcours.model.RoundStateDataServerSaved.Final
-import org.helios.quizlegrandconcours.model.RoundStateDataServerSaved.M3
-import org.helios.quizlegrandconcours.model.RoundStateDataServerSaved.Minute
-import org.helios.quizlegrandconcours.model.RoundStateDataServerSaved.QCM
+import org.helios.quizlegrandconcours.model.round.RoundState
 import org.helios.quizlegrandconcours.rounds.m3.StateM3
+import org.helios.quizlegrandconcours.rounds.qcm.QuizQuestionState
 import org.helios.quizlegrandconcours.rounds.theFloor.StateTheFloor
 import org.helios.quizlegrandconcours.rounds.theFloor.TheFloorPlayerStates
 import org.helios.quizlegrandconcours.rounds.theFloor.TheFloorScore

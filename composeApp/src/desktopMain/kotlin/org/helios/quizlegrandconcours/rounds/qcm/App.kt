@@ -32,8 +32,8 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.TextUnitType
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
-import org.helios.quizlegrandconcours.IChangeUserName
-import org.helios.quizlegrandconcours.IDeskButtonHeightChange
+import org.helios.quizlegrandconcours.adminactions.IChangeUserName
+import org.helios.quizlegrandconcours.adminactions.IDeskButtonHeightChange
 import org.helios.quizlegrandconcours.component.Answer2
 import org.helios.quizlegrandconcours.component.AnswerEnum
 import org.helios.quizlegrandconcours.component.AnswerIdPositionEnum
@@ -45,7 +45,7 @@ import org.helios.quizlegrandconcours.component.answerModifier
 import org.helios.quizlegrandconcours.component.deskModifier
 import org.helios.quizlegrandconcours.icons.getQuestion
 import org.helios.quizlegrandconcours.model.*
-import org.helios.quizlegrandconcours.model.RoundGameState
+import org.helios.quizlegrandconcours.model.round.RoundGameState
 import org.helios.quizlegrandconcours.util.ListUtil.splitIndexed
 import org.helios.quizlegrandconcours.util.repeatElementHorizontally
 import org.helios.quizlegrandconcours.util.verticalGrid3Layers
@@ -58,12 +58,6 @@ import quizlegrandconcours.composeapp.generated.resources.Res
 import quizlegrandconcours.composeapp.generated.resources.fond
 
 const val RATIO_TO_1080 = 1.33f
-
-object ConstQCM {
-    object Sound {
-        const val COUNTDOWN = "files/sound/QCM_question_countdown.wav"
-    }
-}
 
 @Composable
 @Preview

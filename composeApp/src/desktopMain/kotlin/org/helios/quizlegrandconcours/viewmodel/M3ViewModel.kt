@@ -8,12 +8,13 @@ import org.helios.quizlegrandconcours.component.DeskState
 import org.helios.quizlegrandconcours.component.ThemeStatus
 import org.helios.quizlegrandconcours.model.ITheme
 import org.helios.quizlegrandconcours.model.ITheme.Companion.changeSelectedTheme
-import org.helios.quizlegrandconcours.model.Round
-import org.helios.quizlegrandconcours.model.RoundState
+import org.helios.quizlegrandconcours.model.round.Round
+import org.helios.quizlegrandconcours.model.round.RoundState
 import org.helios.quizlegrandconcours.model.RoundStateDataServerSaved
 import org.helios.quizlegrandconcours.model.TimerStateM3
 import org.helios.quizlegrandconcours.rounds.m3.StateM3
 import org.helios.quizlegrandconcours.util.SoundPlayer
+import org.helios.quizlegrandconcours.viewmodel.feature.IChangeQuestion
 import org.helios.quizlegrandconcours.viewmodel.feature.IRoundSeeding
 import org.helios.quizlegrandconcours.viewmodel.feature.IThemeRound
 import org.helios.quizlegrandconcours.viewmodel.feature.IUpdatePlayerScore

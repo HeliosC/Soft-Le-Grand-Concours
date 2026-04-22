@@ -1,4 +1,4 @@
-package org.helios.quizlegrandconcours
+package org.helios.quizlegrandconcours.buzzer
 
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -6,14 +6,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import okhttp3.WebSocket
 import org.helios.quizlegrandconcours.api.PlayerInfoAPI
-import org.helios.quizlegrandconcours.util.Buzzer
-import org.helios.quizlegrandconcours.util.NewBuzzData
-import org.helios.quizlegrandconcours.util.RemoveAllBuzzData
-import org.helios.quizlegrandconcours.util.RemoveBuzzData
 import org.helios.quizlegrandconcours.viewmodel.feature.IBuzzerRound
-import kotlin.collections.component1
-import kotlin.collections.component2
-import kotlin.collections.set
 import kotlin.math.min
 
 class BuzzerManager(

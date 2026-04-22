@@ -1,5 +1,7 @@
 package org.helios.quizlegrandconcours.model
 
+import org.helios.quizlegrandconcours.model.round.RoundGameState
+
 data class TieBreakData(
     val isTieBreakOn: Boolean = false,
     val players: Set<Int> = setOf(),

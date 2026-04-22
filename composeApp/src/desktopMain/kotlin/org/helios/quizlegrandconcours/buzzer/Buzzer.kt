@@ -1,4 +1,4 @@
-package org.helios.quizlegrandconcours.util
+package org.helios.quizlegrandconcours.buzzer
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import okhttp3.*
