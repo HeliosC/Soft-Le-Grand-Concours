@@ -12,6 +12,7 @@ import org.helios.quizlegrandconcours.component.DeskState
 import org.helios.quizlegrandconcours.component.stopwatch.StopWatch
 import org.helios.quizlegrandconcours.model.Round
 import org.helios.quizlegrandconcours.model.RoundState
+import org.helios.quizlegrandconcours.model.RoundStateDataServerSaved
 import org.helios.quizlegrandconcours.model.TimerStateM3
 import org.helios.quizlegrandconcours.rounds.minute.MinuteConst
 import org.helios.quizlegrandconcours.util.ISoundPlayer
@@ -33,6 +34,7 @@ class MinuteViewModel(
 {
     private val _state = MutableStateFlow(initialState)
     override val state: StateFlow<RoundState.Minute> = _state.asStateFlow()
+    override fun toSavableState() = RoundStateDataServerSaved.Minute(state.value, stopWatches)
 
     override fun updateState(update: RoundState.Minute.() -> RoundState.Minute) {
         _state.value = update(state.value)
@@ -59,9 +61,17 @@ class MinuteViewModel(
     val stopWatches : Map<Int, StopWatch>
         get() = _stopWatches
 
-    fun initMinutePlayersAndRound() {
+    fun initMinutePlayersAndRound(stopWatchTimes: Map<Int, Long> = mapOf()) {
+        if (stopWatches.isNotEmpty()) {
+          stopWatches.forEach { (id, stopWatch) ->
+              val time = stopWatchTimes[id] ?: return@forEach
+              stopWatch.setTime(time)
+          }
+            return
+        }
+
         state.value.players.forEach { (id, _) ->
-            _stopWatches[id] = getMinutePlayerStopwatch(id)
+            _stopWatches[id] = getMinutePlayerStopwatch(id, stopWatchTimes[id])
         }
 
         _state.update { it.copy(
@@ -70,9 +80,9 @@ class MinuteViewModel(
         ) }
     }
 
-    fun getMinutePlayerStopwatch(id: Int): StopWatch {
+    fun getMinutePlayerStopwatch(id: Int, defaultTime: Long?): StopWatch {
         return StopWatch(
-            maxTime = if (TEST_DATA) 5_000 else MinuteConst.MAX_TIME,
+            maxTime = defaultTime ?: if (TEST_DATA) 5_000 else MinuteConst.MAX_TIME,
             //timePattern = "ss:SS",
             format = { seconds, nanoseconds -> "${StopWatch.formatNumber(seconds, 2, 2)}:${StopWatch.formatNumber(nanoseconds, 9, 2)}" },
             onTimerEnd = {

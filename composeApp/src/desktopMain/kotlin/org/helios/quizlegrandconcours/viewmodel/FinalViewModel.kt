@@ -9,6 +9,7 @@ import org.helios.quizlegrandconcours.viewmodel.feature.IBuzzerRound
 import org.helios.quizlegrandconcours.component.DeskState
 import org.helios.quizlegrandconcours.model.Round
 import org.helios.quizlegrandconcours.model.RoundState
+import org.helios.quizlegrandconcours.model.RoundStateDataServerSaved
 import org.helios.quizlegrandconcours.rounds.final.FinalConst
 import org.helios.quizlegrandconcours.util.SoundPlayer
 import org.helios.quizlegrandconcours.viewmodel.feature.IUpdatePlayerScore
@@ -27,6 +28,7 @@ class FinalViewModel(
 {
     private val _state = MutableStateFlow(initialState)
     override val state: StateFlow<RoundState.Final> = _state.asStateFlow()
+    override fun toSavableState() = RoundStateDataServerSaved.Final(state.value)
 
     override fun updateState(update: RoundState.Final.() -> RoundState.Final) {
         _state.value = update(state.value)

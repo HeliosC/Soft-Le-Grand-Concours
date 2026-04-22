@@ -150,6 +150,7 @@ enum class ThemeTheFloorType {
     Photos, Texte
 }
 
+@Serializable
 data class ThemeTheFloor(
     override val theme: String,
     override val status: ThemeStatus,

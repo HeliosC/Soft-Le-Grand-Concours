@@ -3,14 +3,17 @@ package org.helios.quizlegrandconcours.model
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.serialization.Serializable
 import org.helios.quizlegrandconcours.api.PlayerInfoAPI
 import org.helios.quizlegrandconcours.component.DeskState
 import org.helios.quizlegrandconcours.component.ThemeStatus
+import org.helios.quizlegrandconcours.component.stopwatch.StopWatch
 import org.helios.quizlegrandconcours.rounds.m3.StateM3
 import org.helios.quizlegrandconcours.rounds.theFloor.StateTheFloor
 import org.helios.quizlegrandconcours.rounds.theFloor.TheFloorPlayerStates
 import org.helios.quizlegrandconcours.rounds.theFloor.TheFloorScore
 import org.helios.quizlegrandconcours.rounds.theFloor.TheFloorScore.getSortedPlayersTotal
+import org.helios.quizlegrandconcours.util.ScoreUtil.compareWithSeeding
 import org.helios.quizlegrandconcours.viewmodel.QCMViewModel
 import org.helios.quizlegrandconcours.viewmodel.HomeViewModel
 import org.helios.quizlegrandconcours.viewmodel.M3ViewModel
@@ -108,7 +111,6 @@ sealed interface RoundState {
 
     //TODO SAVE / RETRIEVE SERVER
 
-
     data class Home(
         override val desksState: Map<Int, DeskState> = emptyMap(),
         override val players: List<Pair<Int, PlayerInfoAPI>> = emptyList()
@@ -126,6 +128,7 @@ sealed interface RoundState {
         val questionState: QuizQuestionState = QuizQuestionState.SCORES,
         val isPreviousQuestionDisplayed: Boolean = false
     ): RoundState {
+
         val currentQuestion: QuestionM1Data?
             get() = questions.getOrNull(currentQuestionIndex)
     }
@@ -143,8 +146,8 @@ sealed interface RoundState {
         val currentQuestion: QuestionTheFloorData?
             get() = themes.singleOrNull { it.status == ThemeStatus.SELECTED }?.currentQuestion
 
-        val playerScores: List<TheFloorScore.PlayerTotal> =
-            scores.getSortedPlayersTotal(players.map { it.first })
+        val playerScores: List<TheFloorScore.PlayerTotal>
+            get() = scores.getSortedPlayersTotal(players.map { it.first })
     }
 
     data class Minute(
@@ -242,7 +245,7 @@ val ROUNDS: List<Pair<String, RoundViewModel<out Round, out RoundState>>> = list
         }
     },
 
-    /*"QCM" to QCMViewModel(
+    "QCM" to QCMViewModel(
         Round.QCM(
             players = 12,
             qualified = 12
@@ -258,7 +261,7 @@ val ROUNDS: List<Pair<String, RoundViewModel<out Round, out RoundState>>> = list
                 players = sortedPlayers
             )
         }
-    },*/
+    },
 
     "THE_FLOOR" to TheFloorViewModel(
         Round.TheFloor(

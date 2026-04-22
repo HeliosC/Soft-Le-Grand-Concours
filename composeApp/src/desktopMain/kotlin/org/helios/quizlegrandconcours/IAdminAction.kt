@@ -1,9 +1,5 @@
 package org.helios.quizlegrandconcours
 
-import org.helios.quizlegrandconcours.api.PlayerInfoAPI
-import org.helios.quizlegrandconcours.model.RoundGameState
-import org.helios.quizlegrandconcours.util.SoundPlayer
-
 interface ISaveDataToServer {
     fun saveDataToServer()
     fun retrieveDataFromServer()

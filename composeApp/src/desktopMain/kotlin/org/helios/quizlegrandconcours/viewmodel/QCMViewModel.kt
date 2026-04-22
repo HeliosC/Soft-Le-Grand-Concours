@@ -17,6 +17,7 @@ import org.helios.quizlegrandconcours.model.QuizQuestionState
 import org.helios.quizlegrandconcours.model.Round
 import org.helios.quizlegrandconcours.model.RoundGameState
 import org.helios.quizlegrandconcours.model.RoundState
+import org.helios.quizlegrandconcours.model.RoundStateDataServerSaved
 import org.helios.quizlegrandconcours.rounds.qcm.ConstQCM
 import org.helios.quizlegrandconcours.util.SoundPlayer
 import org.helios.quizlegrandconcours.viewmodel.feature.IRoundSeeding
@@ -32,6 +33,7 @@ class QCMViewModel(
 {
     private val _state = MutableStateFlow(initialState)
     override val state: StateFlow<RoundState.QCM> = _state.asStateFlow()
+    override fun toSavableState() = RoundStateDataServerSaved.QCM(state.value)
 
     override fun updateState(update: RoundState.QCM.() -> RoundState.QCM) {
         _state.value = update(state.value)

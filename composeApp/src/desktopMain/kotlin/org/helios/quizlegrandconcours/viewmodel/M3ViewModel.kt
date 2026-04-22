@@ -10,6 +10,7 @@ import org.helios.quizlegrandconcours.model.ITheme
 import org.helios.quizlegrandconcours.model.ITheme.Companion.changeSelectedTheme
 import org.helios.quizlegrandconcours.model.Round
 import org.helios.quizlegrandconcours.model.RoundState
+import org.helios.quizlegrandconcours.model.RoundStateDataServerSaved
 import org.helios.quizlegrandconcours.model.TimerStateM3
 import org.helios.quizlegrandconcours.rounds.m3.StateM3
 import org.helios.quizlegrandconcours.util.SoundPlayer
@@ -33,6 +34,7 @@ class M3ViewModel(
 {
     private val _state = MutableStateFlow(initialState)
     override val state: StateFlow<RoundState.M3> = _state.asStateFlow()
+    override fun toSavableState() = RoundStateDataServerSaved.M3(state.value)
 
     override fun updateState(update: RoundState.M3.() -> RoundState.M3) {
         _state.value = update(state.value)

@@ -11,6 +11,7 @@ import kotlinx.coroutines.flow.update
 import org.helios.quizlegrandconcours.component.DeskState
 import org.helios.quizlegrandconcours.model.Round
 import org.helios.quizlegrandconcours.model.RoundState
+import org.helios.quizlegrandconcours.model.RoundStateDataServerSaved
 
 @Composable
 fun <R : Round, RS : RoundState, VM : RoundViewModel<R, RS>> VM.withState(
@@ -32,7 +33,9 @@ sealed class RoundViewModel<R: Round, RS: RoundState>: ViewModel() {
 
     abstract val initNextRound: (List<Pair<String, RoundViewModel<*,* >>>) -> Unit
 
-    //TODO: remove when clean
+    abstract fun toSavableState(): RoundStateDataServerSaved<RS>
+
+    //TODO: remove when clean?
     abstract fun updateState(update: RS.() -> RS)
 
     abstract fun updateDeskState(update: (Map<Int, DeskState>) -> Map<Int, DeskState>)
@@ -45,6 +48,7 @@ class HomeViewModel(
 ): RoundViewModel<Round.Home, RoundState.Home>() {
     private val _state = MutableStateFlow(initialState)
     override val state: StateFlow<RoundState.Home> = _state.asStateFlow()
+    override fun toSavableState() = RoundStateDataServerSaved.Home(state.value)
 
     override fun updateState(update: RoundState.Home.() -> RoundState.Home) {
         _state.value = update(state.value)
@@ -62,6 +66,7 @@ class PodiumViewModel(
 ): RoundViewModel<Round.Podium, RoundState.Podium>() {
     private val _state = MutableStateFlow(initialState)
     override val state: StateFlow<RoundState.Podium> = _state.asStateFlow()
+    override fun toSavableState() = RoundStateDataServerSaved.Podium(state.value)
 
     override fun updateState(update: RoundState.Podium.() -> RoundState.Podium) {
         _state.value = update(state.value)

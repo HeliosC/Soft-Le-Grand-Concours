@@ -40,10 +40,16 @@ import org.helios.quizlegrandconcours.api.toResource
 import org.helios.quizlegrandconcours.component.DeskState
 import org.helios.quizlegrandconcours.component.admin.AdminPanel
 import org.helios.quizlegrandconcours.model.*
+import org.helios.quizlegrandconcours.model.ROUNDS
+import org.helios.quizlegrandconcours.model.Round
+import org.helios.quizlegrandconcours.model.RoundGameState
+import org.helios.quizlegrandconcours.model.RoundState
+import org.helios.quizlegrandconcours.model.RoundsUIState
 import org.helios.quizlegrandconcours.rounds.*
 import org.helios.quizlegrandconcours.viewmodel.QCMViewModel
 import org.helios.quizlegrandconcours.util.*
 import org.helios.quizlegrandconcours.viewmodel.FinalViewModel
+import org.helios.quizlegrandconcours.model.GameViewModel
 import org.helios.quizlegrandconcours.viewmodel.HomeViewModel
 import org.helios.quizlegrandconcours.viewmodel.IChangeQuestion
 import org.helios.quizlegrandconcours.viewmodel.M3ViewModel
@@ -62,7 +68,6 @@ import kotlin.collections.set
 
 const val TEST_DATA = true
 const val ERROR_IN_DIALOG = false
-const val N_QUESTIONS_M2 = 30
 
 fun main() {
     if (ERROR_IN_DIALOG) {
@@ -329,49 +334,14 @@ fun MainScreen(
 
     val adminAction: IAdminAction = object: IAdminAction {
         override fun saveDataToServer() {
-            /*
-        }
-            val data = players.mapIndexed { id, player ->
-                PlayerDataServerSaved(player.nickname, scoresM1[id], desksState[id])
-            }
-            val dataM3 = playersM3.map { (id, _) ->
-                PlayerRoundDataServerSaved(id, scoresM3[id] ?: 0)
-            }
-            val dataFINAL = playersFINAL.map { (id, _) ->
-                PlayerRoundDataServerSaved(id, scoresFINAL[id] ?: 0)
-            }
-
             coroutineScope.launch {
                 val response: ResultCall<Unit> = try {
                     client.post("http://localhost:3000/save") {
                         contentType(ContentType.Application.Json)
                         setBody(
                             DataServerSaved(
-                                nCurrentQuestion = currentQuestion?.n,
-                                playersData = data,
-                                theFloor = TheFloorDataServerSaved(
-                                    players = playersTheFloor.map { it.first },
-                                    scores = scoresTheFloor.toList(),
-                                    themes = themesTheFloor.map {
-                                        ThemeDataServerSaved(status = it.status, n = it.n)
-                                    },
-                                    playerStates = playerStatesTheFloor.value,
-                                    playerStopWatches = theFloorStopWatches.first.timeMillis to theFloorStopWatches.second.timeMillis,
-                                    state = theFloorState.value
-                                ),
-                                minute = MinuteDataServerSaved(
-                                    players = playersMinute.map {
-                                        MinutePlayerDataServerSaved(it.first, minuteStopWatches[it.first]?.timeMillis  ?: 0)
-                                    },
-                                    currentPlayer = currentPlayerMinute.value
-                                )
-                                ,
-                                playersM3Data = dataM3,
-                                playersFINALData = dataFINAL,
-                                desksState = desksState,
-                                themes = themes.map {
-                                    ThemeDataServerSaved(status = it.status, n = it.n)
-                                }
+                                //roundsState.roundsVM.map { it.first to it.second.state.value.toSerializable() }
+                                roundsState.roundsVM.map { it.first to it.second.toSavableState() }
                             )
                         )
                     }.toResource()
@@ -387,11 +357,11 @@ fun MainScreen(
                         println("DATA SAVED")
                     }
                 }
-            }*/
+            }
         }
 
         override fun retrieveDataFromServer() {
-            /*coroutineScope.launch {
+            coroutineScope.launch {
                 val response: ResultCall<DataServerSaved> = try {
                     client.get("http://localhost:3000/retrieve") {
                         contentType(ContentType.Application.Json)
@@ -404,83 +374,27 @@ fun MainScreen(
                     is ResultCall.Error -> {
                         println("RETRIEVE DATA FAILED " + response.exception)
                     }
+
                     is ResultCall.Success -> {
                         println("DATA RETRIEVED")
 
-                        for (k in (currentQuestion?.n ?: 0) until (response.data.nCurrentQuestion ?: 0) - 1) {
-                            questionsQCM.next()
-                        }
-                        currentQuestion = questionsQCM.next()
-
-                        val data = response.data.playersData
-                        players = players.mapIndexed { id, player ->
-                            player.copy(nickname = data[id].customName)
-                        }
-
-                        scoresM1 = data.map {
-                            it.score
-                        }.toMutableStateList()
-
-                        for(i in scoresM1.size until RoundGameState.M1.players)
-                            scoresM1 += listOf(0) //fill all desks
-
-                        data.forEachIndexed { id, playerDataServerSaved ->
-                            desksState[id] = playerDataServerSaved.state
-                        }
-
-                        val dataM3 = response.data.playersM3Data
-                        playersM3 = dataM3.map { (id, _) ->
-                            id to players[id]
-                        }
-                        dataM3.forEach { (id, score) ->
-                            scoresM3[id] = score
-                        }
-
-                        val dataFINAL = response.data.playersFINALData
-                        playersFINAL = dataFINAL.map { (id, _) ->
-                            id to players[id]
-                        }
-                        dataFINAL.forEach { (id, score) ->
-                            scoresFINAL[id] = score
-                        }
-
-                        response.data.themes.forEachIndexed { id, theme ->
-                            themes = themes.toMutableList().also {
-                                it[id] = it[id].copy(status = theme.status, n = theme.n)
+                        response.data.rounds.map { (roundWithTag, state) ->
+                            when (state) {
+                                is RoundStateDataServerSaved.Home -> roundsState.getVMByTag<HomeViewModel>(roundWithTag)?.updateState { state.toState(this) }
+                                is RoundStateDataServerSaved.QCM -> roundsState.getVMByTag<QCMViewModel>(roundWithTag)?.updateState { state.toState(this) }
+                                is RoundStateDataServerSaved.TheFloor -> roundsState.getVMByTag<TheFloorViewModel>(roundWithTag)?.updateState { state.toState(this) }
+                                is RoundStateDataServerSaved.Minute -> roundsState.getVMByTag<MinuteViewModel>(roundWithTag)?.also { vm ->
+                                    vm.initMinutePlayersAndRound(state.stopWatchTimes)
+                                    vm.updateState { state.toState(this) }
+                                }
+                                is RoundStateDataServerSaved.M3 -> roundsState.getVMByTag<M3ViewModel>(roundWithTag)?.updateState { state.toState(this) }
+                                is RoundStateDataServerSaved.Final -> roundsState.getVMByTag<FinalViewModel>(roundWithTag)?.updateState { state.toState(this) }
+                                is RoundStateDataServerSaved.Podium -> roundsState.getVMByTag<PodiumViewModel>(roundWithTag)?.updateState { state.toState(this) }
                             }
-                        }
-
-                        //the floor
-                        response.data.theFloor.let { savedData ->
-                            playersTheFloor = savedData.players.map { it to players[it] }
-                            scoresTheFloor.clear()
-                            savedData.scores.toMutableStateList().forEach {
-                                scoresTheFloor.add(it)
-                            }
-                            themesTheFloor = themesTheFloor.mapIndexed { index, themeTheFloor ->
-                                themeTheFloor.copy(
-                                    n = savedData.themes[index].n,
-                                    status = savedData.themes[index].status
-                                )
-                            }
-                            playerStatesTheFloor.value = savedData.playerStates
-                            theFloorStopWatches.first.setTime(savedData.playerStopWatches.first)
-                            theFloorStopWatches.second.setTime(savedData.playerStopWatches.second)
-                            theFloorState.value = savedData.state
-                        }
-
-                        //minute
-                        response.data.minute.let { savedData ->
-                            playersMinute = savedData.players.map { it.player to players[it.player] }
-
-                            savedData.players.forEach { playerData ->
-                                minuteStopWatches[playerData.player] = getMinutePlayerStopwatch(playerData.player)
-                                minuteStopWatches[playerData.player]?.setTime (playerData.stopWatch)
-                            }
-                            currentPlayerMinute.value = savedData.currentPlayer
                         }
                     }
-                }*/
+                }
+            }
         }
 
         override fun displayInfoImage(url: String) {
@@ -490,7 +404,7 @@ fun MainScreen(
         override fun changeRound(roundTag: String) {
             gameViewModel.setTieBreak(false)
 
-            transitioningOutRound = roundState//.roundData.legacyState// roundState.value
+            transitioningOutRound = roundState
             val nextRound = roundsState.setRound(roundTag)
 
             when (val nextRound = nextRound) {

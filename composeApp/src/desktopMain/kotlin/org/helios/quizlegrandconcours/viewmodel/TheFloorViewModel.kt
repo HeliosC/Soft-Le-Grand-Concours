@@ -14,6 +14,7 @@ import org.helios.quizlegrandconcours.model.ITheme
 import org.helios.quizlegrandconcours.model.ITheme.Companion.changeSelectedTheme
 import org.helios.quizlegrandconcours.model.Round
 import org.helios.quizlegrandconcours.model.RoundState
+import org.helios.quizlegrandconcours.model.RoundStateDataServerSaved
 import org.helios.quizlegrandconcours.model.TimerStateM3
 import org.helios.quizlegrandconcours.rounds.theFloor.StateTheFloor
 import org.helios.quizlegrandconcours.rounds.theFloor.TheFloorConst
@@ -42,6 +43,7 @@ class TheFloorViewModel(
 
     private val _state = MutableStateFlow(initialState)
     override val state: StateFlow<RoundState.TheFloor> = _state.asStateFlow()
+    override fun toSavableState() = RoundStateDataServerSaved.TheFloor(state.value)
 
     override fun updateState(update: RoundState.TheFloor.() -> RoundState.TheFloor) {
         _state.value = update(state.value)
