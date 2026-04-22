@@ -1,4 +1,4 @@
-package org.helios.quizlegrandconcours.rounds.final
+package org.helios.quizlegrandconcours.rounds.winningPoints
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -14,18 +14,18 @@ import org.helios.quizlegrandconcours.component.Desk
 import org.helios.quizlegrandconcours.component.DeskState
 import org.helios.quizlegrandconcours.component.OnScoreChangeOnDesk
 import org.helios.quizlegrandconcours.component.deskModifier
-import org.helios.quizlegrandconcours.rounds.qcm.QuizQuestionState
+import org.helios.quizlegrandconcours.rounds.qcm.QCMQuestionState
 import org.helios.quizlegrandconcours.model.round.RoundGameState
 import org.helios.quizlegrandconcours.util.repeatElementHorizontally
 import org.helios.quizlegrandconcours.util.verticalGrid1Layer
-import org.helios.quizlegrandconcours.viewmodel.FinalViewModel
+import org.helios.quizlegrandconcours.viewmodel.WinningPointsViewModel
 import org.jetbrains.compose.ui.tooling.preview.Preview
 
 //const val RATIO_TO_1080 = 1.33f
 @Composable
 @Preview
-fun AppFINAL(
-    viewModel: FinalViewModel,
+fun WinningPointsRoundScreen(
+    viewModel: WinningPointsViewModel,
     playerVoiceState: Map<Int, Boolean>,
     deskButtonHeight: Int,
     deskButtonHeightChange: IDeskButtonHeightChange,
@@ -59,7 +59,7 @@ fun AppFINAL(
                             score = uiState.scores[id] ?: 0,
                             answer = null,
                             onScoreChangedOnDesk = onScoreChangeOnDesk,
-                            gameState = QuizQuestionState.SCORES,
+                            gameState = QCMQuestionState.SCORES,
                             player = player,
                             deskState = uiState.desksState[id] ?: DeskState.IDLE,
                             //visibleBuzzRemaining = 2 - playerBuzzerOrder.count { it == players[nDesk].first },
@@ -69,13 +69,13 @@ fun AppFINAL(
                             deskHeightUpdate = deskHeightUpdate,
                             withBuzzer = true,
                             isOnePlayerBuzzing = uiState.desksState.any { it.value.isBuzzing() },
-                            hasBuzzersRemaining = uiState.desksState[id]?.hasBuzzersRemaining(RoundGameState.FINAL) ?: false,
+                            hasBuzzersRemaining = uiState.desksState[id]?.hasBuzzersRemaining(RoundGameState.WINNING_POINTS) ?: false,
                             isSpeaking = playerVoiceState[nDesk] ?: false
                         )
                     }
                 }
 
-                val deskOnLine1 = RoundGameState.FINAL.players
+                val deskOnLine1 = RoundGameState.WINNING_POINTS.players
 
                 verticalGrid1Layer {
                     repeatElementHorizontally(deskOnLine1, deskOnLine1 + 1) { index ->

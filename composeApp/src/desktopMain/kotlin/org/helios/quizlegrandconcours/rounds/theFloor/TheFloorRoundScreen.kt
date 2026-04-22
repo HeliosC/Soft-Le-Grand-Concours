@@ -37,7 +37,7 @@ import org.helios.quizlegrandconcours.icons.getTheFloorDuelClueLayout
 import org.helios.quizlegrandconcours.icons.getTheFloorDuelLayout
 import org.helios.quizlegrandconcours.model.*
 import org.helios.quizlegrandconcours.model.round.RoundGameState
-import org.helios.quizlegrandconcours.rounds.qcm.QuizQuestionState
+import org.helios.quizlegrandconcours.rounds.qcm.QCMQuestionState
 import org.helios.quizlegrandconcours.rounds.theFloor.TheFloorScore.getPlayerTotal
 import org.helios.quizlegrandconcours.util.ColorUtil
 import org.helios.quizlegrandconcours.util.ListUtil.splitIndexed
@@ -92,7 +92,7 @@ fun AppTheFloor(
                     override fun onScoreIncrease(id: Int) {}
                     override fun onScoreDecrease(id: Int) {}
                 },
-                gameState = QuizQuestionState.SCORES,
+                gameState = QCMQuestionState.SCORES,
                 player = player,
                 deskState = uiState.desksState[id] ?: DeskState.IDLE,
                 iChangeUsername = iChangeUsername,
@@ -277,8 +277,8 @@ fun AppTheFloor(
                 )
 
                 val imageToDisplay: TheFloorQuestionType? = when(uiState.timerState) {
-                    TimerStateM3.IDLE, TimerStateM3.PAUSE -> null
-                    TimerStateM3.START, TimerStateM3.END ->
+                    TimerState.IDLE, TimerState.PAUSE -> null
+                    TimerState.START, TimerState.END ->
                         if (uiState.playerStates.shouldDisplayAnswer) {
                             currentQuestion?.imageAnswer ?: currentQuestion?.imageQuestion
                         } else {
@@ -392,19 +392,19 @@ fun AppTheFloor(
                                     modifier = Modifier.align(Alignment.Center),
                                     stopwatch = stopwatch,
                                     state = when (uiState.timerState) {
-                                        TimerStateM3.IDLE -> uiState.timerState
-                                        TimerStateM3.START ->
+                                        TimerState.IDLE -> uiState.timerState
+                                        TimerState.START ->
                                             if (playerState in listOf(
                                                     TheFloorPlayerState.ANSWERING,
                                                     TheFloorPlayerState.BLOCKED
                                                 )
                                             )
-                                                TimerStateM3.START
+                                                TimerState.START
                                             else
-                                                TimerStateM3.PAUSE
+                                                TimerState.PAUSE
 
-                                        TimerStateM3.PAUSE -> uiState.timerState
-                                        TimerStateM3.END -> uiState.timerState
+                                        TimerState.PAUSE -> uiState.timerState
+                                        TimerState.END -> uiState.timerState
                                     }
                                 ) {
                                     Text(

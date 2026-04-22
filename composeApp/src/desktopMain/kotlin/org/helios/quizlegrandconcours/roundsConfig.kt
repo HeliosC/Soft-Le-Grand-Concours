@@ -7,7 +7,7 @@ import org.helios.quizlegrandconcours.rounds.theFloor.TheFloorScore
 import org.helios.quizlegrandconcours.rounds.theFloor.TheFloorScore.getSortedPlayersTotal
 import org.helios.quizlegrandconcours.util.ScoreUtil.compareWithSeeding
 import org.helios.quizlegrandconcours.viewmodel.HomeViewModel
-import org.helios.quizlegrandconcours.viewmodel.M3ViewModel
+import org.helios.quizlegrandconcours.viewmodel.ThemeRushViewModel
 import org.helios.quizlegrandconcours.viewmodel.MinuteViewModel
 import org.helios.quizlegrandconcours.viewmodel.PodiumViewModel
 import org.helios.quizlegrandconcours.viewmodel.QCMViewModel
@@ -94,29 +94,29 @@ val ROUNDS: List<Pair<String, RoundViewModel<out Round, out RoundState>>> = list
             qualified = 4
         )
     ) { rounds ->
-        //playersFINAL = players.compareWithSeeding(scoresM3, seeding).take(RoundGameState.M3.qualified)
+        //playersWinningPoints = players.compareWithSeeding(scoresThemeRush, seeding).take(RoundGameState.THEME_RUSH.qualified)
 
         val state = (rounds.toMap()["MINUTE"] as? MinuteViewModel)?.state?.value ?: return@MinuteViewModel
-        val nextVM = rounds.toMap()["M3"] as? M3ViewModel ?: return@MinuteViewModel
+        val nextVM = rounds.toMap()["THEME_RUSH"] as? ThemeRushViewModel ?: return@MinuteViewModel
 
         nextVM.updateState {
-            RoundState.M3(
+            RoundState.ThemeRush(
                 players = state.players.take(8)
             )
         }
     },
 
-    "M3" to M3ViewModel(
-        Round.M3(
+    "THEME_RUSH" to ThemeRushViewModel(
+        Round.ThemeRush(
             players = 8,
             qualified = 4
         )
     ) {
-        //playersFINAL = players.compareWithSeeding(scoresM3, seeding).take(RoundGameState.M3.qualified)
+        //playersWinningPoints = players.compareWithSeeding(scoresThemeRush, seeding).take(RoundGameState.THEME_RUSH.qualified)
     },
 
-    /*"FINAL" to FinalViewModel(
-        Round.Final(
+    /*"WINNING POINTS" to WinningPointsViewModel(
+        Round.WinningPoints(
             players = 4,
             qualified = 1
         )
@@ -126,8 +126,8 @@ val ROUNDS: List<Pair<String, RoundViewModel<out Round, out RoundState>>> = list
 
     /*if (sortedPlayers.isEmpty()) return
 
-    playersM3 = sortedPlayers.take(RoundGameState.THE_FLOOR.qualified)
-            playersMinute = playersMinute.take((players.size - RoundGameState.M1.qualified).coerceAtLeast(0)) +
+    playersThemeRush = sortedPlayers.take(RoundGameState.THE_FLOOR.qualified)
+            playersMinute = playersMinute.take((players.size - RoundGameState.QCM.qualified).coerceAtLeast(0)) +
             sortedPlayers.takeLast((sortedPlayers.size - RoundGameState.THE_FLOOR.qualified).coerceAtLeast(0)).reversed()
             initMinutePlayersAndRound()*/
 

@@ -6,8 +6,8 @@ import org.helios.quizlegrandconcours.component.DeskState
 import org.helios.quizlegrandconcours.component.ThemeStatus
 import org.helios.quizlegrandconcours.component.stopwatch.StopWatch
 import org.helios.quizlegrandconcours.model.round.RoundState
-import org.helios.quizlegrandconcours.rounds.m3.StateM3
-import org.helios.quizlegrandconcours.rounds.qcm.QuizQuestionState
+import org.helios.quizlegrandconcours.rounds.themeRush.ThemeRushState
+import org.helios.quizlegrandconcours.rounds.qcm.QCMQuestionState
 import org.helios.quizlegrandconcours.rounds.theFloor.StateTheFloor
 import org.helios.quizlegrandconcours.rounds.theFloor.TheFloorPlayerStates
 import org.helios.quizlegrandconcours.rounds.theFloor.TheFloorScore
@@ -45,9 +45,9 @@ sealed interface RoundStateDataServerSaved<RS: RoundState> {
         val seeding: HashMap<Int, Int>,
         val answers: HashMap<Int, Char?>,
         val correctAnswer: Char?,
-        val questions: List<QuestionM1Data>,
+        val questions: List<QuestionQCMData>,
         val currentQuestionIndex: Int,
-        val questionState: QuizQuestionState,
+        val questionState: QCMQuestionState,
         val isPreviousQuestionDisplayed: Boolean
     ): RoundStateDataServerSaved<RoundState.QCM> {
         constructor(state: RoundState.QCM): this(
@@ -86,7 +86,7 @@ sealed interface RoundStateDataServerSaved<RS: RoundState> {
         val themes: List<ThemeDataServerSaved>,
         val isPreselectingThemes: Boolean,
         val state: StateTheFloor,
-        val timerState: TimerStateM3
+        val timerState: TimerState
     ): RoundStateDataServerSaved<RoundState.TheFloor> {
         constructor(state: RoundState.TheFloor): this(
             HashMap(state.desksState),
@@ -129,9 +129,9 @@ sealed interface RoundStateDataServerSaved<RS: RoundState> {
         val desksState: HashMap<Int, DeskState>,
         val players: List<Pair<Int, PlayerInfoAPI>>,
         val currentPlayer: Int,
-        val questions: List<QuestionClassicData> ,
+        val questions: List<QuestionClassicData>,
         val currentQuestionIndex: Int,
-        val timerState: TimerStateM3,
+        val timerState: TimerState,
         val stopWatchTimes: HashMap<Int, Long>
     ): RoundStateDataServerSaved<RoundState.Minute> {
         constructor(state: RoundState.Minute, stopWatches: Map<Int, StopWatch>): this(
@@ -155,17 +155,17 @@ sealed interface RoundStateDataServerSaved<RS: RoundState> {
     }
 
     @Serializable
-    data class M3(
+    data class ThemeRush(
         val desksState: HashMap<Int, DeskState>,
         val players: List<Pair<Int, PlayerInfoAPI>>,
         val currentPlayer: Int,
-        val state: StateM3,
+        val state: ThemeRushState,
         val scores: HashMap<Int, Int>,
         val seeding: HashMap<Int, Int>,
         val themes: List<ThemeWithQuestionsData>,
-        val timerState: TimerStateM3
-    ): RoundStateDataServerSaved<RoundState.M3> {
-        constructor(state: RoundState.M3): this(
+        val timerState: TimerState
+    ): RoundStateDataServerSaved<RoundState.ThemeRush> {
+        constructor(state: RoundState.ThemeRush): this(
             HashMap(state.desksState),
             state.players,
             state.currentPlayer,
@@ -176,7 +176,7 @@ sealed interface RoundStateDataServerSaved<RS: RoundState> {
             state.timerState
         )
 
-        override fun toState(currentState: RoundState.M3) = RoundState.M3(
+        override fun toState(currentState: RoundState.ThemeRush) = RoundState.ThemeRush(
             desksState,
             players,
             currentPlayer,
@@ -189,15 +189,15 @@ sealed interface RoundStateDataServerSaved<RS: RoundState> {
     }
 
     @Serializable
-    data class Final(
+    data class WinningPoints(
         val desksState: HashMap<Int, DeskState>,
         val players: List<Pair<Int, PlayerInfoAPI>>,
         val scores: HashMap<Int, Int>,
         val seeding: HashMap<Int, Int>,
         val questions: List<QuestionClassicData>,
         val currentQuestionIndex: Int
-    ): RoundStateDataServerSaved<RoundState.Final> {
-        constructor(state: RoundState.Final): this(
+    ): RoundStateDataServerSaved<RoundState.WinningPoints> {
+        constructor(state: RoundState.WinningPoints): this(
             HashMap(state.desksState),
             state.players,
             HashMap(state.scores),
@@ -206,7 +206,7 @@ sealed interface RoundStateDataServerSaved<RS: RoundState> {
             state.currentQuestionIndex,
         )
 
-        override fun toState(currentState: RoundState.Final) = RoundState.Final(
+        override fun toState(currentState: RoundState.WinningPoints) = RoundState.WinningPoints(
             desksState,
             players,
             scores,

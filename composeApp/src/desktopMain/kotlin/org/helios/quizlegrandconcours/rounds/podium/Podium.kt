@@ -27,36 +27,22 @@ import quizlegrandconcours.composeapp.generated.resources.podium
 @Preview
 fun Podium(
     //roundState: RoundState.Podium,
-    /*orderedPlayers: List<Pair<Int, PlayerInfoAPI>>,
-    scores: Map<Int, Int>,*/
     viewModel: PodiumViewModel,
     playerVoiceState: Map<Int, Boolean>
-    /*
-    players: List<PlayerInfoAPI>,
-    playersTheFloor: List<Pair<Int, PlayerInfoAPI>>,
-    playersM3: List<Pair<Int, PlayerInfoAPI>>,
-    playersFINAL: List<Pair<Int, PlayerInfoAPI>>,
-    scores: List<Int>,
-    scoresM2: List<Int>,
-    scoresTheFloor: List<TheFloorScore.Duel>,
-    scoresM3: Map<Int, Int>,
-    scoresFINAL: Map<Int, Int>,
-    playerVoiceState: List<Boolean>
-    */
 ) {
-    /*val playerFinalOrdered = playersFINAL.map { it.first }.sortedByDescending { scoresFINAL.getOrDefault(it, 0) }.take(RoundGameState.FINAL.players)
-    val playerM3Ordered = playersM3.map { it.first }.sortedByDescending { scoresM3.getOrDefault(it, 0) }.filterNot { it in playerFinalOrdered}
+    /*val playerWinningPointsOrdered = playersWinningPoints.map { it.first }.sortedByDescending { scoresWinningPoints.getOrDefault(it, 0) }.take(RoundGameState.WINNING_POINT.players)
+    val playerThemeRushOrdered = playersThemeRush.map { it.first }.sortedByDescending { scoresThemeRush.getOrDefault(it, 0) }.filterNot { it in playerWinningPointsOrdered}
 
     val playerScoresTheFloorOrdered: List<TheFloorScore.PlayerTotal> = scoresTheFloor.getSortedPlayersTotal(playersTheFloor.map { it.first })
-    val playerTheFloorOrdered = playerScoresTheFloorOrdered.map { it.id }.filterNot { it in (playerFinalOrdered + playerM3Ordered) }
+    val playerTheFloorOrdered = playerScoresTheFloorOrdered.map { it.id }.filterNot { it in (playerWinningPointsOrdered + playerThemeRushOrdered) }
 
-    val playerM1Ordered = players.indices.sortedByDescending { scores[it] }.filterNot { it in (playerFinalOrdered + playerM3Ordered + playerTheFloorOrdered) }
+    val playerQCMOrdered = players.indices.sortedByDescending { scores[it] }.filterNot { it in (playerWinningPointsOrdered + playerThemeRushOrdered + playerTheFloorOrdered) }
 
 
-    val allPlayers: List<Int> = playerFinalOrdered + playerM3Ordered + playerTheFloorOrdered + playerM1Ordered
+    val allPlayers: List<Int> = playerWinningPointsOrdered + playerThemeRushOrdered + playerTheFloorOrdered + playerQCMOrdered
 
     val getTotalScore: (Int) -> Int = { id ->
-        (scores.getOrNull(id) ?: 0) + (scoresM2.getOrNull(id) ?: 0) + (playerScoresTheFloorOrdered.singleOrNull { it.id == id }?.score ?: 0) + scoresM3.getOrDefault(id, 0) + scoresFINAL.getOrDefault(id, 0)
+        (scores.getOrNull(id) ?: 0) + (scoresM2.getOrNull(id) ?: 0) + (playerScoresTheFloorOrdered.singleOrNull { it.id == id }?.score ?: 0) + scoresThemeRush.getOrDefault(id, 0) + scoresWinningPoints.getOrDefault(id, 0)
     }*/
 
     val uiState by viewModel.state.collectAsState()

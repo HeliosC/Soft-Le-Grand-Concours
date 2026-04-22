@@ -34,10 +34,10 @@ import org.helios.quizlegrandconcours.adminactions.IDeskButtonHeightChange
 import org.helios.quizlegrandconcours.api.PlayerInfoAPI
 import org.helios.quizlegrandconcours.icons.getPupitreBuzzerSvg
 import org.helios.quizlegrandconcours.icons.getPupitreSvg
-import org.helios.quizlegrandconcours.rounds.qcm.QuizQuestionState
+import org.helios.quizlegrandconcours.rounds.qcm.QCMQuestionState
 import org.helios.quizlegrandconcours.model.round.RoundGameState
 import org.helios.quizlegrandconcours.model.TieBreakData
-import org.helios.quizlegrandconcours.rounds.final.FinalConst
+import org.helios.quizlegrandconcours.rounds.winningPoints.WinningPointsConst
 import org.helios.quizlegrandconcours.util.ColorUtil
 import org.jetbrains.compose.resources.InternalResourceApi
 import quizlegrandconcours.composeapp.generated.resources.BD_Cartoon_Shout
@@ -60,7 +60,7 @@ fun Desk(
     answer: Char?,
     onScoreChangedOnDesk: OnScoreChangeOnDesk,
     //correctAnswer: Char, //TODO: remove 'handled as DeskState
-    gameState: QuizQuestionState,
+    gameState: QCMQuestionState,
     player: PlayerInfoAPI?,
     deskState: DeskState,
     //visibleBuzzRemaining: Int = 0,
@@ -343,13 +343,13 @@ fun Desk(
 
                                         Text(
                                             modifier = Modifier.weight(0.85f).background(color = Color.Transparent), //.scale(buttonHeight / 69f),
-                                            text = (if (gameState == QuizQuestionState.PLAYER_ANSWERS_DISPLAYED || gameState == QuizQuestionState.CORRECT_ANSWER_DISPLAYED) {
+                                            text = (if (gameState == QCMQuestionState.PLAYER_ANSWERS_DISPLAYED || gameState == QCMQuestionState.CORRECT_ANSWER_DISPLAYED) {
                                                 answer ?: ""
                                             } else {
                                                 score
                                             }).toString(),
                                             color = Color.Black,
-                                            fontSize = TextUnit(45f * deskButtonHeight / 69, TextUnitType.Sp), //69 = calibration for 1080p in M1
+                                            fontSize = TextUnit(45f * deskButtonHeight / 69, TextUnitType.Sp), //69 = calibration for 1080p in QCM
                                             fontFamily = fontScore,
                                             textAlign = TextAlign.Center
                                         )
@@ -424,13 +424,13 @@ enum class DeskState(
 
     fun isLastBuzzing(state: RoundGameState) =
         this == FIRST_BUZZING ||
-                state == RoundGameState.FINAL && this == LAST_BUZZING
+                state == RoundGameState.WINNING_POINTS && this == LAST_BUZZING
 
     fun hasBuzzersRemaining(state: RoundGameState) =
         when(state) {
-            RoundGameState.FINAL -> (this == IDLE || (FinalConst.MAX_BUZZER_PER_PLAYER > 1 && this in listOf(IDLE, FIRST_BUZZING, FIRST_BUZZ_USED)))
+            RoundGameState.WINNING_POINTS -> (this == IDLE || (WinningPointsConst.MAX_BUZZER_PER_PLAYER > 1 && this in listOf(IDLE, FIRST_BUZZING, FIRST_BUZZ_USED)))
 
-            RoundGameState.Home,RoundGameState.M1, RoundGameState.THE_FLOOR, RoundGameState.MINUTE, RoundGameState.M3, RoundGameState.PODIUM -> false
+            RoundGameState.Home,RoundGameState.QCM, RoundGameState.THE_FLOOR, RoundGameState.MINUTE, RoundGameState.THEME_RUSH, RoundGameState.PODIUM -> false
         }
 
     fun hasBuzzersRemaining(state: RoundGameState, tieBreakData: TieBreakData, playerId: Int) =

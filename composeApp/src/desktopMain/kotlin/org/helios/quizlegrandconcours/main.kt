@@ -51,11 +51,11 @@ import org.helios.quizlegrandconcours.model.round.RoundsUIState
 import org.helios.quizlegrandconcours.rounds.*
 import org.helios.quizlegrandconcours.viewmodel.QCMViewModel
 import org.helios.quizlegrandconcours.util.*
-import org.helios.quizlegrandconcours.viewmodel.FinalViewModel
+import org.helios.quizlegrandconcours.viewmodel.WinningPointsViewModel
 import org.helios.quizlegrandconcours.viewmodel.GameViewModel
 import org.helios.quizlegrandconcours.viewmodel.HomeViewModel
 import org.helios.quizlegrandconcours.viewmodel.feature.IChangeQuestion
-import org.helios.quizlegrandconcours.viewmodel.M3ViewModel
+import org.helios.quizlegrandconcours.viewmodel.ThemeRushViewModel
 import org.helios.quizlegrandconcours.viewmodel.MinuteViewModel
 import org.helios.quizlegrandconcours.viewmodel.PodiumViewModel
 import org.helios.quizlegrandconcours.viewmodel.RoundViewModel
@@ -221,7 +221,7 @@ fun MainScreen(
 
             val questionsQCM = DataFileManager.loadList<QuestionQCMJsonData>(Res.readBytes("files/questions/questions-QCM$questionFileSuffix.json"))
                 .mapIndexed { index, questionJsonData ->
-                    QuestionM1Data.from(questionJsonData, index + 1)
+                    QuestionQCMData.from(questionJsonData, index + 1)
                 }
             roundsState.getVMByTag<QCMViewModel>("QCM")?.updateState {
                 copy(
@@ -244,18 +244,18 @@ fun MainScreen(
                 copy(questions = questionsMinute)
             }
 
-            val themesM3 = DataFileManager.loadList<ThemeWithQuestionsJson>(Res.readBytes("files/questions/questions-Theme$questionFileSuffix.json")).map {
+            val themesThemeRush = DataFileManager.loadList<ThemeWithQuestionsJson>(Res.readBytes("files/questions/questions-ThemeRush$questionFileSuffix.json")).map {
                 ThemeWithQuestionsData(it)
             }
-            roundsState.getVMByTag<M3ViewModel>("M3")?.updateState {
-                copy(themes = themesM3)
+            roundsState.getVMByTag<ThemeRushViewModel>("THEME_RUSH")?.updateState {
+                copy(themes = themesThemeRush)
             }
 
-            val questionsFINAL = DataFileManager.loadList<QuestionClassicJson>(Res.readBytes("files/questions/questions-Final$questionFileSuffix.json")).mapIndexed { index, question ->
+            val questionsWinningPoints = DataFileManager.loadList<QuestionClassicJson>(Res.readBytes("files/questions/questions-WinningPoints$questionFileSuffix.json")).mapIndexed { index, question ->
                 QuestionClassicData(index + 1, question)
             }
-            roundsState.getVMByTag<FinalViewModel>("FINAL")?.updateState {
-                copy(questions = questionsFINAL)
+            roundsState.getVMByTag<WinningPointsViewModel>("WINNING_POINTS")?.updateState {
+                copy(questions = questionsWinningPoints)
             }
 
             val questionsBonus = DataFileManager.loadList<QuestionClassicJson>(Res.readBytes("files/questions/questions-Bonus$questionFileSuffix.json")).mapIndexed { index, question ->
@@ -397,8 +397,8 @@ fun MainScreen(
                                     vm.initMinutePlayersAndRound(state.stopWatchTimes)
                                     vm.updateState { state.toState(this) }
                                 }
-                                is RoundStateDataServerSaved.M3 -> roundsState.getVMByTag<M3ViewModel>(roundWithTag)?.updateState { state.toState(this) }
-                                is RoundStateDataServerSaved.Final -> roundsState.getVMByTag<FinalViewModel>(roundWithTag)?.updateState { state.toState(this) }
+                                is RoundStateDataServerSaved.ThemeRush -> roundsState.getVMByTag<ThemeRushViewModel>(roundWithTag)?.updateState { state.toState(this) }
+                                is RoundStateDataServerSaved.WinningPoints -> roundsState.getVMByTag<WinningPointsViewModel>(roundWithTag)?.updateState { state.toState(this) }
                                 is RoundStateDataServerSaved.Podium -> roundsState.getVMByTag<PodiumViewModel>(roundWithTag)?.updateState { state.toState(this) }
                             }
                         }
@@ -422,8 +422,8 @@ fun MainScreen(
                 is QCMViewModel -> {}
                 is TheFloorViewModel -> { nextRound.initStopWatches(soundPlayer) }
                 is MinuteViewModel -> { nextRound.initVM(this, soundPlayer) }
-                is M3ViewModel -> { }
-                is FinalViewModel -> { nextRound.setBuzzerManager(buzzerManager) }
+                is ThemeRushViewModel -> { }
+                is WinningPointsViewModel -> { nextRound.setBuzzerManager(buzzerManager) }
                 is PodiumViewModel -> {}
             }
 
@@ -474,10 +474,10 @@ fun MainScreen(
             (roundState as? TimerManager)?.let { roundVM ->
                 coroutineScope.launch {
                     when (roundVM.timerState) {
-                        TimerStateM3.IDLE -> roundVM.startTimer(soundPlayer)
-                        TimerStateM3.START -> roundVM.pauseTimer(soundPlayer)
-                        TimerStateM3.PAUSE -> roundVM.pauseTimer(soundPlayer)
-                        TimerStateM3.END -> roundVM.startTimer(soundPlayer)
+                        TimerState.IDLE -> roundVM.startTimer(soundPlayer)
+                        TimerState.START -> roundVM.pauseTimer(soundPlayer)
+                        TimerState.PAUSE -> roundVM.pauseTimer(soundPlayer)
+                        TimerState.END -> roundVM.startTimer(soundPlayer)
                     }
                 }
             }
@@ -511,7 +511,7 @@ fun MainScreen(
                     true
                 }
 
-                //Remove point (M3)
+                //Remove point (ThemeRush)
                 Key.A -> {
                     (roundState as? IUpdatePlayerScore)?.decreasePlayerScore(points = 1)
                     true
@@ -650,11 +650,11 @@ fun displayManche(
         //TODO: Dans la manche
         when (roundState.roundData.legacyState) {
             RoundGameState.Home, RoundGameState.PODIUM -> null
-            RoundGameState.M1 -> Res.drawable.titre_manche_warmup
+            RoundGameState.QCM -> Res.drawable.titre_manche_warmup
             RoundGameState.THE_FLOOR -> Res.drawable.titre_manche_duels
             RoundGameState.MINUTE -> Res.drawable.titre_manche_repechages
-            RoundGameState.M3 -> Res.drawable.titre_manche_demifinale
-            RoundGameState.FINAL -> Res.drawable.titre_manche_finale
+            RoundGameState.THEME_RUSH -> Res.drawable.titre_manche_demifinale
+            RoundGameState.WINNING_POINTS -> Res.drawable.titre_manche_finale
         }?.let {
             Image(
                 modifier = Modifier.padding(top = 16.dp, start = 16.dp).fillMaxHeight(0.22f),

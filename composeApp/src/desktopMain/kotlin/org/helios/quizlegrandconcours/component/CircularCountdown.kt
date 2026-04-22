@@ -25,13 +25,13 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.TextUnitType
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
-import org.helios.quizlegrandconcours.model.TimerStateM3
+import org.helios.quizlegrandconcours.model.TimerState
 import quizlegrandconcours.composeapp.generated.resources.BD_Cartoon_Shout
 import quizlegrandconcours.composeapp.generated.resources.Res
 
 @Composable
 fun CircularCountdown(
-    state: TimerStateM3,
+    state: TimerState,
     totalTime: Int = 10, // Total countdown time in seconds
     ringColor: Color = Color(0xFFffd200),
     backgroundColor: Color = Color.White,
@@ -39,7 +39,7 @@ fun CircularCountdown(
     scale: Float = 1f,
     onTimerEnd: () -> Unit = {}
 ) {
-    //val startLoading = state == TimerStateM3.START
+    //val startLoading = state == TimerState.START
 
     val fontTime = FontFamily(org.jetbrains.compose.resources.Font(Res.font.BD_Cartoon_Shout))
 
@@ -47,10 +47,10 @@ fun CircularCountdown(
 
     // State to track the elapsed time
     var elapsedTime by remember { mutableStateOf(0) }
-    if (state == TimerStateM3.IDLE) {
+    if (state == TimerState.IDLE) {
         elapsedTime = 0
     }
-    if (state == TimerStateM3.END) {
+    if (state == TimerState.END) {
         elapsedTime = totalTime
     }
 
@@ -66,8 +66,8 @@ fun CircularCountdown(
     val progress by animateFloatAsState(
         //targetValue = if (isLoading && startLoading) (elapsedTime+1).toFloat() / totalTime else 0f,
         //animationSpec = tween(durationMillis = if (isLoading && startLoading) 1000 else 0, easing = LinearEasing),
-        targetValue = if (state != TimerStateM3.IDLE) (elapsedTime+1).toFloat() / totalTime else 0f,
-        animationSpec = tween(durationMillis = if (state != TimerStateM3.IDLE) 1000 else 0, easing = LinearEasing),
+        targetValue = if (state != TimerState.IDLE) (elapsedTime+1).toFloat() / totalTime else 0f,
+        animationSpec = tween(durationMillis = if (state != TimerState.IDLE) 1000 else 0, easing = LinearEasing),
         )
 
     /*if (startLoading && !isLoading) {
@@ -83,7 +83,7 @@ fun CircularCountdown(
         }
     }*/
     //if (startLoading && isLoading) {
-    if (state == TimerStateM3.START) {
+    if (state == TimerState.START) {
         // Countdown logic
         LaunchedEffect(Unit) {
             while (elapsedTime < totalTime) {
@@ -165,7 +165,7 @@ fun CircularCountdown(
 @Preview
 @Composable
 fun PreviewCircularCountdown() {
-    CircularCountdown(TimerStateM3.START)
+    CircularCountdown(TimerState.START)
 }
 
 @Composable

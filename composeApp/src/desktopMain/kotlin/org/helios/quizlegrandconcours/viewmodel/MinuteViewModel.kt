@@ -13,7 +13,7 @@ import org.helios.quizlegrandconcours.component.stopwatch.StopWatch
 import org.helios.quizlegrandconcours.model.round.Round
 import org.helios.quizlegrandconcours.model.round.RoundState
 import org.helios.quizlegrandconcours.model.RoundStateDataServerSaved
-import org.helios.quizlegrandconcours.model.TimerStateM3
+import org.helios.quizlegrandconcours.model.TimerState
 import org.helios.quizlegrandconcours.rounds.minute.MinuteConst
 import org.helios.quizlegrandconcours.util.ISoundPlayer
 import org.helios.quizlegrandconcours.util.SoundPlayer
@@ -45,7 +45,7 @@ class MinuteViewModel(
         _state.update { it.copy(desksState = update(it.desksState)) }
     }
 
-    override var timerState: TimerStateM3
+    override var timerState: TimerState
         get() = state.value.timerState
         set(value) { _state.update { it.copy(timerState = value) }}
 
@@ -77,7 +77,7 @@ class MinuteViewModel(
 
         _state.update { it.copy(
             currentPlayer = it.players.firstOrNull()?.first ?: 0,
-            timerState = TimerStateM3.IDLE
+            timerState = TimerState.IDLE
         ) }
     }
 
@@ -115,7 +115,7 @@ class MinuteViewModel(
         val nextPlayerId = playerNotEliminated[(currentPlayerIndex + 1) % playerNotEliminated.size]
 
         _state.update { state -> state.copy(
-            timerState = TimerStateM3.PAUSE,
+            timerState = TimerState.PAUSE,
             currentPlayer = nextPlayerId,
             desksState = state.desksState.toMutableMap().also { desksState ->
                 playerNotEliminated.forEach { id ->
@@ -168,7 +168,7 @@ class MinuteViewModel(
     }
 
     override suspend fun onCorrectAnswer(soundPlayer: SoundPlayer) {
-        if (state.value.timerState == TimerStateM3.START) {
+        if (state.value.timerState == TimerState.START) {
             _state.update { it.copy(
                 desksState = it.desksState.toMutableMap().also { desksState ->
                     desksState[state.value.currentPlayer] = DeskState.CORRECT_ANSWER

@@ -9,7 +9,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.sp
 import org.helios.quizlegrandconcours.component.stopwatch.StopWatch
 import org.helios.quizlegrandconcours.component.stopwatch.stopwatchPlayer
-import org.helios.quizlegrandconcours.model.TimerStateM3
+import org.helios.quizlegrandconcours.model.TimerState
 import org.helios.quizlegrandconcours.rounds.theFloor.TheFloorPlayerState
 
 @Composable
@@ -17,7 +17,7 @@ fun TheFloorPlayerDesk(
     modifier: Modifier,
     name: String,
     playerState: TheFloorPlayerState,
-    duelState: TimerStateM3,
+    duelState: TimerState,
     //onTimerEnd: () -> Unit,
     stopwatch: StopWatch
 ) {
@@ -41,28 +41,28 @@ fun TheFloorPlayerDesk(
             //timePattern = "ss",
             stopwatch = stopwatch,
             state = when (duelState) {
-                TimerStateM3.IDLE -> duelState
-                TimerStateM3.START ->
+                TimerState.IDLE -> duelState
+                TimerState.START ->
                     if (playerState in listOf(TheFloorPlayerState.ANSWERING, TheFloorPlayerState.BLOCKED))
-                        TimerStateM3.START
+                        TimerState.START
                     else
-                        TimerStateM3.PAUSE
-                TimerStateM3.PAUSE -> duelState
-                TimerStateM3.END -> duelState
+                        TimerState.PAUSE
+                TimerState.PAUSE -> duelState
+                TimerState.END -> duelState
             },
             //onTimeEnd = onTimerEnd
         )
 
         /*CircularCountdown(
             state = when (duelState) {
-                TimerStateM3.IDLE -> duelState
-                TimerStateM3.START ->
+                TimerState.IDLE -> duelState
+                TimerState.START ->
                     if (playerState in listOf(TheFloorPlayerState.ANSWERING, TheFloorPlayerState.BLOCKED))
-                        TimerStateM3.START
+                        TimerState.START
                     else
-                        TimerStateM3.PAUSE
-                TimerStateM3.PAUSE -> duelState
-                TimerStateM3.END -> duelState
+                        TimerState.PAUSE
+                TimerState.PAUSE -> duelState
+                TimerState.END -> duelState
             }
             ,
             totalTime = if (TEST_DATA) 5 else 45,

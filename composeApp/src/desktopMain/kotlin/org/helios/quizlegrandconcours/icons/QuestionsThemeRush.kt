@@ -1,22 +1,16 @@
 package org.helios.quizlegrandconcours.icons
 
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.path
 import androidx.compose.ui.unit.dp
-import org.helios.quizlegrandconcours.component.AnswerStateEnum
-import org.helios.quizlegrandconcours.rounds.qcm.QuizQuestionState
 
 @Composable
-fun getQuestionM3(): ImageVector {
+fun getQuestionThemeRush(): ImageVector {
     return ImageVector.Builder(
-        name = "QuestionsM3",
+        name = "QuestionsThemeRush",
         defaultWidth = 909.98.dp,
         defaultHeight = 174.73.dp,
         viewportWidth = 909.98f,

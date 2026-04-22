@@ -11,8 +11,8 @@ import org.helios.quizlegrandconcours.model.ITheme.Companion.changeSelectedTheme
 import org.helios.quizlegrandconcours.model.round.Round
 import org.helios.quizlegrandconcours.model.round.RoundState
 import org.helios.quizlegrandconcours.model.RoundStateDataServerSaved
-import org.helios.quizlegrandconcours.model.TimerStateM3
-import org.helios.quizlegrandconcours.rounds.m3.StateM3
+import org.helios.quizlegrandconcours.model.TimerState
+import org.helios.quizlegrandconcours.rounds.themeRush.ThemeRushState
 import org.helios.quizlegrandconcours.util.SoundPlayer
 import org.helios.quizlegrandconcours.viewmodel.feature.IChangeQuestion
 import org.helios.quizlegrandconcours.viewmodel.feature.IRoundSeeding
@@ -21,11 +21,11 @@ import org.helios.quizlegrandconcours.viewmodel.feature.IUpdatePlayerScore
 import org.helios.quizlegrandconcours.viewmodel.feature.IValidatePlayerAnswer
 import org.helios.quizlegrandconcours.viewmodel.feature.TimerManager
 
-class M3ViewModel(
-    override val roundData: Round.M3,
-    initialState: RoundState.M3 = RoundState.M3(),
+class ThemeRushViewModel(
+    override val roundData: Round.ThemeRush,
+    initialState: RoundState.ThemeRush = RoundState.ThemeRush(),
     override val initNextRound: (List<Pair<String, RoundViewModel<out Round, out RoundState>>>) -> Unit
-): RoundViewModel<Round.M3, RoundState.M3>(),
+): RoundViewModel<Round.ThemeRush, RoundState.ThemeRush>(),
     IChangeQuestion,
     TimerManager,
     IThemeRound,
@@ -34,10 +34,10 @@ class M3ViewModel(
     IUpdatePlayerScore
 {
     private val _state = MutableStateFlow(initialState)
-    override val state: StateFlow<RoundState.M3> = _state.asStateFlow()
-    override fun toSavableState() = RoundStateDataServerSaved.M3(state.value)
+    override val state: StateFlow<RoundState.ThemeRush> = _state.asStateFlow()
+    override fun toSavableState() = RoundStateDataServerSaved.ThemeRush(state.value)
 
-    override fun updateState(update: RoundState.M3.() -> RoundState.M3) {
+    override fun updateState(update: RoundState.ThemeRush.() -> RoundState.ThemeRush) {
         _state.value = update(state.value)
     }
 
@@ -56,7 +56,7 @@ class M3ViewModel(
         )}
     }
 
-    override var timerState: TimerStateM3
+    override var timerState: TimerState
         get() = state.value.timerState
         set(value) { _state.update { it.copy(timerState = value) }}
 
@@ -136,14 +136,14 @@ class M3ViewModel(
 
     fun switchState(player: Int, saveDataToServer: () -> Unit) {
         when (state.value.state) {
-            StateM3.OVERVIEW -> {
+            ThemeRushState.OVERVIEW -> {
                 _state.update { it.copy(
                     currentPlayer = player,
-                    timerState = TimerStateM3.IDLE,
-                    state = StateM3.QUESTIONS
+                    timerState = TimerState.IDLE,
+                    state = ThemeRushState.QUESTIONS
                 )}
             }
-            StateM3.QUESTIONS -> {
+            ThemeRushState.QUESTIONS -> {
                 _state.update { state -> state.copy(
                     themes = state.themes.toMutableList().also {
                         for ((i, theme) in it.withIndex()) {
@@ -155,7 +155,7 @@ class M3ViewModel(
                     desksState = state.desksState.toMutableMap().also {
                         it[state.currentPlayer] = DeskState.ALL_BUZZ_USED
                     },
-                    state = StateM3.OVERVIEW
+                    state = ThemeRushState.OVERVIEW
                 )}
 
                 saveDataToServer()

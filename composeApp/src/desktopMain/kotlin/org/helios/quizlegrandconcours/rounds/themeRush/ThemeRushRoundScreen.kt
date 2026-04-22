@@ -1,4 +1,4 @@
-package org.helios.quizlegrandconcours.rounds.m3
+package org.helios.quizlegrandconcours.rounds.themeRush
 
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloatAsState
@@ -41,13 +41,13 @@ import org.helios.quizlegrandconcours.component.OnScoreChangeOnDesk
 import org.helios.quizlegrandconcours.component.ThemeButton
 import org.helios.quizlegrandconcours.component.ThemeStatus
 import org.helios.quizlegrandconcours.component.deskModifier
-import org.helios.quizlegrandconcours.icons.getQuestionM3
+import org.helios.quizlegrandconcours.icons.getQuestionThemeRush
 import org.helios.quizlegrandconcours.model.*
 import org.helios.quizlegrandconcours.model.round.RoundGameState
-import org.helios.quizlegrandconcours.rounds.qcm.QuizQuestionState
+import org.helios.quizlegrandconcours.rounds.qcm.QCMQuestionState
 import org.helios.quizlegrandconcours.util.SoundPlayer
 import org.helios.quizlegrandconcours.util.repeatElementHorizontally
-import org.helios.quizlegrandconcours.viewmodel.M3ViewModel
+import org.helios.quizlegrandconcours.viewmodel.ThemeRushViewModel
 import org.jetbrains.compose.resources.Font
 import org.jetbrains.compose.ui.tooling.preview.Preview
 import quizlegrandconcours.composeapp.generated.resources.Raleway_Bold
@@ -56,8 +56,8 @@ import quizlegrandconcours.composeapp.generated.resources.Res
 //const val RATIO_TO_1080 = 1.33f
 @Composable
 @Preview
-fun AppM3(
-    viewModel: M3ViewModel,
+fun ThemeRushRoundScreen(
+    viewModel: ThemeRushViewModel,
     soundPlayer: SoundPlayer,
     mainWindowState: WindowState,
     tieBreakData: TieBreakData,
@@ -99,7 +99,7 @@ fun AppM3(
         Box(Modifier.fillMaxSize().background(Color.Transparent).padding(horizontal = 16.dp)) {
             val themeOffsetsX = (0 until (uiState.themes.size/2)).map {
                 val anim by animateFloatAsState(
-                    targetValue = if (uiState.state == StateM3.QUESTIONS)
+                    targetValue = if (uiState.state == ThemeRushState.QUESTIONS)
                         mainWindowState.size.width.value * (0.67f - it * 0.88f / (uiState.themes.size/2) + xOffsetByDeskNumber) //old = 0.48f - it * 0.88f / 3f
                     else
                         0f,
@@ -110,7 +110,7 @@ fun AppM3(
 
             val themeOffsetsY = (0..1).map {
                 val anim by animateFloatAsState(
-                    targetValue = if (uiState.state == StateM3.QUESTIONS)
+                    targetValue = if (uiState.state == ThemeRushState.QUESTIONS)
                         mainWindowState.size.height.value * (0.48f - it * 0.28f / 2) //old = 0.48f - it * 0.28f / 2
                     else
                         0f,
@@ -120,18 +120,18 @@ fun AppM3(
             }
 
             val themeScaleAnim by animateFloatAsState(
-                targetValue = if (uiState.state == StateM3.QUESTIONS) 0.85f * (uiState.themes.size/2/3) else 1f, //old = 1.4f
+                targetValue = if (uiState.state == ThemeRushState.QUESTIONS) 0.85f * (uiState.themes.size/2/3) else 1f, //old = 1.4f
                 animationSpec = tween(durationMillis = 1000, easing = LinearEasing)
             )
 
             val fadeAnim by animateFloatAsState(
-                targetValue = if (uiState.state == StateM3.QUESTIONS) 0f else 1f,
+                targetValue = if (uiState.state == ThemeRushState.QUESTIONS) 0f else 1f,
                 animationSpec = tween(durationMillis = 1000, easing = LinearEasing)
             )
 
             val deskOffsetsX = uiState.players.indices.map {
                 val anim by animateFloatAsState(
-                    targetValue = if (uiState.state == StateM3.QUESTIONS)
+                    targetValue = if (uiState.state == ThemeRushState.QUESTIONS)
                         mainWindowState.size.width.value * (-0.01f - it * 0.88f / uiState.players.size + xOffsetByDeskNumber) //                       old 0.13f - it * 0.88f / 5
                     else
                         0f,
@@ -142,7 +142,7 @@ fun AppM3(
 
             val deskOffsetsY = uiState.players.indices.map {
                 val anim by animateFloatAsState(
-                    targetValue = if (uiState.state == StateM3.QUESTIONS)
+                    targetValue = if (uiState.state == ThemeRushState.QUESTIONS)
                         mainWindowState.size.height.value * (-0.14f + yOffsetByDeskNumber) //old = -0.17f
                     else
                         0f,
@@ -152,7 +152,7 @@ fun AppM3(
             }
 
             val deskScaleAnim by animateFloatAsState(
-                targetValue = if (uiState.state == StateM3.QUESTIONS) 1.3f * deskWeightRatio else 1f, //old 1.6f
+                targetValue = if (uiState.state == ThemeRushState.QUESTIONS) 1.3f * deskWeightRatio else 1f, //old 1.6f
                 animationSpec = tween(durationMillis = 1000, easing = LinearEasing)
             )
 
@@ -164,7 +164,7 @@ fun AppM3(
                 scale = 1.10f //old = 0.60f
             ) {
                 coroutineScope.launch {
-                    soundPlayer.playSound(ConstM3.Sound.END_TIMER, stopAmbientSound = true) { start() }
+                    soundPlayer.playSound(ConstThemeRush.Sound.END_TIMER, stopAmbientSound = true) { start() }
                 }
             }
 
@@ -180,7 +180,7 @@ fun AppM3(
                 Box(Modifier.weight(1 - 2 * yPadding).aspectRatio(909.98f / 174.73f).border(1.dp, Color.Transparent)) {
                     Image(
                         modifier = Modifier.fillMaxSize(),
-                        imageVector = getQuestionM3(),
+                        imageVector = getQuestionThemeRush(),
                         contentDescription = null
                     )
 
@@ -199,7 +199,7 @@ fun AppM3(
                                             .weight(0.9f),
                                         color = Color.Black,
                                         text =
-                                            if (uiState.timerState == TimerStateM3.START || uiState.timerState == TimerStateM3.END) {
+                                            if (uiState.timerState == TimerState.START || uiState.timerState == TimerState.END) {
                                                 uiState.currentQuestion?.let { "${it.n}) ${it.question}" }
                                             } else {
                                                 null
@@ -299,7 +299,7 @@ fun AppM3(
                                 score = uiState.scores[id] ?: 0,
                                 answer = null,
                                 onScoreChangedOnDesk = onScoreChangeOnDesk,
-                                gameState = QuizQuestionState.SCORES,
+                                gameState = QCMQuestionState.SCORES,
                                 player = player,
                                 deskState = uiState.desksState[id] ?: DeskState.IDLE,
                                 iChangeUsername = iChangeUsername,
@@ -308,7 +308,7 @@ fun AppM3(
                                 deskHeightUpdate = deskHeightUpdate,
                                 withBuzzer = tieBreakData.isTieBreakOn && id in tieBreakData.players,
                                 isOnePlayerBuzzing = uiState.desksState.any { it.value.isBuzzing() },
-                                hasBuzzersRemaining = uiState.desksState[nDesk]?.hasBuzzersRemaining(RoundGameState.M3, tieBreakData, id) ?: true,
+                                hasBuzzersRemaining = uiState.desksState[nDesk]?.hasBuzzersRemaining(RoundGameState.THEME_RUSH, tieBreakData, id) ?: true,
                                 isSpeaking = playerVoiceState[nDesk] ?: false
                             )
                         }

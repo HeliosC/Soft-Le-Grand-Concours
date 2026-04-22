@@ -15,7 +15,7 @@ import org.helios.quizlegrandconcours.model.ITheme.Companion.changeSelectedTheme
 import org.helios.quizlegrandconcours.model.round.Round
 import org.helios.quizlegrandconcours.model.round.RoundState
 import org.helios.quizlegrandconcours.model.RoundStateDataServerSaved
-import org.helios.quizlegrandconcours.model.TimerStateM3
+import org.helios.quizlegrandconcours.model.TimerState
 import org.helios.quizlegrandconcours.rounds.theFloor.StateTheFloor
 import org.helios.quizlegrandconcours.rounds.theFloor.TheFloorConst
 import org.helios.quizlegrandconcours.rounds.theFloor.TheFloorPlayerState
@@ -54,7 +54,7 @@ class TheFloorViewModel(
         _state.update { it.copy(desksState = update(it.desksState)) }
     }
 
-    override var timerState: TimerStateM3
+    override var timerState: TimerState
         get() = state.value.timerState
         set(value) { _state.update { it.copy(timerState = value) }}
 
@@ -127,7 +127,7 @@ class TheFloorViewModel(
             )
         )}
 
-        timerState = TimerStateM3.END
+        timerState = TimerState.END
 
         viewModelScope.launch {
             soundPlayer.playSound(
@@ -262,7 +262,7 @@ class TheFloorViewModel(
         )}
 
         Timer().schedule(timerTask {
-            if (timerState == TimerStateM3.END) return@timerTask
+            if (timerState == TimerState.END) return@timerTask
 
             setTheFloorNextQuestion {
                 _state.update { state -> state.copy(
@@ -291,7 +291,7 @@ class TheFloorViewModel(
         )}
 
         Timer().schedule(timerTask {
-            if (timerState == TimerStateM3.END) return@timerTask
+            if (timerState == TimerState.END) return@timerTask
 
             setTheFloorNextQuestion {
                 _state.update { state -> state.copy(
@@ -313,7 +313,7 @@ class TheFloorViewModel(
 
             //Si plus d'images dispo
             if (themes[index].n >= themes[index].questions.size) {
-                timerState = TimerStateM3.END
+                timerState = TimerState.END
 
                 _state.update { it.copy(
                     themes = themes,

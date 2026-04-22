@@ -14,16 +14,16 @@ import org.helios.quizlegrandconcours.viewmodel.PodiumViewModel
 import org.helios.quizlegrandconcours.viewmodel.QCMViewModel
 import org.helios.quizlegrandconcours.viewmodel.RoundViewModel
 import org.helios.quizlegrandconcours.model.round.RoundsUIState
-import org.helios.quizlegrandconcours.rounds.m3.AppM3
+import org.helios.quizlegrandconcours.rounds.themeRush.ThemeRushRoundScreen
 import org.helios.quizlegrandconcours.rounds.minute.AppMinute
-import org.helios.quizlegrandconcours.rounds.final.AppFINAL
+import org.helios.quizlegrandconcours.rounds.winningPoints.WinningPointsRoundScreen
 import org.helios.quizlegrandconcours.rounds.home.Home
 import org.helios.quizlegrandconcours.rounds.podium.Podium
 import org.helios.quizlegrandconcours.rounds.qcm.App
 import org.helios.quizlegrandconcours.rounds.theFloor.AppTheFloor
 import org.helios.quizlegrandconcours.util.SoundPlayer
-import org.helios.quizlegrandconcours.viewmodel.FinalViewModel
-import org.helios.quizlegrandconcours.viewmodel.M3ViewModel
+import org.helios.quizlegrandconcours.viewmodel.WinningPointsViewModel
+import org.helios.quizlegrandconcours.viewmodel.ThemeRushViewModel
 import org.helios.quizlegrandconcours.viewmodel.MinuteViewModel
 import org.helios.quizlegrandconcours.viewmodel.TheFloorViewModel
 
@@ -95,7 +95,7 @@ fun RoundScreen(
             iChangeUsername = iChangeUsername
         )
 
-        is M3ViewModel -> AppM3(
+        is ThemeRushViewModel -> ThemeRushRoundScreen(
             viewModel = roundVM,
             soundPlayer = soundPlayer,
             mainWindowState = mainWindowState,
@@ -107,7 +107,7 @@ fun RoundScreen(
             iChangeUsername = iChangeUsername
         )
 
-        is FinalViewModel -> AppFINAL(
+        is WinningPointsViewModel -> WinningPointsRoundScreen(
             viewModel = roundVM,
             playerVoiceState = gameState.playerVoiceState,
             deskButtonHeight = deskButtonHeight,

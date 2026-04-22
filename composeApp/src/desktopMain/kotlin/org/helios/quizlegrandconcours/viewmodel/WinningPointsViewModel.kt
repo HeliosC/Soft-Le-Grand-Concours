@@ -10,28 +10,28 @@ import org.helios.quizlegrandconcours.component.DeskState
 import org.helios.quizlegrandconcours.model.round.Round
 import org.helios.quizlegrandconcours.model.round.RoundState
 import org.helios.quizlegrandconcours.model.RoundStateDataServerSaved
-import org.helios.quizlegrandconcours.rounds.final.FinalConst
+import org.helios.quizlegrandconcours.rounds.winningPoints.WinningPointsConst
 import org.helios.quizlegrandconcours.util.SoundPlayer
 import org.helios.quizlegrandconcours.viewmodel.feature.IChangeQuestion
 import org.helios.quizlegrandconcours.viewmodel.feature.IUpdatePlayerScore
 import org.helios.quizlegrandconcours.viewmodel.feature.IValidatePlayerAnswer
 import kotlin.collections.set
 
-class FinalViewModel(
-    override val roundData: Round.Final,
-    initialState: RoundState.Final = RoundState.Final(),
+class WinningPointsViewModel(
+    override val roundData: Round.WinningPoints,
+    initialState: RoundState.WinningPoints = RoundState.WinningPoints(),
     override val initNextRound: (List<Pair<String, RoundViewModel<out Round, out RoundState>>>) -> Unit
-): RoundViewModel<Round.Final, RoundState.Final>(),
+): RoundViewModel<Round.WinningPoints, RoundState.WinningPoints>(),
     IChangeQuestion,
     IValidatePlayerAnswer,
     IUpdatePlayerScore,
     IBuzzerRound
 {
     private val _state = MutableStateFlow(initialState)
-    override val state: StateFlow<RoundState.Final> = _state.asStateFlow()
-    override fun toSavableState() = RoundStateDataServerSaved.Final(state.value)
+    override val state: StateFlow<RoundState.WinningPoints> = _state.asStateFlow()
+    override fun toSavableState() = RoundStateDataServerSaved.WinningPoints(state.value)
 
-    override fun updateState(update: RoundState.Final.() -> RoundState.Final) {
+    override fun updateState(update: RoundState.WinningPoints.() -> RoundState.WinningPoints) {
         _state.value = update(state.value)
     }
 
@@ -75,7 +75,7 @@ class FinalViewModel(
                 .subList(0, buzzerManager.state.value.playerBuzzerCurrentPosition + 1)
                 .count { id -> id == buzzerId }
 
-            increasePlayerScore(buzzerId, if (buzzNumber < FinalConst.MAX_BUZZER_PER_PLAYER) 2 else 1)
+            increasePlayerScore(buzzerId, if (buzzNumber < WinningPointsConst.MAX_BUZZER_PER_PLAYER) 2 else 1)
 
             buzzerManager.clearBuzzers()
         }
@@ -93,7 +93,7 @@ class FinalViewModel(
     override fun onNextBuzzer() {
         val buzzerManager = buzzerManager ?: return
 
-        if (buzzerManager.state.value.playerBuzzerOrder.count { it == buzzerManager.playerBuzzerCurrentID } < FinalConst.MAX_BUZZER_PER_PLAYER) {
+        if (buzzerManager.state.value.playerBuzzerOrder.count { it == buzzerManager.playerBuzzerCurrentID } < WinningPointsConst.MAX_BUZZER_PER_PLAYER) {
             buzzerManager.clearCurrentBuzzer()
         }
     }
@@ -101,7 +101,7 @@ class FinalViewModel(
     override fun selectCurrentBuzzingPlayer(id: Int, buzzNumber: Int) {
         _state.update { state -> state.copy(
             desksState = state.desksState.toMutableMap().also {
-                it[id] = if (buzzNumber < FinalConst.MAX_BUZZER_PER_PLAYER) {
+                it[id] = if (buzzNumber < WinningPointsConst.MAX_BUZZER_PER_PLAYER) {
                     DeskState.FIRST_BUZZING
                 } else {
                     DeskState.LAST_BUZZING
@@ -114,7 +114,7 @@ class FinalViewModel(
         _state.update { state -> state.copy(
             desksState = state.desksState.toMutableMap().also { desksState ->
                 previousBuzzesPlayerId.forEach { id ->
-                    desksState[id] = if (previousBuzzesPlayerId.count { it == id } < FinalConst.MAX_BUZZER_PER_PLAYER) {
+                    desksState[id] = if (previousBuzzesPlayerId.count { it == id } < WinningPointsConst.MAX_BUZZER_PER_PLAYER) {
                         DeskState.FIRST_BUZZ_USED
                     } else {
                         DeskState.ALL_BUZZ_USED

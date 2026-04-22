@@ -13,7 +13,7 @@ import org.helios.quizlegrandconcours.api.QuestionResponseAPI
 import org.helios.quizlegrandconcours.api.ResultCall
 import org.helios.quizlegrandconcours.api.toResource
 import org.helios.quizlegrandconcours.component.DeskState
-import org.helios.quizlegrandconcours.rounds.qcm.QuizQuestionState
+import org.helios.quizlegrandconcours.rounds.qcm.QCMQuestionState
 import org.helios.quizlegrandconcours.model.round.Round
 import org.helios.quizlegrandconcours.model.round.RoundGameState
 import org.helios.quizlegrandconcours.model.round.RoundState
@@ -55,9 +55,9 @@ class QCMViewModel(
     }
 
     override fun increasePlayerScore(id: Int, points: Int) {
-        if (state.value.questionState != QuizQuestionState.SCORES || state.value.isPreviousQuestionDisplayed) return
+        if (state.value.questionState != QCMQuestionState.SCORES || state.value.isPreviousQuestionDisplayed) return
 
-        if (roundData.legacyState == RoundGameState.M1) {
+        if (roundData.legacyState == RoundGameState.QCM) {
             _state.update { it.copy(
                 scores = it.scores.toMutableMap().also { scores ->
                     scores[id] = (scores[id] ?: 0) + points
@@ -67,7 +67,7 @@ class QCMViewModel(
     }
 
     override fun decreasePlayerScore(id: Int, points: Int) {
-        if (roundData.legacyState == RoundGameState.M1) {
+        if (roundData.legacyState == RoundGameState.QCM) {
             _state.update { it ->
                 it.copy(
                     scores = it.scores.toMutableMap().also { scores ->
@@ -78,31 +78,31 @@ class QCMViewModel(
         }
     }
 
-    fun displayNextM1Question() {
+    fun displayNextQuestion() {
         if ((state.value.currentQuestionIndex + 1) in state.value.questions.indices
-            && state.value.questionState == QuizQuestionState.SCORES
+            && state.value.questionState == QCMQuestionState.SCORES
             && state.value.currentQuestionIndex <= state.value.questions.lastIndex
             && !state.value.isPreviousQuestionDisplayed
         ) {
             _state.update { it.copy(
                 currentQuestionIndex = it.currentQuestionIndex + 1,
-                questionState = QuizQuestionState.QUESTION_DISPLAYED
+                questionState = QCMQuestionState.QUESTION_DISPLAYED
             ) }
         }
     }
 
-    fun displayM1Question() {
-        if (state.value.currentQuestionIndex in state.value.questions.indices && state.value.questionState == QuizQuestionState.PLAYER_ANSWERS_DISPLAYED || state.value.questionState == QuizQuestionState.SCORES) {
+    fun displayQuestion() {
+        if (state.value.currentQuestionIndex in state.value.questions.indices && state.value.questionState == QCMQuestionState.PLAYER_ANSWERS_DISPLAYED || state.value.questionState == QCMQuestionState.SCORES) {
             _state.update { it.copy(
                 isPreviousQuestionDisplayed = !it.isPreviousQuestionDisplayed
             ) }
         }
     }
 
-    suspend fun sendM1QuestionToDiscordAndStartCountdown(apiClient: HttpClient, soundPlayer: SoundPlayer) {
-        if (state.value.questionState == QuizQuestionState.QUESTION_DISPLAYED) {
+    suspend fun sendQuestionToDiscordAndStartCountdown(apiClient: HttpClient, soundPlayer: SoundPlayer) {
+        if (state.value.questionState == QCMQuestionState.QUESTION_DISPLAYED) {
             _state.update {
-                it.copy(questionState = QuizQuestionState.QUESTION_CD)
+                it.copy(questionState = QCMQuestionState.QUESTION_CD)
             }
 
             soundPlayer.playAmbientSound(
@@ -124,7 +124,7 @@ class QCMViewModel(
                 is ResultCall.Error -> {
                     println("GET ANSWERS FAILED: " + response.exception)
                     _state.update {
-                        it.copy(questionState = QuizQuestionState.QUESTION_DISPLAYED)
+                        it.copy(questionState = QCMQuestionState.QUESTION_DISPLAYED)
                     }
                 }
                 is ResultCall.Success -> {
@@ -132,7 +132,7 @@ class QCMViewModel(
                     _state.update {
                         it.copy(
                             answers = response.data.answers.mapIndexed { id, player -> id to player }.toMap(),
-                            questionState = QuizQuestionState.ANSWER_CD_END
+                            questionState = QCMQuestionState.ANSWER_CD_END
                         )
                     }
                 }
@@ -141,18 +141,18 @@ class QCMViewModel(
     }
 
     fun displayAnswers() {
-        if (state.value.questionState == QuizQuestionState.CORRECT_ANSWER_DISPLAYED) {
+        if (state.value.questionState == QCMQuestionState.CORRECT_ANSWER_DISPLAYED) {
             _state.update {
-                it.copy(questionState = QuizQuestionState.PLAYER_ANSWERS_DISPLAYED)
+                it.copy(questionState = QCMQuestionState.PLAYER_ANSWERS_DISPLAYED)
             }
         }
     }
 
     fun onAnswerRevealed(answer: Char) {
-        if (state.value.questionState == QuizQuestionState.ANSWER_CD_END || state.value.questionState == QuizQuestionState.CORRECT_ANSWER_DISPLAYED) {
+        if (state.value.questionState == QCMQuestionState.ANSWER_CD_END || state.value.questionState == QCMQuestionState.CORRECT_ANSWER_DISPLAYED) {
             _state.update {
                 it.copy(
-                    questionState = QuizQuestionState.CORRECT_ANSWER_DISPLAYED,
+                    questionState = QCMQuestionState.CORRECT_ANSWER_DISPLAYED,
                     correctAnswer = answer
                 )
             }
@@ -172,8 +172,8 @@ class QCMViewModel(
         }
     }
 
-    fun closeM1Question(saveDataToServer: () -> Unit) {
-        if (state.value.questionState == QuizQuestionState.PLAYER_ANSWERS_DISPLAYED && !state.value.isPreviousQuestionDisplayed) {
+    fun closeQCMQuestion(saveDataToServer: () -> Unit) {
+        if (state.value.questionState == QCMQuestionState.PLAYER_ANSWERS_DISPLAYED && !state.value.isPreviousQuestionDisplayed) {
             val scores = state.value.scores.toMutableMap()
             state.value.answers.forEach { (id, answer) ->
                 if (answer == state.value.correctAnswer) {
@@ -187,7 +187,7 @@ class QCMViewModel(
             }
 
             _state.update { it.copy(
-                questionState = QuizQuestionState.SCORES,
+                questionState = QCMQuestionState.SCORES,
                 scores = scores,
                 desksState = desksState,
                 answers = mutableMapOf()

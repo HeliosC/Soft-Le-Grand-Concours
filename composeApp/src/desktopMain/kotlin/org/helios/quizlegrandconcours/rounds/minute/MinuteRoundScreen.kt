@@ -20,9 +20,9 @@ import org.helios.quizlegrandconcours.component.DeskState
 import org.helios.quizlegrandconcours.component.OnScoreChangeOnDesk
 import org.helios.quizlegrandconcours.component.deskModifier
 import org.helios.quizlegrandconcours.component.stopwatch.stopwatchPlayer
-import org.helios.quizlegrandconcours.rounds.qcm.QuizQuestionState
+import org.helios.quizlegrandconcours.rounds.qcm.QCMQuestionState
 import org.helios.quizlegrandconcours.model.round.RoundGameState
-import org.helios.quizlegrandconcours.model.TimerStateM3
+import org.helios.quizlegrandconcours.model.TimerState
 import org.helios.quizlegrandconcours.util.ListUtil.splitIndexed
 import org.helios.quizlegrandconcours.util.repeatElementHorizontally
 import org.helios.quizlegrandconcours.util.verticalGrid3Layers
@@ -59,7 +59,7 @@ fun AppMinute(
                                 override fun onScoreIncrease(id: Int) {}
                                 override fun onScoreDecrease(id: Int) {}
                             },
-                            gameState = QuizQuestionState.SCORES,
+                            gameState = QCMQuestionState.SCORES,
                             player = player,
                             deskState = uiState.desksState[id] ?: DeskState.IDLE, //Playing / Waiting / eliminated
                             iChangeUsername = iChangeUsername,
@@ -70,7 +70,7 @@ fun AppMinute(
                         ) {
                             viewModel.stopWatches[id]?.let {
                                 stopwatchPlayer(
-                                    state = if (id == uiState.currentPlayer) uiState.timerState else TimerStateM3.PAUSE,
+                                    state = if (id == uiState.currentPlayer) uiState.timerState else TimerState.PAUSE,
                                     stopwatch = it
                                 ) {
                                     val (seconds, fraction) = it.formattedTime.split(":")

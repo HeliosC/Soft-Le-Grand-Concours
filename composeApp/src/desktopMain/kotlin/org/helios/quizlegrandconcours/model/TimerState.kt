@@ -1,6 +1,6 @@
 package org.helios.quizlegrandconcours.model
 
-enum class TimerStateM3 {
+enum class TimerState {
     IDLE,
     START,
     PAUSE,

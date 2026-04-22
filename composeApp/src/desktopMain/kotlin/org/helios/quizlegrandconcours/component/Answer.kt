@@ -9,8 +9,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.Button
 import androidx.compose.material.ButtonDefaults
 import androidx.compose.material.Text
-import androidx.compose.material.ripple.LocalRippleTheme
-import androidx.compose.material.ripple.RippleAlpha
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -22,26 +20,26 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.TextUnitType
 import androidx.compose.ui.unit.dp
-import org.helios.quizlegrandconcours.model.QuestionM1Data
-import org.helios.quizlegrandconcours.rounds.qcm.QuizQuestionState
+import org.helios.quizlegrandconcours.model.QuestionQCMData
+import org.helios.quizlegrandconcours.rounds.qcm.QCMQuestionState
 import quizlegrandconcours.composeapp.generated.resources.Raleway_Bold
 import quizlegrandconcours.composeapp.generated.resources.Res
 
 @Composable
 fun Answer2(
     modifier: Modifier,
-    question: QuestionM1Data,
+    question: QuestionQCMData,
     answer: AnswerEnum,
     idPosition: AnswerIdPositionEnum,
     correctAnswer: Char?,
-    state: QuizQuestionState,
+    state: QCMQuestionState,
     onAnswerRevealed: (Char) -> Unit
 ) {
     val fontAnswer = FontFamily(org.jetbrains.compose.resources.Font(Res.font.Raleway_Bold))
 
     val answerTextColor by animateColorAsState(
-        if (state == QuizQuestionState.CORRECT_ANSWER_DISPLAYED || state == QuizQuestionState.PLAYER_ANSWERS_DISPLAYED || state == QuizQuestionState.SCORES) Color.White else Color.Black,
-        animationSpec = tween(if (state != QuizQuestionState.QUESTION_DISPLAYED) 500 else 0, easing = LinearEasing),
+        if (state == QCMQuestionState.CORRECT_ANSWER_DISPLAYED || state == QCMQuestionState.PLAYER_ANSWERS_DISPLAYED || state == QCMQuestionState.SCORES) Color.White else Color.Black,
+        animationSpec = tween(if (state != QCMQuestionState.QUESTION_DISPLAYED) 500 else 0, easing = LinearEasing),
         label = "colorAnswer"
     )
 
@@ -76,14 +74,14 @@ fun Answer2(
 @Composable
 fun Answer(
     modifier: Modifier,
-    question: QuestionM1Data,
+    question: QuestionQCMData,
     answer: AnswerEnum,
     idPosition: AnswerIdPositionEnum,
     correctAnswer: Char,
-    state: QuizQuestionState,
+    state: QCMQuestionState,
     onAnswerRevealed: (Char) -> Unit
 ) {
-    val answerState = if (state != QuizQuestionState.PLAYER_ANSWERS_DISPLAYED)
+    val answerState = if (state != QCMQuestionState.PLAYER_ANSWERS_DISPLAYED)
         AnswerStateEnum.IDLE
     else {
         if(correctAnswer == answer.answer)
@@ -150,7 +148,7 @@ fun AnswerId2(answer: AnswerEnum, answerTextStyle: TextStyle) {
     )
 }
 
-enum class AnswerEnum(val answer: Char, val getAnswerFromData: (QuestionM1Data) -> String) {
+enum class AnswerEnum(val answer: Char, val getAnswerFromData: (QuestionQCMData) -> String) {
     A('A', { it.a }),
     B('B', { it.b }),
     C('C', { it.c }),

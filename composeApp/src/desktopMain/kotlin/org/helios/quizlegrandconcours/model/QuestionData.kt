@@ -16,7 +16,7 @@ interface IQuestionData {
 }
 
 @Serializable
-data class QuestionM1Data(
+data class QuestionQCMData(
     override val n: Int,
     override val question: String,
     val a: String,
@@ -24,15 +24,15 @@ data class QuestionM1Data(
     val c: String,
     val d: String,
     val url: String? = null,
-    val imageType: QuestionImageType,
+    val imageType: QuestionQCMImageType,
     override val info: String?,
     override val answer: String
 ): IQuestionData {
     companion object {
-        fun from(data: QuestionQCMJsonData, nQuestion: Int): QuestionM1Data {
+        fun from(data: QuestionQCMJsonData, nQuestion: Int): QuestionQCMData {
             val shuffledAnswers = data.answers.shuffled()
 
-            return QuestionM1Data(
+            return QuestionQCMData(
                 nQuestion,
                 data.question,
                 shuffledAnswers[0],
@@ -40,7 +40,7 @@ data class QuestionM1Data(
                 shuffledAnswers[2],
                 shuffledAnswers[3],
                 data.url,
-                data.imageType ?: QuestionImageType.NONE,
+                data.imageType ?: QuestionQCMImageType.NONE,
                 data.info,
                 data.answer
             )

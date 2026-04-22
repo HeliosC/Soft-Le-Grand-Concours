@@ -1,6 +1,6 @@
 package org.helios.quizlegrandconcours.rounds.qcm
 
-enum class QuizQuestionState {
+enum class QCMQuestionState {
     SCORES,
     QUESTION_DISPLAYED,
     QUESTION_CD,

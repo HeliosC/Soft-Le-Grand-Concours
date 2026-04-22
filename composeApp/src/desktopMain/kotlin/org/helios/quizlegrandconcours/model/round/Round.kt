@@ -23,7 +23,7 @@ sealed interface Round {
         override val players: Int,
         override val qualified: Int,
     ): Round {
-        override val legacyState: RoundGameState = RoundGameState.M1
+        override val legacyState: RoundGameState = RoundGameState.QCM
     }
 
     data class TheFloor(
@@ -42,20 +42,20 @@ sealed interface Round {
         override val legacyState: RoundGameState = RoundGameState.MINUTE
     }
 
-    data class M3(
-        override val title: String = "M3",
+    data class ThemeRush(
+        override val title: String = "THEME_RUSH",
         override val players: Int,
         override val qualified: Int,
     ): Round {
-        override val legacyState: RoundGameState = RoundGameState.M3
+        override val legacyState: RoundGameState = RoundGameState.THEME_RUSH
     }
 
-    data class Final(
-        override val title: String = "FINAL",
+    data class WinningPoints(
+        override val title: String = "WINNING POINTS",
         override val players: Int,
         override val qualified: Int,
     ): Round {
-        override val legacyState: RoundGameState = RoundGameState.FINAL
+        override val legacyState: RoundGameState = RoundGameState.WINNING_POINTS
     }
 
     object Podium : Round {

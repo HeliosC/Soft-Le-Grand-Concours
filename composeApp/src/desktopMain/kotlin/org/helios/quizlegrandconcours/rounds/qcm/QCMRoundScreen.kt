@@ -73,7 +73,7 @@ fun App(
     val uiState by viewModel.state.collectAsState()
 
     var isTransitioning by remember { mutableStateOf(false) }
-    isTransitioning = uiState.questionState != QuizQuestionState.SCORES && uiState.questionState != QuizQuestionState.PLAYER_ANSWERS_DISPLAYED || uiState.isPreviousQuestionDisplayed
+    isTransitioning = uiState.questionState != QCMQuestionState.SCORES && uiState.questionState != QCMQuestionState.PLAYER_ANSWERS_DISPLAYED || uiState.isPreviousQuestionDisplayed
 
     val onScoreChangeOnDesk = object : OnScoreChangeOnDesk {
         override fun onScoreDecrease(id: Int) {
@@ -114,7 +114,7 @@ fun App(
                 /*Image(
                     modifier = Modifier.fillMaxSize(),
                     painter = org.jetbrains.compose.resources.painterResource(
-                        if (roundState == RoundGameState.M1) {
+                        if (roundState == RoundGameState.QCM) {
                             Res.drawable.Manche1full
                         } else {
                             Res.drawable.titre_manche_2
@@ -126,7 +126,7 @@ fun App(
                 Column(Modifier.background(Color.Transparent).padding(16.dp).fillMaxSize()) {
 
                     Box(Modifier.weight(1f).fillMaxSize().background(Color.Transparent)) {
-                        /*if (roundState == RoundGameState.M1) {
+                        /*if (roundState == RoundGameState.QCM) {
                         Image(
                             modifier = Modifier.fillMaxSize().padding(top = 25.dp),
                             painter = org.jetbrains.compose.resources.painterResource(Res.drawable.titre),
@@ -183,9 +183,9 @@ fun App(
                             }
                         }
 
-                        uiState.players.splitIndexed(*RoundGameState.M1.playerRows).forEachIndexed { rowIndex, playersRow ->
+                        uiState.players.splitIndexed(*RoundGameState.QCM.playerRows).forEachIndexed { rowIndex, playersRow ->
                             verticalGrid3Layers(rowIndex) {
-                                repeatElementHorizontally(playersRow.size, RoundGameState.M1.playerRows.max()) { indexInRow ->
+                                repeatElementHorizontally(playersRow.size, RoundGameState.QCM.playerRows.max()) { indexInRow ->
                                     getDesk(playersRow[indexInRow].index)
                                 }
                             }
@@ -317,46 +317,46 @@ fun App(
 
                 /** If horizontal image */
                 val verticalOffset = when (currentQuestion.imageType) {
-                    QuestionImageType.HORIZONTAL -> 0.07f
-                    QuestionImageType.VERTICAL,
-                    QuestionImageType.NONE -> 0f
+                    QuestionQCMImageType.HORIZONTAL -> 0.07f
+                    QuestionQCMImageType.VERTICAL,
+                    QuestionQCMImageType.NONE -> 0f
                 }
 
                 /** If vertical image */
                 val horizontalOffset = when (currentQuestion.imageType) {
-                    QuestionImageType.VERTICAL -> 0.16f
-                    QuestionImageType.HORIZONTAL,
-                    QuestionImageType.NONE -> 0f
+                    QuestionQCMImageType.VERTICAL -> 0.16f
+                    QuestionQCMImageType.HORIZONTAL,
+                    QuestionQCMImageType.NONE -> 0f
                 }
 
                 //CD
                 Column {
                     Row(Modifier.weight(0.40f + verticalOffset)) {
                         when (currentQuestion.imageType) {
-                            QuestionImageType.NONE -> null
-                            QuestionImageType.VERTICAL -> 0.19f + horizontalOffset
-                            QuestionImageType.HORIZONTAL -> 0.70f
+                            QuestionQCMImageType.NONE -> null
+                            QuestionQCMImageType.VERTICAL -> 0.19f + horizontalOffset
+                            QuestionQCMImageType.HORIZONTAL -> 0.70f
                         }?.let {
                             Box(Modifier.weight(it))
                         }
 
                         Box(Modifier.weight(
                             when (currentQuestion.imageType) {
-                                QuestionImageType.NONE -> 1f
-                                QuestionImageType.VERTICAL -> 0.62f
-                                QuestionImageType.HORIZONTAL -> 0.3f
+                                QuestionQCMImageType.NONE -> 1f
+                                QuestionQCMImageType.VERTICAL -> 0.62f
+                                QuestionQCMImageType.HORIZONTAL -> 0.3f
                             }
                         ).fillMaxSize().border(1.dp, Color.Transparent)) {
                             CircularCountdown(
                                 when (uiState.questionState) {
-                                    QuizQuestionState.QUESTION_CD -> TimerStateM3.START
+                                    QCMQuestionState.QUESTION_CD -> TimerState.START
 
-                                    QuizQuestionState.ANSWER_CD_END,
-                                    QuizQuestionState.PLAYER_ANSWERS_DISPLAYED,
-                                    QuizQuestionState.CORRECT_ANSWER_DISPLAYED,
-                                    QuizQuestionState.SCORES-> TimerStateM3.END
+                                    QCMQuestionState.ANSWER_CD_END,
+                                    QCMQuestionState.PLAYER_ANSWERS_DISPLAYED,
+                                    QCMQuestionState.CORRECT_ANSWER_DISPLAYED,
+                                    QCMQuestionState.SCORES-> TimerState.END
 
-                                    QuizQuestionState.QUESTION_DISPLAYED -> TimerStateM3.IDLE
+                                    QCMQuestionState.QUESTION_DISPLAYED -> TimerState.IDLE
                                 },
                                 10
                                 //state.value == QuizQuestionState.QUESTION_CD || state.value == QuizQuestionState.ANSWER_CD_END || state.value == QuizQuestionState.PLAYER_ANSWERS_DISPLAYED || state.value == QuizQuestionState.CORRECT_ANSWER_DISPLAYED
@@ -364,9 +364,9 @@ fun App(
                         }
 
                         when (currentQuestion.imageType) {
-                            QuestionImageType.NONE -> null
-                            QuestionImageType.VERTICAL -> 0.19f - horizontalOffset
-                            QuestionImageType.HORIZONTAL -> null
+                            QuestionQCMImageType.NONE -> null
+                            QuestionQCMImageType.VERTICAL -> 0.19f - horizontalOffset
+                            QuestionQCMImageType.HORIZONTAL -> null
                         }?.let {
                             Box(Modifier.weight(it))
                         }
@@ -388,7 +388,7 @@ fun App(
                 Row(Modifier.fillMaxSize().padding(16.dp)) {
                     //Image vertical
                     Box(Modifier.weight(0.19f + horizontalOffset).fillMaxSize().border(1.dp, Color.Transparent)) {
-                        if (currentQuestion.imageType == QuestionImageType.VERTICAL) {
+                        if (currentQuestion.imageType == QuestionQCMImageType.VERTICAL) {
                             imageComponent.invoke(Modifier.fillMaxSize().wrapContentHeight(Alignment.CenterVertically).align(Alignment.Center).padding(64.dp).border(1.dp, Color.Transparent))
                         }
                     }
@@ -399,7 +399,7 @@ fun App(
 
                             //Image horizontal
                             Box(Modifier.weight(0.8f).fillMaxSize().border(1.dp, Color.Transparent)) {
-                                if (currentQuestion.imageType == QuestionImageType.HORIZONTAL) {
+                                if (currentQuestion.imageType == QuestionQCMImageType.HORIZONTAL) {
                                     imageComponent.invoke(Modifier.fillMaxSize().wrapContentWidth(Alignment.CenterHorizontally).align(Alignment.Center).border(1.dp, Color.Transparent))
                                 }
                             }
@@ -412,9 +412,9 @@ fun App(
                                 modifier = Modifier.fillMaxSize(),
                                 imageVector = getQuestion(
                                     uiState.correctAnswer.takeIf {
-                                        uiState.questionState == QuizQuestionState.CORRECT_ANSWER_DISPLAYED
-                                                || uiState.questionState == QuizQuestionState.PLAYER_ANSWERS_DISPLAYED
-                                                || uiState.questionState == QuizQuestionState.SCORES
+                                        uiState.questionState == QCMQuestionState.CORRECT_ANSWER_DISPLAYED
+                                                || uiState.questionState == QCMQuestionState.PLAYER_ANSWERS_DISPLAYED
+                                                || uiState.questionState == QCMQuestionState.SCORES
                                     },
                                     uiState.questionState
                                 ),
@@ -526,14 +526,14 @@ fun App(
                     Box(Modifier.weight(0.40f).border(1.dp, Color.Transparent)) {
                         CircularCountdown(
                             when (state.value) {
-                                QuizQuestionState.QUESTION_CD -> TimerStateM3.START
+                                QuizQuestionState.QUESTION_CD -> TimerState.START
 
                                 QuizQuestionState.ANSWER_CD_END,
                                 QuizQuestionState.PLAYER_ANSWERS_DISPLAYED,
                                 QuizQuestionState.CORRECT_ANSWER_DISPLAYED,
-                                QuizQuestionState.SCORES-> TimerStateM3.END
+                                QuizQuestionState.SCORES-> TimerState.END
 
-                                QuizQuestionState.QUESTION_DISPLAYED -> TimerStateM3.IDLE
+                                QuizQuestionState.QUESTION_DISPLAYED -> TimerState.IDLE
                             }
                             //state.value == QuizQuestionState.QUESTION_CD || state.value == QuizQuestionState.ANSWER_CD_END || state.value == QuizQuestionState.PLAYER_ANSWERS_DISPLAYED || state.value == QuizQuestionState.CORRECT_ANSWER_DISPLAYED
                         )

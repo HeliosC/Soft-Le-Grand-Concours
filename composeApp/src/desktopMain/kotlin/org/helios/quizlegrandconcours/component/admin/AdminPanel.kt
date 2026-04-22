@@ -33,14 +33,14 @@ import org.helios.quizlegrandconcours.model.round.Round
 import org.helios.quizlegrandconcours.model.round.RoundGameState
 import org.helios.quizlegrandconcours.model.round.RoundState
 import org.helios.quizlegrandconcours.model.round.RoundsUIState
-import org.helios.quizlegrandconcours.rounds.qcm.QuizQuestionState
+import org.helios.quizlegrandconcours.rounds.qcm.QCMQuestionState
 import org.helios.quizlegrandconcours.rounds.theFloor.TheFloorScore.getPlayerScores
 import org.helios.quizlegrandconcours.rounds.theFloor.TheFloorScore.getPlayerTotal
 import org.helios.quizlegrandconcours.util.GlobalConst
 import org.helios.quizlegrandconcours.util.SoundPlayer
-import org.helios.quizlegrandconcours.viewmodel.FinalViewModel
+import org.helios.quizlegrandconcours.viewmodel.WinningPointsViewModel
 import org.helios.quizlegrandconcours.viewmodel.GameViewModel
-import org.helios.quizlegrandconcours.viewmodel.M3ViewModel
+import org.helios.quizlegrandconcours.viewmodel.ThemeRushViewModel
 import org.helios.quizlegrandconcours.viewmodel.MinuteViewModel
 import org.helios.quizlegrandconcours.viewmodel.feature.IRoundSeeding
 import org.helios.quizlegrandconcours.viewmodel.feature.IUpdatePlayerScore
@@ -87,7 +87,7 @@ fun AdminPanel(
     } else {
         when (val uiState = uiState) {
             is RoundState.Home, is RoundState.Podium -> null
-            is RoundState.QCM -> if (uiState.questionState == QuizQuestionState.SCORES) {
+            is RoundState.QCM -> if (uiState.questionState == QCMQuestionState.SCORES) {
                 uiState.questions.getOrNull(uiState.currentQuestionIndex + 1)
             } else {
                 uiState.currentQuestion
@@ -95,8 +95,8 @@ fun AdminPanel(
 
             is RoundState.TheFloor -> uiState.currentQuestion
             is RoundState.Minute -> uiState.currentQuestion
-            is RoundState.M3 -> uiState.currentQuestion
-            is RoundState.Final -> uiState.currentQuestion
+            is RoundState.ThemeRush -> uiState.currentQuestion
+            is RoundState.WinningPoints -> uiState.currentQuestion
         }
     }
 
@@ -130,19 +130,19 @@ fun AdminPanel(
                     modifier = adminButtonStyle.weight(1f),
                     onClick = {
                         when ((roundVM as? QCMViewModel)?.state?.value?.questionState) {
-                            QuizQuestionState.SCORES,
-                            QuizQuestionState.PLAYER_ANSWERS_DISPLAYED,
-                            QuizQuestionState.QUESTION_DISPLAYED,
+                            QCMQuestionState.SCORES,
+                            QCMQuestionState.PLAYER_ANSWERS_DISPLAYED,
+                            QCMQuestionState.QUESTION_DISPLAYED,
                             null -> {
-                                if (roundVM is TimerManager && (roundVM as TimerManager).timerState == TimerStateM3.START) {
+                                if (roundVM is TimerManager && (roundVM as TimerManager).timerState == TimerState.START) {
                                     return@SmallButton
                                 }
                                 iAdminPanel.changeRound(roundTag)
                             }
 
-                            QuizQuestionState.QUESTION_CD,
-                            QuizQuestionState.ANSWER_CD_END,
-                            QuizQuestionState.CORRECT_ANSWER_DISPLAYED -> {}
+                            QCMQuestionState.QUESTION_CD,
+                            QCMQuestionState.ANSWER_CD_END,
+                            QCMQuestionState.CORRECT_ANSWER_DISPLAYED -> {}
                         }
                     },
                     colors = ButtonDefaults.buttonColors(
@@ -268,25 +268,25 @@ fun AdminPanel(
         }
 
         (roundVM as? QCMViewModel)?.withState { qcmVM, state ->
-            val currentQuestion = currentQuestion as? QuestionM1Data ?: return@withState
+            val currentQuestion = currentQuestion as? QuestionQCMData ?: return@withState
 
             Row {
                 SmallButton(
                     modifier = adminButtonStyle.weight(1f),
-                    onClick = qcmVM::displayNextM1Question,
+                    onClick = qcmVM::displayNextQuestion,
                     colors = ButtonDefaults.buttonColors(
-                        backgroundColor = if (state.questionState == QuizQuestionState.SCORES && !state.isPreviousQuestionDisplayed) Color.Green else Color.Blue,
+                        backgroundColor = if (state.questionState == QCMQuestionState.SCORES && !state.isPreviousQuestionDisplayed) Color.Green else Color.Blue,
                         contentColor = Color.White
                     )
                 ) {
-                    Text("Next (${currentQuestion?.let {(it.n) + (state.questionState != QuizQuestionState.SCORES).toInt()} ?: "-"})")
+                    Text("Next (${currentQuestion?.let {(it.n) + (state.questionState != QCMQuestionState.SCORES).toInt()} ?: "-"})")
                 }
 
                 SmallButton(
                     modifier = adminButtonStyle.weight(1f),
-                    onClick = { coroutineScope.launch { qcmVM.sendM1QuestionToDiscordAndStartCountdown(apiClient, soundPlayer) } },
+                    onClick = { coroutineScope.launch { qcmVM.sendQuestionToDiscordAndStartCountdown(apiClient, soundPlayer) } },
                     colors = ButtonDefaults.buttonColors(
-                        backgroundColor = if (state.questionState == QuizQuestionState.QUESTION_DISPLAYED) Color.Green else Color.Blue,
+                        backgroundColor = if (state.questionState == QCMQuestionState.QUESTION_DISPLAYED) Color.Green else Color.Blue,
                         contentColor = Color.White
                     )
                 ) {
@@ -297,7 +297,7 @@ fun AdminPanel(
                     modifier = adminButtonStyle.weight(1f),
                     onClick = qcmVM::displayAnswers,
                     colors = ButtonDefaults.buttonColors(
-                        backgroundColor = if (state.questionState == QuizQuestionState.CORRECT_ANSWER_DISPLAYED) Color.Green else Color.Blue,
+                        backgroundColor = if (state.questionState == QCMQuestionState.CORRECT_ANSWER_DISPLAYED) Color.Green else Color.Blue,
                         contentColor = Color.White
                     )
                 ) {
@@ -306,9 +306,9 @@ fun AdminPanel(
 
                 SmallButton(
                     modifier = adminButtonStyle.weight(1f),
-                    onClick = { qcmVM.closeM1Question(iAdminPanel::saveDataToServer) },
+                    onClick = { qcmVM.closeQCMQuestion(iAdminPanel::saveDataToServer) },
                     colors = ButtonDefaults.buttonColors(
-                        backgroundColor = if (state.questionState == QuizQuestionState.PLAYER_ANSWERS_DISPLAYED && !state.isPreviousQuestionDisplayed) Color.Green else Color.Blue,
+                        backgroundColor = if (state.questionState == QCMQuestionState.PLAYER_ANSWERS_DISPLAYED && !state.isPreviousQuestionDisplayed) Color.Green else Color.Blue,
                         contentColor = Color.White
                     )
                 ) {
@@ -317,13 +317,13 @@ fun AdminPanel(
 
                 SmallButton(
                     modifier = adminButtonStyle.weight(1f),
-                    onClick = qcmVM::displayM1Question,
+                    onClick = qcmVM::displayQuestion,
                     colors = ButtonDefaults.buttonColors(
-                        backgroundColor = if (state.questionState == QuizQuestionState.SCORES || state.questionState == QuizQuestionState.PLAYER_ANSWERS_DISPLAYED || qcmVM.state.value.isPreviousQuestionDisplayed) Color.Green else Color.Blue,
+                        backgroundColor = if (state.questionState == QCMQuestionState.SCORES || state.questionState == QCMQuestionState.PLAYER_ANSWERS_DISPLAYED || qcmVM.state.value.isPreviousQuestionDisplayed) Color.Green else Color.Blue,
                         contentColor = Color.White
                     )
                 ) {
-                    Text("Display (${currentQuestion?.let {(it.n) - (state.questionState == QuizQuestionState.SCORES).toInt()} ?: "-"})")
+                    Text("Display (${currentQuestion?.let {(it.n) - (state.questionState == QCMQuestionState.SCORES).toInt()} ?: "-"})")
                 }
             }
 
@@ -332,7 +332,7 @@ fun AdminPanel(
                     SmallButton(
                         modifier = adminButtonStyle.weight(1f),
                         onClick = { qcmVM.onAnswerRevealed(answer.answer) },
-                        border = BorderStroke(5.dp, if (state.questionState == QuizQuestionState.ANSWER_CD_END || state.questionState == QuizQuestionState.CORRECT_ANSWER_DISPLAYED) Color.Green else Color.Blue),
+                        border = BorderStroke(5.dp, if (state.questionState == QCMQuestionState.ANSWER_CD_END || state.questionState == QCMQuestionState.CORRECT_ANSWER_DISPLAYED) Color.Green else Color.Blue),
                         colors = ButtonDefaults.buttonColors(
                             backgroundColor = Color.Blue,
                             contentColor = Color.White
@@ -451,7 +451,7 @@ fun AdminPanel(
         }
 
         //Buzzers
-        if (gameState.tieBreakData.isTieBreakOn || roundVM.roundData.legacyState == RoundGameState.FINAL) {
+        if (gameState.tieBreakData.isTieBreakOn || roundVM.roundData.legacyState == RoundGameState.WINNING_POINTS) {
             Column(Modifier.padding(4.dp).border(width = 2.dp, color = Color.Gray).padding(4.dp)) {
                 Row {
                     Text(
@@ -529,11 +529,11 @@ fun AdminPanel(
                         )
                     }
                     AdminPlayerTableCell(weight2) {
-                        (roundVM as? FinalViewModel)?.withState { finalVM, state ->
+                        (roundVM as? WinningPointsViewModel)?.withState { winningPointsVM, state ->
                             SmallButton(
                                 modifier = adminButtonStyle.weight(1f).border(5.dp, if (state.desksState[id] == DeskState.FIRST_BUZZING) Color.Green else Color.Transparent),
                                 onClick = {
-                                    finalVM.increasePlayerScore(id, 2)
+                                    winningPointsVM.increasePlayerScore(id, 2)
                                 }
                             ) {
                                 Text("+2")
@@ -561,11 +561,11 @@ fun AdminPanel(
                         }
 
 
-                        (roundVM as? FinalViewModel)?.withState { finalVM, state ->
+                        (roundVM as? WinningPointsViewModel)?.withState { winningPointsVM, state ->
                             SmallButton(
                                 modifier = adminButtonStyle.weight(1f),
                                 onClick = {
-                                    finalVM.decreasePlayerScore(id, 2)
+                                    winningPointsVM.decreasePlayerScore(id, 2)
                                 }
                             ) {
                                 Text("-2")
@@ -589,11 +589,11 @@ fun AdminPanel(
                             }
                         }
 
-                        (roundVM as? M3ViewModel)?.withState { m3VM, state ->
+                        (roundVM as? ThemeRushViewModel)?.withState { themeRushVM, state ->
                             SmallButton(
                                 modifier = adminButtonStyle.weight(1f),
                                 onClick = {
-                                    m3VM.switchState(id, iAdminPanel::saveDataToServer)
+                                    themeRushVM.switchState(id, iAdminPanel::saveDataToServer)
                                 }
                             ) {
                                 Text("GO")
@@ -606,7 +606,7 @@ fun AdminPanel(
                                     modifier = adminCheckboxStyle.fillMaxHeight().align(Alignment.CenterVertically).weight(1f),
                                     checked = state.desksState[id] == DeskState.ALL_BUZZ_USED,
                                     onCheckedChange = { _ ->
-                                        m3VM.playerPlayed(id)
+                                        themeRushVM.playerPlayed(id)
                                     }
                                 )
                             }
