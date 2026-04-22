@@ -5,18 +5,45 @@ import org.helios.quizlegrandconcours.api.PlayerInfoAPI
 import org.helios.quizlegrandconcours.component.DeskState
 import org.helios.quizlegrandconcours.component.ThemeStatus
 import org.helios.quizlegrandconcours.component.stopwatch.StopWatch
+import org.helios.quizlegrandconcours.model.RoundStateDataServerSaved.Home
 import org.helios.quizlegrandconcours.model.round.RoundState
 import org.helios.quizlegrandconcours.rounds.themeRush.ThemeRushState
 import org.helios.quizlegrandconcours.rounds.qcm.QCMQuestionState
 import org.helios.quizlegrandconcours.rounds.theFloor.StateTheFloor
 import org.helios.quizlegrandconcours.rounds.theFloor.TheFloorPlayerStates
 import org.helios.quizlegrandconcours.rounds.theFloor.TheFloorScore
+import org.helios.quizlegrandconcours.viewmodel.GameViewModel
 
 @Serializable
 data class DataServerSaved(
-    //TODO GAME STATE
+    val game: GameStateDataServerSaved,
     val rounds: List<Pair<String, RoundStateDataServerSaved<*>>>
 )
+
+@Serializable
+data class GameStateDataServerSaved(
+    val playersData: HashMap<Int, PlayerInfoAPI>,
+    val playerVoiceState: HashMap<Int, Boolean>,
+    val questionsBonus: List<QuestionClassicData>,
+    val tieBreakData: TieBreakData,
+    var displayedInfoImage: String?
+) {
+    constructor(state: GameViewModel.GameUIState): this(
+        HashMap(state.playersData),
+        HashMap(state.playerVoiceState),
+        state.questionsBonus,
+        state.tieBreakData,
+        state.displayedInfoImage
+    )
+
+    fun toState() = GameViewModel.GameUIState(
+        playersData,
+        playerVoiceState,
+        questionsBonus,
+        tieBreakData,
+        displayedInfoImage
+    )
+}
 
 @Serializable
 sealed interface RoundStateDataServerSaved<RS: RoundState> {

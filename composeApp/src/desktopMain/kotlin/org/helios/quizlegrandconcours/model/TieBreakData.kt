@@ -1,7 +1,9 @@
 package org.helios.quizlegrandconcours.model
 
+import kotlinx.serialization.Serializable
 import org.helios.quizlegrandconcours.model.round.RoundGameState
 
+@Serializable
 data class TieBreakData(
     val isTieBreakOn: Boolean = false,
     val players: Set<Int> = setOf(),

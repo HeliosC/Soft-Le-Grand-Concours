@@ -6,8 +6,10 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import org.helios.quizlegrandconcours.api.PlayerInfoAPI
+import org.helios.quizlegrandconcours.model.GameStateDataServerSaved
 import org.helios.quizlegrandconcours.model.QuestionClassicData
 import org.helios.quizlegrandconcours.model.QuestionClassicJson
+import org.helios.quizlegrandconcours.model.RoundStateDataServerSaved
 import org.helios.quizlegrandconcours.model.TieBreakData
 import org.helios.quizlegrandconcours.util.DataFileManager
 import quizlegrandconcours.composeapp.generated.resources.Res
@@ -86,6 +88,11 @@ class GameViewModel: ViewModel() {
         _uiState.update { it.copy(
             questionsBonus = questionsBonus
         ) }
+    }
+
+    fun toSavableState() = GameStateDataServerSaved(uiState.value)
+    fun setSavedState(state: GameStateDataServerSaved) {
+        _uiState.value = state.toState()
     }
 
     data class GameUIState(

@@ -20,8 +20,6 @@ sealed interface RoundState {
     val desksState: Map<Int, DeskState>
     val players: List<Int>
 
-    //TODO SAVE / RETRIEVE SERVER
-
     data class Home(
         override val desksState: Map<Int, DeskState> = emptyMap(),
         override val players: List<Int> = emptyList()

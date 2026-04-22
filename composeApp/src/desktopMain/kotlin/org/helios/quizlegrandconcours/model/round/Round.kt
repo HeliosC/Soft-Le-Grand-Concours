@@ -16,8 +16,6 @@ sealed interface Round {
     val players: Int
     val qualified: Int
 
-    //TODO: LOAD QUESTIONS
-
     object Home: Round {
         override val legacyState: RoundGameState = RoundGameState.Home
 

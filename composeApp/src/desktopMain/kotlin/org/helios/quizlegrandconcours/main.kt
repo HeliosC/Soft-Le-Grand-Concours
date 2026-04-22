@@ -317,7 +317,7 @@ fun MainScreen(
                         contentType(ContentType.Application.Json)
                         setBody(
                             DataServerSaved(
-                                //roundsState.roundsVM.map { it.first to it.second.state.value.toSerializable() }
+                                gameViewModel.toSavableState(),
                                 roundsState.roundsVM.map { it.first to it.second.toSavableState() }
                             )
                         )
@@ -354,8 +354,11 @@ fun MainScreen(
 
                     is ResultCall.Success -> {
                         println("DATA RETRIEVED")
+                        val data = response.data
 
-                        response.data.rounds.map { (roundWithTag, state) ->
+                        gameViewModel.setSavedState(data.game)
+
+                        data.rounds.map { (roundWithTag, state) ->
                             when (state) {
                                 is RoundStateDataServerSaved.Home -> roundsState.getVMByTag<HomeViewModel>(roundWithTag)?.updateState { state.toState(this) }
                                 is RoundStateDataServerSaved.QCM -> roundsState.getVMByTag<QCMViewModel>(roundWithTag)?.updateState { state.toState(this) }
