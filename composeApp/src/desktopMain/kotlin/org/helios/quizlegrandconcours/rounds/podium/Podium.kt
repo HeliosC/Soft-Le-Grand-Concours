@@ -16,6 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import org.helios.quizlegrandconcours.api.PlayerInfoAPI
 import org.helios.quizlegrandconcours.component.PodiumPlayer
 import org.helios.quizlegrandconcours.viewmodel.PodiumViewModel
 import org.jetbrains.compose.resources.painterResource
@@ -28,6 +29,7 @@ import quizlegrandconcours.composeapp.generated.resources.podium
 fun Podium(
     //roundState: RoundState.Podium,
     viewModel: PodiumViewModel,
+    playersData: Map<Int, PlayerInfoAPI>,
     playerVoiceState: Map<Int, Boolean>
 ) {
     /*val playerWinningPointsOrdered = playersWinningPoints.map { it.first }.sortedByDescending { scoresWinningPoints.getOrDefault(it, 0) }.take(RoundGameState.WINNING_POINT.players)
@@ -60,9 +62,9 @@ fun Podium(
             uiState.players.getOrNull(0)?.let {
                 PodiumPlayer(
                     Modifier.align(Alignment.Center).offset(x = 5.dp, y = (-170).dp),
-                    it.second,
-                    uiState.scores.getOrDefault(it.first, 0),
-                    playerVoiceState.getOrDefault(it.first, false)
+                    playersData[it] ?: return@let,
+                    uiState.scores.getOrDefault(it, 0),
+                    playerVoiceState.getOrDefault(it, false)
                 )
             }
 
@@ -70,9 +72,9 @@ fun Podium(
             uiState.players.getOrNull(1)?.let {
                 PodiumPlayer(
                     Modifier.align(Alignment.Center).offset(x = (-315).dp, y = (-130).dp),
-                    it.second,
-                    uiState.scores.getOrDefault(it.first, 0),
-                    playerVoiceState.getOrDefault(it.first, false)
+                    playersData[it] ?: return@let,
+                    uiState.scores.getOrDefault(it, 0),
+                    playerVoiceState.getOrDefault(it, false)
                 )
             }
 
@@ -80,9 +82,9 @@ fun Podium(
             uiState.players.getOrNull(2)?.let {
                 PodiumPlayer(
                     Modifier.align(Alignment.Center).offset(x = 315.dp, y = (-100).dp),
-                    it.second,
-                    uiState.scores.getOrDefault(it.first, 0),
-                    playerVoiceState.getOrDefault(it.first, false)
+                    playersData[it] ?: return@let,
+                    uiState.scores.getOrDefault(it, 0),
+                    playerVoiceState.getOrDefault(it, false)
                 )
             }
 
@@ -90,9 +92,9 @@ fun Podium(
             uiState.players.getOrNull(3)?.let {
                 PodiumPlayer(
                     Modifier.align(Alignment.Center).offset(x = (-695).dp, y = (-65).dp),
-                    it.second,
-                    uiState.scores.getOrDefault(it.first, 0),
-                    playerVoiceState.getOrDefault(it.first, false)
+                    playersData[it] ?: return@let,
+                    uiState.scores.getOrDefault(it, 0),
+                    playerVoiceState.getOrDefault(it, false)
                 )
             }
 
@@ -100,21 +102,21 @@ fun Podium(
             uiState.players.getOrNull(4)?.let {
                 PodiumPlayer(
                     Modifier.align(Alignment.Center).offset(x = 695.dp, y = (-65).dp),
-                    it.second,
-                    uiState.scores.getOrDefault(it.first, 0),
-                    playerVoiceState.getOrDefault(it.first, false)
+                    playersData[it] ?: return@let,
+                    uiState.scores.getOrDefault(it, 0),
+                    playerVoiceState.getOrDefault(it, false)
                 )
             }
 
             if (uiState.players.size > 5) {
                 Row(Modifier.align(Alignment.BottomCenter).padding(horizontal = 32.dp).padding(bottom = 32.dp).border(1.dp, Color.Transparent)) {
-                    for (player in uiState.players.subList(5, uiState.players.size)) {
+                    for (id in uiState.players.subList(5, uiState.players.size)) {
                         //if (player <= orderedPlayers.lastIndex) { //because score is filled with 0 if players != max players (20)
                             PodiumPlayer(
                                 Modifier.weight(1f).scale(0.8f),
-                                player.second,
-                                uiState.scores.getOrDefault(player.first, 0),
-                                playerVoiceState.getOrDefault(player.first, false)
+                                playersData[id] ?: continue,
+                                uiState.scores.getOrDefault(id, 0),
+                                playerVoiceState.getOrDefault(id, false)
                             )
                         //}
                     }

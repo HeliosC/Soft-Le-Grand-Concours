@@ -34,6 +34,7 @@ import kotlinx.coroutines.launch
 import org.helios.quizlegrandconcours.adminactions.IChangeUserName
 import org.helios.quizlegrandconcours.adminactions.IDeskButtonHeightChange
 import org.helios.quizlegrandconcours.TEST_DATA
+import org.helios.quizlegrandconcours.api.PlayerInfoAPI
 import org.helios.quizlegrandconcours.component.CircularCountdown
 import org.helios.quizlegrandconcours.component.Desk
 import org.helios.quizlegrandconcours.component.DeskState
@@ -58,6 +59,7 @@ import quizlegrandconcours.composeapp.generated.resources.Res
 @Preview
 fun ThemeRushRoundScreen(
     viewModel: ThemeRushViewModel,
+    playersData: Map<Int, PlayerInfoAPI>,
     soundPlayer: SoundPlayer,
     mainWindowState: WindowState,
     tieBreakData: TieBreakData,
@@ -279,7 +281,7 @@ fun ThemeRushRoundScreen(
                 Row(Modifier.weight(baseDeskRowWeight - deskWeightOffset).fillMaxSize().zIndex(0f)) {
                     val getDesk: @Composable RowScope.(nDesk: Int) -> Unit = { nDesk ->
                         if (nDesk <= uiState.players.lastIndex) {
-                            val (id, player) = uiState.players[nDesk]
+                            val id = uiState.players[nDesk]
                             val offset = if (id == uiState.currentPlayer) {
                                 DpOffset(
                                     deskOffsetsX[nDesk].dp,
@@ -300,7 +302,7 @@ fun ThemeRushRoundScreen(
                                 answer = null,
                                 onScoreChangedOnDesk = onScoreChangeOnDesk,
                                 gameState = QCMQuestionState.SCORES,
-                                player = player,
+                                player = playersData[id],
                                 deskState = uiState.desksState[id] ?: DeskState.IDLE,
                                 iChangeUsername = iChangeUsername,
                                 deskButtonHeight = deskButtonHeight,

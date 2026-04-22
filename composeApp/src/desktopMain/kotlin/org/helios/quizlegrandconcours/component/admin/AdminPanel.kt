@@ -79,8 +79,8 @@ fun AdminPanel(
 
     val uiState by roundVM.state.collectAsState()
     val gameState by gameViewModel.uiState.collectAsState()
+    val playersData by derivedStateOf { gameState.playersData }
     val buzzersState by buzzerManager.state.collectAsState()
-
 
     val currentQuestion: IQuestionData? = if (gameState.tieBreakData.isTieBreakOn) {
         gameState.questionsBonus.getOrNull(gameState.tieBreakData.currentQuestion)
@@ -347,7 +347,6 @@ fun AdminPanel(
         }
 
         val roundPlayersList = uiState.players
-        val roundPlayersMap = roundPlayersList.toMap()
 
         val playersNotEliminated = roundPlayersList.filterIndexed { id, _ ->
             uiState.desksState[id] != DeskState.ELIMINATED
@@ -492,7 +491,7 @@ fun AdminPanel(
                             Row(
                                 Modifier.border(2.dp, if (buzzersState.playerBuzzerOrder.getOrNull(buzzersState.playerBuzzerCurrentPosition) == id) Color.Green else Color.Transparent)
                             ) {
-                                Text(roundPlayersMap[id]?.nickname ?: "")
+                                Text(playersData[id]?.nickname ?: "")
                             }
                         }
                     }
@@ -512,11 +511,11 @@ fun AdminPanel(
                 playersNotEliminated
             }
 
-            itemsIndexed(playersToShow) { index, (id, player) ->
+            itemsIndexed(playersToShow) { index, id ->
                 Row(Modifier.background(if (index % 2 == 1) Color.White else Color.LightGray)) {
                     AdminPlayerTableCell(weight1, modifier = Modifier.wrapContentHeight()) {
                         Text(
-                            text = player.nickname
+                            text = playersData[id]?.nickname
                                     + ((uiState as? RoundState.QCM)?.answers[id]?.let { " ($it)" } ?: ""),
                             maxLines = 1,
                             modifier = Modifier.weight(weight1).fillMaxHeight().align(Alignment.CenterVertically),
@@ -670,7 +669,7 @@ fun AdminPanel(
                                         Text(
                                             modifier = Modifier.fillMaxHeight().align(Alignment.CenterVertically).weight(1f),
                                             textAlign = TextAlign.Start,
-                                            text = state.players.toMap()[playerScore.opponent]?.nickname +
+                                            text = playersData[playerScore.opponent]?.nickname +
                                                     "\n" + "theme " + (playerScore.theme + 1) +
                                                     "\n" + playerScore.timeDiff.roundDecimalPlaces(2).toString() + " p" + (playerScore.asPlayer + 1)
                                         )

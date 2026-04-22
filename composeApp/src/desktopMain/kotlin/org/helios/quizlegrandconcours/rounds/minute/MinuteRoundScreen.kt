@@ -15,6 +15,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.helios.quizlegrandconcours.adminactions.IChangeUserName
 import org.helios.quizlegrandconcours.adminactions.IDeskButtonHeightChange
+import org.helios.quizlegrandconcours.api.PlayerInfoAPI
 import org.helios.quizlegrandconcours.component.Desk
 import org.helios.quizlegrandconcours.component.DeskState
 import org.helios.quizlegrandconcours.component.OnScoreChangeOnDesk
@@ -31,8 +32,9 @@ import org.jetbrains.compose.ui.tooling.preview.Preview
 
 @Composable
 @Preview
-fun AppMinute(
+fun MinuteRoundScreen(
     viewModel: MinuteViewModel,
+    playersData: Map<Int, PlayerInfoAPI>,
     playerVoiceState: Map<Int, Boolean>,
     deskButtonHeight: Int,
     deskButtonHeightChange: IDeskButtonHeightChange,
@@ -48,7 +50,7 @@ fun AppMinute(
             Box(Modifier.weight(4f).fillMaxSize().background(Color.Transparent)) {
                 val getDesk: @Composable RowScope.(nDesk: Int) -> Unit = { nDesk ->
                     if (nDesk <= uiState.players.lastIndex) {
-                        val (id, player) = uiState.players[nDesk]
+                        val id = uiState.players[nDesk]
 
                         Desk(
                             modifier = deskModifier.weight(1f).wrapContentHeight(),
@@ -60,7 +62,7 @@ fun AppMinute(
                                 override fun onScoreDecrease(id: Int) {}
                             },
                             gameState = QCMQuestionState.SCORES,
-                            player = player,
+                            player = playersData[id],
                             deskState = uiState.desksState[id] ?: DeskState.IDLE, //Playing / Waiting / eliminated
                             iChangeUsername = iChangeUsername,
                             deskButtonHeight = deskButtonHeight,

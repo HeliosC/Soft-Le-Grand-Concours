@@ -29,6 +29,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.helios.quizlegrandconcours.adminactions.IChangeUserName
 import org.helios.quizlegrandconcours.adminactions.IDeskButtonHeightChange
+import org.helios.quizlegrandconcours.api.PlayerInfoAPI
 import org.helios.quizlegrandconcours.component.*
 import org.helios.quizlegrandconcours.component.stopwatch.StopWatch
 import org.helios.quizlegrandconcours.component.stopwatch.stopwatchPlayer
@@ -54,8 +55,9 @@ import kotlin.collections.get
 
 @Composable
 @Preview
-fun AppTheFloor(
+fun TheFloorRoundScreen(
     viewModel: TheFloorViewModel,
+    playersData: Map<Int, PlayerInfoAPI>,
     playerVoiceState: Map<Int, Boolean>,
     deskButtonHeight: Int,
     deskButtonHeightChange: IDeskButtonHeightChange,
@@ -81,7 +83,7 @@ fun AppTheFloor(
 
     val getDesk: @Composable (nDesk: Int, modifier: Modifier) -> Unit = { nDesk, modifier ->
         if (nDesk <= uiState.players.lastIndex) {
-            val (id, player) = uiState.players[nDesk]
+            val id = uiState.players[nDesk]
 
             Desk(
                 modifier = modifier.wrapContentHeight(),
@@ -93,7 +95,7 @@ fun AppTheFloor(
                     override fun onScoreDecrease(id: Int) {}
                 },
                 gameState = QCMQuestionState.SCORES,
-                player = player,
+                player = playersData[id],
                 deskState = uiState.desksState[id] ?: DeskState.IDLE,
                 iChangeUsername = iChangeUsername,
                 deskButtonHeight = deskButtonHeight,
@@ -164,7 +166,7 @@ fun AppTheFloor(
                                 theme.players.getOrNull(0)?.let { player1 ->
                                     Text(
                                         modifier = Modifier.modifierPlayers().align(Alignment.BottomStart),
-                                        text = uiState.players.toMap()[player1]?.nickname ?: "",
+                                        text = playersData[player1]?.nickname ?: "",
                                         style = stylePlayers
                                     )
                                 }
@@ -172,7 +174,7 @@ fun AppTheFloor(
                                 theme.players.getOrNull(1)?.let { player2 ->
                                     Text(
                                         modifier = Modifier.modifierPlayers().align(Alignment.BottomEnd),
-                                        text = uiState.players.toMap()[player2]?.nickname ?: "",
+                                        text = playersData[player2]?.nickname ?: "",
                                         style = stylePlayers
                                     )
                                 }
@@ -229,14 +231,14 @@ fun AppTheFloor(
                 Column(Modifier.fillMaxSize()) {
                     Row(Modifier.weight(975.01f + 75.96f).fillMaxWidth()) {
                         Box(Modifier.weight(296.3f).fillMaxSize().border(color = Color.Transparent, width = 1.dp)) {
-                            uiState.players.indexOfFirst { it.first == uiState.playerStates.player1 }.takeIf { it != -1 }
+                            uiState.players.indexOfFirst { it == uiState.playerStates.player1 }.takeIf { it != -1 }
                                 ?.let { getDesk(it, Modifier.fillMaxHeight(0.29f * (975.01f + 75.96f)/1080).align(Alignment.BottomCenter)) }
                         }
 
                         Spacer(Modifier.weight(1920 - 2 * 296.3f))
 
                         Box(Modifier.weight(296.3f).fillMaxSize().border(color = Color.Transparent, width = 1.dp)){
-                            uiState.players.indexOfFirst { it.first == uiState.playerStates.player2 }.takeIf { it != -1 }
+                            uiState.players.indexOfFirst { it == uiState.playerStates.player2 }.takeIf { it != -1 }
                                 ?.let { getDesk(it, Modifier.fillMaxHeight(0.29f * (975.01f + 75.96f)/1080).align(Alignment.BottomCenter)) }
                         }
                     }
@@ -353,7 +355,7 @@ fun AppTheFloor(
                             Box(Modifier.weight(236f).fillMaxHeight(54.4f/75.96f).border(color = Color.Transparent, width = 1.dp)) {
                                 Text(
                                     modifier = Modifier.fillMaxWidth().align(Alignment.Center),
-                                    text = uiState.players.toMap()[uiState.playerStates.player1]?.nickname ?: "",
+                                    text = playersData[uiState.playerStates.player1]?.nickname ?: "",
                                     color = playerTextColor(uiState.playerStates.player1state),
                                     style = textStyle,
                                     fontSize = 30.sp
@@ -374,7 +376,7 @@ fun AppTheFloor(
                             Box(Modifier.weight(236f).fillMaxHeight(54.4f/75.96f).border(color = Color.Transparent, width = 1.dp)) {
                                 Text(
                                     modifier = Modifier.fillMaxWidth().align(Alignment.Center),
-                                    text = uiState.players.toMap()[uiState.playerStates.player2]?.nickname ?: "",
+                                    text = playersData[uiState.playerStates.player2]?.nickname ?: "",
                                     color = playerTextColor(uiState.playerStates.player2state),
                                     style = textStyle,
                                     fontSize = 30.sp

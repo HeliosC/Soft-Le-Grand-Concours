@@ -41,12 +41,6 @@ class GameViewModel: ViewModel() {
         )}
     }
 
-    fun setBonusQuestions(questions: List<QuestionClassicData>) {
-        _uiState.update { it.copy(
-            questionsBonus = questions
-        )}
-    }
-
     fun setDisplayImage(url: String) {
         _uiState.update { it.copy(
             displayedInfoImage = if (url == uiState.value.displayedInfoImage) {

@@ -18,18 +18,18 @@ import org.helios.quizlegrandconcours.rounds.theFloor.TheFloorScore.getSortedPla
 
 sealed interface RoundState {
     val desksState: Map<Int, DeskState>
-    val players: List<Pair<Int, PlayerInfoAPI>>
+    val players: List<Int>
 
     //TODO SAVE / RETRIEVE SERVER
 
     data class Home(
         override val desksState: Map<Int, DeskState> = emptyMap(),
-        override val players: List<Pair<Int, PlayerInfoAPI>> = emptyList()
+        override val players: List<Int> = emptyList()
     ): RoundState
 
     data class QCM(
         override val desksState: Map<Int, DeskState> = emptyMap(),
-        override val players: List<Pair<Int, PlayerInfoAPI>> = emptyList(),
+        override val players: List<Int> = emptyList(),
         val scores: Map<Int, Int> = emptyMap(),
         val seeding: Map<Int, Int> = emptyMap(),
         val answers: Map<Int, Char?> = emptyMap(),
@@ -46,7 +46,7 @@ sealed interface RoundState {
 
     data class TheFloor(
         override val desksState: Map<Int, DeskState> = emptyMap(),
-        override val players: List<Pair<Int, PlayerInfoAPI>> = emptyList(),
+        override val players: List<Int> = emptyList(),
         val scores: List<TheFloorScore.Duel> = emptyList(),
         val playerStates: TheFloorPlayerStates = TheFloorPlayerStates(),
         val themes: List<ThemeTheFloor> = listOf(),
@@ -58,12 +58,12 @@ sealed interface RoundState {
             get() = themes.singleOrNull { it.status == ThemeStatus.SELECTED }?.currentQuestion
 
         val playerScores: List<TheFloorScore.PlayerTotal>
-            get() = scores.getSortedPlayersTotal(players.map { it.first })
+            get() = scores.getSortedPlayersTotal(players)
     }
 
     data class Minute(
         override val desksState: Map<Int, DeskState> = emptyMap(),
-        override val players: List<Pair<Int, PlayerInfoAPI>> = emptyList(),
+        override val players: List<Int> = emptyList(),
         val currentPlayer: Int = 0,
         val questions: List<QuestionClassicData> = emptyList(),
         val currentQuestionIndex: Int = 0,
@@ -75,7 +75,7 @@ sealed interface RoundState {
 
     data class ThemeRush(
         override val desksState: Map<Int, DeskState> = emptyMap(),
-        override val players: List<Pair<Int, PlayerInfoAPI>> = emptyList(),
+        override val players: List<Int> = emptyList(),
         val currentPlayer: Int = 0,
         val state: ThemeRushState = ThemeRushState.OVERVIEW,
         val scores: Map<Int, Int> = emptyMap(),
@@ -89,7 +89,7 @@ sealed interface RoundState {
 
     data class WinningPoints(
         override val desksState: Map<Int, DeskState> = emptyMap(),
-        override val players: List<Pair<Int, PlayerInfoAPI>> = emptyList(),
+        override val players: List<Int> = emptyList(),
         val scores: Map<Int, Int> = emptyMap(),
         val seeding: Map<Int, Int> = emptyMap(),
         val questions: List<QuestionClassicData> = emptyList(),
@@ -101,7 +101,7 @@ sealed interface RoundState {
 
     data class Podium(
         override val desksState: Map<Int, DeskState> = emptyMap(),
-        override val players: List<Pair<Int, PlayerInfoAPI>> = emptyList(),
+        override val players: List<Int> = emptyList(),
         val scores: Map<Int, Int> = emptyMap()
     ): RoundState
 }

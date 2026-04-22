@@ -1,8 +1,6 @@
 package org.helios.quizlegrandconcours.rounds
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.window.WindowState
 import org.helios.quizlegrandconcours.adminactions.IChangeUserName
 import org.helios.quizlegrandconcours.adminactions.IDeskButtonHeightChange
@@ -13,45 +11,18 @@ import org.helios.quizlegrandconcours.viewmodel.HomeViewModel
 import org.helios.quizlegrandconcours.viewmodel.PodiumViewModel
 import org.helios.quizlegrandconcours.viewmodel.QCMViewModel
 import org.helios.quizlegrandconcours.viewmodel.RoundViewModel
-import org.helios.quizlegrandconcours.model.round.RoundsUIState
 import org.helios.quizlegrandconcours.rounds.themeRush.ThemeRushRoundScreen
-import org.helios.quizlegrandconcours.rounds.minute.AppMinute
+import org.helios.quizlegrandconcours.rounds.minute.MinuteRoundScreen
 import org.helios.quizlegrandconcours.rounds.winningPoints.WinningPointsRoundScreen
 import org.helios.quizlegrandconcours.rounds.home.Home
 import org.helios.quizlegrandconcours.rounds.podium.Podium
-import org.helios.quizlegrandconcours.rounds.qcm.App
-import org.helios.quizlegrandconcours.rounds.theFloor.AppTheFloor
+import org.helios.quizlegrandconcours.rounds.qcm.QCMRoundScreen
+import org.helios.quizlegrandconcours.rounds.theFloor.TheFloorRoundScreen
 import org.helios.quizlegrandconcours.util.SoundPlayer
 import org.helios.quizlegrandconcours.viewmodel.WinningPointsViewModel
 import org.helios.quizlegrandconcours.viewmodel.ThemeRushViewModel
 import org.helios.quizlegrandconcours.viewmodel.MinuteViewModel
 import org.helios.quizlegrandconcours.viewmodel.TheFloorViewModel
-
-@Composable
-fun ShowRoundScreen(
-    roundsState: RoundsUIState,// = RoundsViewModel(),
-    gameState: GameViewModel.GameUIState,
-    soundPlayer: SoundPlayer,
-    mainWindowState: WindowState,
-    deskButtonHeight: Int,
-    deskButtonHeightChange: IDeskButtonHeightChange,
-    deskHeightUpdate: Boolean,
-    iChangeUsername: IChangeUserName
-) {
-    val currentRoundIndex by roundsState.currentRoundIndex.collectAsState()
-    val roundWithTag = roundsState.roundsVM[currentRoundIndex]
-
-    RoundScreen(
-        roundVM = roundWithTag.second,
-        gameState = gameState,
-        soundPlayer = soundPlayer,
-        mainWindowState = mainWindowState,
-        deskButtonHeight = deskButtonHeight,
-        deskButtonHeightChange = deskButtonHeightChange,
-        deskHeightUpdate = deskHeightUpdate,
-        iChangeUsername = iChangeUsername
-    )
-}
 
 @Composable
 fun RoundScreen(
@@ -66,8 +37,9 @@ fun RoundScreen(
 ) {
     when (roundVM) {
         is HomeViewModel -> Home()
-        is QCMViewModel -> App(
+        is QCMViewModel -> QCMRoundScreen(
             viewModel = roundVM,
+            playersData = gameState.playersData,
             tieBreakData = gameState.tieBreakData,
             playerVoiceState = gameState.playerVoiceState,
             deskButtonHeight = deskButtonHeight,
@@ -77,8 +49,9 @@ fun RoundScreen(
         )
 
         is TheFloorViewModel ->
-            AppTheFloor(
+            TheFloorRoundScreen(
                 viewModel = roundVM,
+                playersData = gameState.playersData,
                 playerVoiceState = gameState.playerVoiceState,
                 deskButtonHeight = deskButtonHeight,
                 deskButtonHeightChange = deskButtonHeightChange,
@@ -86,8 +59,9 @@ fun RoundScreen(
                 iChangeUsername = iChangeUsername
             )
 
-        is MinuteViewModel -> AppMinute(
+        is MinuteViewModel -> MinuteRoundScreen(
             viewModel = roundVM,
+            playersData = gameState.playersData,
             playerVoiceState = gameState.playerVoiceState,
             deskButtonHeightChange = deskButtonHeightChange,
             deskButtonHeight = deskButtonHeight,
@@ -97,6 +71,7 @@ fun RoundScreen(
 
         is ThemeRushViewModel -> ThemeRushRoundScreen(
             viewModel = roundVM,
+            playersData = gameState.playersData,
             soundPlayer = soundPlayer,
             mainWindowState = mainWindowState,
             tieBreakData = gameState.tieBreakData,
@@ -109,6 +84,7 @@ fun RoundScreen(
 
         is WinningPointsViewModel -> WinningPointsRoundScreen(
             viewModel = roundVM,
+            playersData = gameState.playersData,
             playerVoiceState = gameState.playerVoiceState,
             deskButtonHeight = deskButtonHeight,
             deskButtonHeightChange = deskButtonHeightChange,
@@ -118,8 +94,9 @@ fun RoundScreen(
 
         is PodiumViewModel -> Podium(
             viewModel = roundVM,
+            playersData = gameState.playersData,
             /*orderedPlayers = roundVM.state.players,
-            scores = roundVM.state.scores,*/
+                        scores = roundVM.state.scores,*/
             playerVoiceState = gameState.playerVoiceState
         )
     }

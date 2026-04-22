@@ -173,7 +173,7 @@ class QCMViewModel(
             }
 
             val desksState = state.value.desksState.toMutableMap()
-            state.value.players.forEach { (id, _) ->
+            state.value.players.forEach { id ->
                 val playerAnswer = state.value.answers[id]
                 if (state.value.desksState[id] != DeskState.ELIMINATED) {
                     desksState[id] =

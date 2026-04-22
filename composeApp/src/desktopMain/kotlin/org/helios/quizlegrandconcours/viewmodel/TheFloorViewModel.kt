@@ -232,15 +232,15 @@ class TheFloorViewModel(
                 0 -> {
                     if (isChecked) {
                         state.value.players.filter {
-                            deskStates[it.first] != DeskState.ELIMINATED && deskStates[it.first] != DeskState.LOCKED
-                        }.forEach { (id, _) ->
+                            deskStates[it] != DeskState.ELIMINATED && deskStates[it] != DeskState.LOCKED
+                        }.forEach { id ->
                             deskStates[id] = DeskState.NOT_PLAYING
                         }
                         deskStates[id] = DeskState.IDLE
                     } else {
                         state.value.players.filter {
-                            deskStates[it.first] != DeskState.ELIMINATED && deskStates[it.first] != DeskState.LOCKED
-                        }.forEach { (id, _) ->
+                            deskStates[it] != DeskState.ELIMINATED && deskStates[it] != DeskState.LOCKED
+                        }.forEach { id ->
                             deskStates[id] = DeskState.IDLE
                         }
                     }
@@ -398,8 +398,8 @@ class TheFloorViewModel(
             }
 
             state.value.players.filter {
-                desksState[it.first] != DeskState.ELIMINATED && desksState[it.first] != DeskState.LOCKED
-            }.forEach { (id, _) ->
+                desksState[it] != DeskState.ELIMINATED && desksState[it] != DeskState.LOCKED
+            }.forEach { id ->
                 desksState[id] = DeskState.IDLE
             }
 

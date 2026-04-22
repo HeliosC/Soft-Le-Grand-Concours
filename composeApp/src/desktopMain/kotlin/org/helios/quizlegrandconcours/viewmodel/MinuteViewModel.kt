@@ -84,12 +84,12 @@ class MinuteViewModel(
             return
         }
 
-        state.value.players.forEach { (id, _) ->
+        state.value.players.forEach { id ->
             _stopWatches[id] = getMinutePlayerStopwatch(id, stopWatchTimes[id])
         }
 
         _state.update { it.copy(
-            currentPlayer = it.players.firstOrNull()?.first ?: 0,
+            currentPlayer = it.players.firstOrNull() ?: 0,
             timerState = TimerState.IDLE
         ) }
     }
@@ -121,7 +121,7 @@ class MinuteViewModel(
     }
 
     fun minuteSkipToNextPlayer() {
-        val playerNotEliminated = state.value.players.filterNot { state.value.desksState[it.first] == DeskState.ELIMINATED }.map { it.first }
+        val playerNotEliminated = state.value.players.filterNot { state.value.desksState[it] == DeskState.ELIMINATED }
         if (playerNotEliminated.size <= 1) return
 
         val currentPlayerIndex = playerNotEliminated.indexOfFirst { it == state.value.currentPlayer }

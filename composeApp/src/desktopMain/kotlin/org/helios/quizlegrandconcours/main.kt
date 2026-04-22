@@ -89,15 +89,22 @@ fun main() {
         }
     }
 
+    val gameViewModel = GameViewModel()
+    val roundsState = RoundsUIState(ROUNDS)
+
     return application {
-        MainScreen(exitApplication = ::exitApplication)
+        MainScreen(
+            roundsState = roundsState,
+            gameViewModel = gameViewModel,
+            exitApplication = ::exitApplication
+        )
     }
 }
 
 @Composable
 fun MainScreen(
-    roundsState: RoundsUIState = remember { RoundsUIState(ROUNDS) },
-    gameViewModel: GameViewModel = GameViewModel(),
+    roundsState: RoundsUIState,
+    gameViewModel: GameViewModel,
     exitApplication: () -> Unit
 ) {
     val soundPlayer = remember { SoundPlayer() }
@@ -180,7 +187,7 @@ fun MainScreen(
 
                         if (TEST_DATA) {
                             gameViewModel.setPlayers(mockedPlayers.toMap())
-                            roundsState.getVMByTag<HomeViewModel>("HOME")?.updateState { copy(players = mockedPlayers) }
+                            roundsState.getVMByTag<HomeViewModel>("HOME")?.updateState { copy(players = mockedPlayers.map { it.first }) }
                         }
                     }
                     is ResultCall.Success -> {
@@ -195,13 +202,13 @@ fun MainScreen(
                                 })
 
                             gameViewModel.setPlayers(mockedPlayers.toMap())
-                            roundsState.getVMByTag<HomeViewModel>("HOME")?.updateState { copy(players = mockedPlayers) }
+                            roundsState.getVMByTag<HomeViewModel>("HOME")?.updateState { copy(players = mockedPlayers.map { it.first }) }
                         } else {
                             val players = playersResponse.data.mapIndexed { id, player -> id to player }
                             gameViewModel.setPlayers(players.toMap())
 
                             roundsState.getVMByTag<HomeViewModel>("HOME")?.updateState {
-                                copy(players = players.sortedBy { (id, player) -> id })
+                                copy(players = players.map { (id, player) -> id }.sorted())
                             }
                         }
                     }
@@ -231,7 +238,6 @@ fun MainScreen(
     val iChangeUsername = object: IChangeUserName {
         override fun newUsername(id: Int, username: String) {
             gameViewModel.renamePlayer(id, username)
-            //TODO: handle PlayerInfoAPI only in game state, not round state
         }
     }
 

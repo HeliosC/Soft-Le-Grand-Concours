@@ -31,7 +31,7 @@ val ROUNDS: List<Pair<String, RoundViewModel<out Round, out RoundState>>> = list
         nextVM.updateState {
             copy(
                 players = homeState.players.take(16),
-                desksState = homeState.players.take(16).toMap().mapValues { DeskState.IDLE }
+                desksState = homeState.players.take(16).associateWith { DeskState.IDLE }
             )
         }
 
@@ -40,7 +40,7 @@ val ROUNDS: List<Pair<String, RoundViewModel<out Round, out RoundState>>> = list
         nextVM2.updateState {
             copy(
                 players = homeState.players.take(12),
-                desksState = homeState.players.take(12).toMap().mapValues { DeskState.IDLE }
+                desksState = homeState.players.take(12).associateWith { DeskState.IDLE }
             )
         }
     },
@@ -73,12 +73,9 @@ val ROUNDS: List<Pair<String, RoundViewModel<out Round, out RoundState>>> = list
         val tfState = (rounds.toMap()["THE_FLOOR"] as? TheFloorViewModel)?.state?.value ?: return@TheFloorViewModel
         val podiumVM = rounds.toMap()["PODIUM"] as? PodiumViewModel ?: return@TheFloorViewModel
 
-        val playerScores: List<TheFloorScore.PlayerTotal> = tfState.scores.getSortedPlayersTotal(tfState.players.map { it.first })
+        val playerScores: List<TheFloorScore.PlayerTotal> = tfState.scores.getSortedPlayersTotal(tfState.players.map { it })
 
-        val sortedPlayers = playerScores.map { playerTotal ->
-            playerTotal.id to tfState.players.first { it.first == playerTotal.id }.second
-        } //safe case if playersWithId[it.first] == null (shouldn't happen)
-
+        val sortedPlayers = playerScores.map { playerTotal -> playerTotal.id }
 
         podiumVM.updateState {
             RoundState.Podium(

@@ -34,6 +34,7 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import org.helios.quizlegrandconcours.adminactions.IChangeUserName
 import org.helios.quizlegrandconcours.adminactions.IDeskButtonHeightChange
+import org.helios.quizlegrandconcours.api.PlayerInfoAPI
 import org.helios.quizlegrandconcours.component.Answer2
 import org.helios.quizlegrandconcours.component.AnswerEnum
 import org.helios.quizlegrandconcours.component.AnswerIdPositionEnum
@@ -61,8 +62,9 @@ const val RATIO_TO_1080 = 1.33f
 
 @Composable
 @Preview
-fun App(
+fun QCMRoundScreen(
     viewModel: QCMViewModel,
+    playersData: Map<Int, PlayerInfoAPI>,
     tieBreakData: TieBreakData,
     playerVoiceState: Map<Int, Boolean>,
     deskButtonHeight: Int,
@@ -160,7 +162,7 @@ fun App(
 
                         val getDesk: @Composable RowScope.(nDesk: Int) -> Unit = { nDesk ->
                             if (nDesk <= uiState.players.lastIndex) {
-                                val (id, player) = uiState.players[nDesk]
+                                val id = uiState.players[nDesk]
 
                                 Desk(
                                     modifier = deskModifier.weight(1f).wrapContentHeight(),
@@ -169,7 +171,7 @@ fun App(
                                     answer = uiState.answers[id],
                                     onScoreChangedOnDesk = onScoreChangeOnDesk,
                                     gameState = uiState.questionState,
-                                    player = player,
+                                    player = playersData[id],
                                     deskState = uiState.desksState[id] ?: DeskState.IDLE,
                                     iChangeUsername = iChangeUsername,
                                     deskButtonHeight = deskButtonHeight,

@@ -14,6 +14,7 @@ import org.helios.quizlegrandconcours.rounds.theFloor.TheFloorScore
 
 @Serializable
 data class DataServerSaved(
+    //TODO GAME STATE
     val rounds: List<Pair<String, RoundStateDataServerSaved<*>>>
 )
 
@@ -24,7 +25,7 @@ sealed interface RoundStateDataServerSaved<RS: RoundState> {
     @Serializable
     data class Home(
         val desksState: HashMap<Int, DeskState>,
-        val players: List<Pair<Int, PlayerInfoAPI>>
+        val players: List<Int>
     ): RoundStateDataServerSaved<RoundState.Home> {
         constructor(state: RoundState.Home): this(
             HashMap(state.desksState),
@@ -40,7 +41,7 @@ sealed interface RoundStateDataServerSaved<RS: RoundState> {
     @Serializable
     data class QCM(
         val desksState: HashMap<Int, DeskState>,
-        val players: List<Pair<Int, PlayerInfoAPI>>,
+        val players: List<Int>,
         val scores: HashMap<Int, Int>,
         val seeding: HashMap<Int, Int>,
         val answers: HashMap<Int, Char?>,
@@ -80,7 +81,7 @@ sealed interface RoundStateDataServerSaved<RS: RoundState> {
     @Serializable
     data class TheFloor(
         val desksState: HashMap<Int, DeskState>,
-        val players: List<Pair<Int, PlayerInfoAPI>>,
+        val players: List<Int>,
         val scores: List<TheFloorScore.Duel>,
         val playerStates: TheFloorPlayerStates,
         val themes: List<ThemeDataServerSaved>,
@@ -127,7 +128,7 @@ sealed interface RoundStateDataServerSaved<RS: RoundState> {
     @Serializable
     data class Minute(
         val desksState: HashMap<Int, DeskState>,
-        val players: List<Pair<Int, PlayerInfoAPI>>,
+        val players: List<Int>,
         val currentPlayer: Int,
         val questions: List<QuestionClassicData>,
         val currentQuestionIndex: Int,
@@ -157,7 +158,7 @@ sealed interface RoundStateDataServerSaved<RS: RoundState> {
     @Serializable
     data class ThemeRush(
         val desksState: HashMap<Int, DeskState>,
-        val players: List<Pair<Int, PlayerInfoAPI>>,
+        val players: List<Int>,
         val currentPlayer: Int,
         val state: ThemeRushState,
         val scores: HashMap<Int, Int>,
@@ -191,7 +192,7 @@ sealed interface RoundStateDataServerSaved<RS: RoundState> {
     @Serializable
     data class WinningPoints(
         val desksState: HashMap<Int, DeskState>,
-        val players: List<Pair<Int, PlayerInfoAPI>>,
+        val players: List<Int>,
         val scores: HashMap<Int, Int>,
         val seeding: HashMap<Int, Int>,
         val questions: List<QuestionClassicData>,
@@ -219,7 +220,7 @@ sealed interface RoundStateDataServerSaved<RS: RoundState> {
     @Serializable
     data class Podium(
         val desksState: HashMap<Int, DeskState>,
-        val players: List<Pair<Int, PlayerInfoAPI>>,
+        val players: List<Int>,
         val scores: HashMap<Int, Int>
     ): RoundStateDataServerSaved<RoundState.Podium> {
         constructor(state: RoundState.Podium): this(
