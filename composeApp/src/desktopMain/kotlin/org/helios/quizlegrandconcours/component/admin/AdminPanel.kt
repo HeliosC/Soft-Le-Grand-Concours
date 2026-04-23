@@ -284,7 +284,7 @@ fun AdminPanel(
 
                 SmallButton(
                     modifier = adminButtonStyle.weight(1f),
-                    onClick = { coroutineScope.launch { qcmVM.sendQuestionToDiscordAndStartCountdown(apiClient, soundPlayer) } },
+                    onClick = { coroutineScope.launch { qcmVM.sendQuestionToDiscordAndStartCountdown(apiClient, soundPlayer, iAdminPanel::saveDataToServer) } },
                     colors = ButtonDefaults.buttonColors(
                         backgroundColor = if (state.questionState == QCMQuestionState.QUESTION_DISPLAYED) Color.Green else Color.Blue,
                         contentColor = Color.White
@@ -382,7 +382,7 @@ fun AdminPanel(
                     modifier = adminButtonStyle.weight(1f),
                     onClick = {
                         coroutineScope.launch {
-                            it.onCorrectAnswer(soundPlayer)
+                            it.onCorrectAnswer(soundPlayer, iAdminPanel::saveDataToServer)
                         }
                     }
                 ) {
@@ -393,7 +393,7 @@ fun AdminPanel(
                     modifier = adminButtonStyle.weight(1f),
                     onClick = {
                         coroutineScope.launch {
-                            it.onRejectAnswer(soundPlayer)
+                            it.onRejectAnswer(soundPlayer, iAdminPanel::saveDataToServer)
                         }
                     }
                 ) {

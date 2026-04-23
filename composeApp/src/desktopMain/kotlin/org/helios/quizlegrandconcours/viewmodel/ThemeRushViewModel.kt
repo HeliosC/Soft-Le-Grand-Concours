@@ -92,12 +92,12 @@ class ThemeRushViewModel(
         decreasePlayerScore(state.value.currentPlayer, points)
     }
 
-    override suspend fun onCorrectAnswer(soundPlayer: SoundPlayer) {
+    override suspend fun onCorrectAnswer(soundPlayer: SoundPlayer, saveDataToServer: () -> Unit) {
         increasePlayerScore(state.value.currentPlayer, 1)
         nextQuestion()
     }
 
-    override suspend fun onRejectAnswer(soundPlayer: SoundPlayer) {
+    override suspend fun onRejectAnswer(soundPlayer: SoundPlayer, saveDataToServer: () -> Unit) {
         nextQuestion()
     }
 

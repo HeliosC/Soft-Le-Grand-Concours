@@ -78,7 +78,7 @@ class WinningPointsViewModel(
         )}
     }
 
-    override suspend fun onCorrectAnswer(soundPlayer: SoundPlayer) {
+    override suspend fun onCorrectAnswer(soundPlayer: SoundPlayer, saveDataToServer: () -> Unit) {
         val buzzerManager = buzzerManager ?: return
 
         buzzerManager.playerBuzzerCurrentID?.let { buzzerId ->
@@ -89,10 +89,12 @@ class WinningPointsViewModel(
             increasePlayerScore(buzzerId, if (buzzNumber < WinningPointsConst.MAX_BUZZER_PER_PLAYER) 2 else 1)
 
             buzzerManager.clearBuzzers()
+
+            saveDataToServer()
         }
     }
 
-    override suspend fun onRejectAnswer(soundPlayer: SoundPlayer) {
+    override suspend fun onRejectAnswer(soundPlayer: SoundPlayer, saveDataToServer: () -> Unit) {
         buzzerManager?.nextBuzzer()
     }
 

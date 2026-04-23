@@ -12,8 +12,6 @@ import org.helios.quizlegrandconcours.component.ThemeStatus
 import org.helios.quizlegrandconcours.component.stopwatch.StopWatch
 import org.helios.quizlegrandconcours.model.ITheme
 import org.helios.quizlegrandconcours.model.ITheme.Companion.changeSelectedTheme
-import org.helios.quizlegrandconcours.model.QuestionClassicData
-import org.helios.quizlegrandconcours.model.QuestionClassicJson
 import org.helios.quizlegrandconcours.model.round.Round
 import org.helios.quizlegrandconcours.model.round.RoundState
 import org.helios.quizlegrandconcours.model.RoundStateDataServerSaved
@@ -257,7 +255,7 @@ class TheFloorViewModel(
         ) }
     }
 
-    override suspend fun onCorrectAnswer(soundPlayer: SoundPlayer) {
+    override suspend fun onCorrectAnswer(soundPlayer: SoundPlayer, saveDataToServer: () -> Unit) {
         soundPlayer.playSound(TheFloorConst.Sound.CORRECT) { start() }
 
         val currentPlayer = state.value.playerStates.currentAnsweringPlayer ?: return
@@ -289,7 +287,7 @@ class TheFloorViewModel(
         }, 2000)
     }
 
-    override suspend fun onRejectAnswer(soundPlayer: SoundPlayer) {
+    override suspend fun onRejectAnswer(soundPlayer: SoundPlayer, saveDataToServer: () -> Unit) {
         soundPlayer.playSound(TheFloorConst.Sound.INCORRECT) { start() }
 
         val currentPlayer = state.value.playerStates.currentAnsweringPlayer ?: return

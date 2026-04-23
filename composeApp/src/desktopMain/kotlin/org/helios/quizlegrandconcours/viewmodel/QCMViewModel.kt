@@ -114,7 +114,7 @@ class QCMViewModel(
         }
     }
 
-    suspend fun sendQuestionToDiscordAndStartCountdown(apiClient: HttpClient, soundPlayer: SoundPlayer) {
+    suspend fun sendQuestionToDiscordAndStartCountdown(apiClient: HttpClient, soundPlayer: SoundPlayer, saveDataToServer: () -> Unit) {
         if (state.value.questionState == QCMQuestionState.QUESTION_DISPLAYED) {
             _state.update {
                 it.copy(questionState = QCMQuestionState.QUESTION_CD)
@@ -150,6 +150,7 @@ class QCMViewModel(
                             questionState = QCMQuestionState.ANSWER_CD_END
                         )
                     }
+                    saveDataToServer()
                 }
             }
         }

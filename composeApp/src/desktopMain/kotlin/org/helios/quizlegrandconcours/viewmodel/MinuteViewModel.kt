@@ -12,8 +12,6 @@ import org.helios.quizlegrandconcours.component.DeskState
 import org.helios.quizlegrandconcours.component.stopwatch.StopWatch
 import org.helios.quizlegrandconcours.model.QuestionClassicData
 import org.helios.quizlegrandconcours.model.QuestionClassicJson
-import org.helios.quizlegrandconcours.model.QuestionQCMData
-import org.helios.quizlegrandconcours.model.QuestionQCMJsonData
 import org.helios.quizlegrandconcours.model.round.Round
 import org.helios.quizlegrandconcours.model.round.RoundState
 import org.helios.quizlegrandconcours.model.RoundStateDataServerSaved
@@ -62,11 +60,9 @@ class MinuteViewModel(
         get() = state.value.timerState
         set(value) { _state.update { it.copy(timerState = value) }}
 
-    private var saveData: ISaveDataToServer? = null
     private var soundPlayer: ISoundPlayer? = null
 
-    fun initVM(saveData: ISaveDataToServer, soundPlayer: ISoundPlayer) {
-        this.saveData = saveData
+    fun initVM(soundPlayer: ISoundPlayer) {
         this.soundPlayer = soundPlayer
         initMinutePlayersAndRound()
     }
@@ -180,7 +176,7 @@ class MinuteViewModel(
         )}
     }
 
-    override suspend fun onCorrectAnswer(soundPlayer: SoundPlayer) {
+    override suspend fun onCorrectAnswer(soundPlayer: SoundPlayer, saveDataToServer: () -> Unit) {
         if (state.value.timerState == TimerState.START) {
             _state.update { it.copy(
                 desksState = it.desksState.toMutableMap().also { desksState ->
@@ -191,11 +187,11 @@ class MinuteViewModel(
             minuteSkipToNextPlayer()
             nextQuestion()
 
-            saveData?.saveDataToServer()
+            saveDataToServer()
         }
     }
 
-    override suspend fun onRejectAnswer(soundPlayer: SoundPlayer) {
+    override suspend fun onRejectAnswer(soundPlayer: SoundPlayer, saveDataToServer: () -> Unit) {
         nextQuestion()
     }
 }

@@ -390,7 +390,7 @@ fun MainScreen(
                 is HomeViewModel -> {}
                 is QCMViewModel -> {}
                 is TheFloorViewModel -> { nextRound.initStopWatches(soundPlayer) }
-                is MinuteViewModel -> { nextRound.initVM(this, soundPlayer) }
+                is MinuteViewModel -> { nextRound.initVM(soundPlayer) }
                 is ThemeRushViewModel -> { }
                 is WinningPointsViewModel -> { nextRound.setBuzzerManager(buzzerManager) }
                 is PodiumViewModel -> {}
@@ -421,7 +421,7 @@ fun MainScreen(
             } else {
                 (roundState as? IValidatePlayerAnswer)?.let { roundVM ->
                     coroutineScope.launch {
-                        roundVM.onCorrectAnswer(soundPlayer)
+                        roundVM.onCorrectAnswer(soundPlayer, ::saveDataToServer)
                     }
                 }
             }
@@ -433,7 +433,7 @@ fun MainScreen(
             } else {
                 (roundState as? IValidatePlayerAnswer)?.let { roundVM ->
                     coroutineScope.launch {
-                        roundVM.onRejectAnswer(soundPlayer)
+                        roundVM.onRejectAnswer(soundPlayer, ::saveDataToServer)
                     }
                 }
             }
