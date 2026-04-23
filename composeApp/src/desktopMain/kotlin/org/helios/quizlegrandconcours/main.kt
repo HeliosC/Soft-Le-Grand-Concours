@@ -45,7 +45,6 @@ import org.helios.quizlegrandconcours.component.DeskState
 import org.helios.quizlegrandconcours.component.admin.AdminPanel
 import org.helios.quizlegrandconcours.model.*
 import org.helios.quizlegrandconcours.model.round.Round
-import org.helios.quizlegrandconcours.model.round.RoundGameState
 import org.helios.quizlegrandconcours.model.round.RoundState
 import org.helios.quizlegrandconcours.model.round.RoundsUIState
 import org.helios.quizlegrandconcours.rounds.*
@@ -148,7 +147,7 @@ fun MainScreen(
 
     //Get Players from api
     LaunchedEffect(currentRoundIndex) {
-        if (roundsState.getVMByTag<HomeViewModel>("HOME")?.state?.value?.players?.isEmpty() == true) {
+        if (roundsState.getVMByTag<HomeViewModel>(RoundTag.HOME)?.state?.value?.players?.isEmpty() == true) {
             println("GETTING PLAYERS...")
 
             coroutineScope.launch {
@@ -187,7 +186,7 @@ fun MainScreen(
 
                         if (TEST_DATA) {
                             gameViewModel.setPlayers(mockedPlayers.toMap())
-                            roundsState.getVMByTag<HomeViewModel>("HOME")?.updateState { copy(players = mockedPlayers.map { it.first }) }
+                            roundsState.getVMByTag<HomeViewModel>(RoundTag.HOME)?.updateState { copy(players = mockedPlayers.map { it.first }) }
                         }
                     }
                     is ResultCall.Success -> {
@@ -202,12 +201,12 @@ fun MainScreen(
                                 })
 
                             gameViewModel.setPlayers(mockedPlayers.toMap())
-                            roundsState.getVMByTag<HomeViewModel>("HOME")?.updateState { copy(players = mockedPlayers.map { it.first }) }
+                            roundsState.getVMByTag<HomeViewModel>(RoundTag.HOME)?.updateState { copy(players = mockedPlayers.map { it.first }) }
                         } else {
                             val players = playersResponse.data.mapIndexed { id, player -> id to player }
                             gameViewModel.setPlayers(players.toMap())
 
-                            roundsState.getVMByTag<HomeViewModel>("HOME")?.updateState {
+                            roundsState.getVMByTag<HomeViewModel>(RoundTag.HOME)?.updateState {
                                 copy(players = players.map { (id, player) -> id }.sorted())
                             }
                         }

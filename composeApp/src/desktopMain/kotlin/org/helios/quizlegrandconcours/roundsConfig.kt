@@ -14,10 +14,22 @@ import org.helios.quizlegrandconcours.viewmodel.QCMViewModel
 import org.helios.quizlegrandconcours.viewmodel.RoundViewModel
 import org.helios.quizlegrandconcours.viewmodel.TheFloorViewModel
 
-//Declare Game rounds here
+/** Used to refence a specific round of the format declared in [ROUNDS] */
+object RoundTag {
+    const val HOME = "HOME"
+    const val QCM = "QCM"
+    const val THE_FLOOR = "THE_FLOOR"
+    const val SPLASH = "SPLASH"
+    const val MINUTE = "MINUTE"
+    const val THEME_RUSH = "THEME_RUSH"
+    const val WINNING_POINTS = "WINNING_POINTS"
+    const val PODIUM = "PODIUM"
+}
+
+/** Declare Game format here */
 val ROUNDS: List<Pair<String, RoundViewModel<out Round, out RoundState>>> = listOf(
-    "HOME" to HomeViewModel { rounds ->
-        val homeState = (rounds.toMap()["HOME"] as? HomeViewModel)?.state?.value ?: return@HomeViewModel
+    RoundTag.HOME to HomeViewModel { rounds ->
+        val homeState = (rounds.toMap()[RoundTag.HOME] as? HomeViewModel)?.state?.value ?: return@HomeViewModel
         //val qcmVM = rounds.toMap()["QCM"] as? QCMViewModel ?: return@HomeViewModel
 
         /*qcmVM.updateState {
@@ -26,7 +38,7 @@ val ROUNDS: List<Pair<String, RoundViewModel<out Round, out RoundState>>> = list
             )
         }*/
 
-        val nextVM = rounds.toMap()["THE_FLOOR"] as? TheFloorViewModel ?: return@HomeViewModel
+        val nextVM = rounds.toMap()[RoundTag.THE_FLOOR] as? TheFloorViewModel ?: return@HomeViewModel
 
         nextVM.updateState {
             copy(
@@ -35,7 +47,7 @@ val ROUNDS: List<Pair<String, RoundViewModel<out Round, out RoundState>>> = list
             )
         }
 
-        val nextVM2 = rounds.toMap()["MINUTE"] as? MinuteViewModel ?: return@HomeViewModel
+        val nextVM2 = rounds.toMap()[RoundTag.MINUTE] as? MinuteViewModel ?: return@HomeViewModel
 
         nextVM2.updateState {
             copy(
@@ -45,14 +57,14 @@ val ROUNDS: List<Pair<String, RoundViewModel<out Round, out RoundState>>> = list
         }
     },
 
-    "QCM" to QCMViewModel(
+    RoundTag.QCM to QCMViewModel(
         Round.QCM(
             players = 12,
             qualified = 12
         )
     ) { rounds ->
-        val qcmState = (rounds.toMap()["QCM"] as? QCMViewModel)?.state?.value ?: return@QCMViewModel
-        val tfVM = rounds.toMap()["THE_FLOOR"] as? TheFloorViewModel ?: return@QCMViewModel
+        val qcmState = (rounds.toMap()[RoundTag.QCM] as? QCMViewModel)?.state?.value ?: return@QCMViewModel
+        val tfVM = rounds.toMap()[RoundTag.THE_FLOOR] as? TheFloorViewModel ?: return@QCMViewModel
 
         val sortedPlayers = qcmState.players.compareWithSeeding(qcmState.scores, qcmState.seeding)
 
@@ -63,15 +75,15 @@ val ROUNDS: List<Pair<String, RoundViewModel<out Round, out RoundState>>> = list
         }
     },
 
-    "THE_FLOOR" to TheFloorViewModel(
+    RoundTag.THE_FLOOR to TheFloorViewModel(
         Round.TheFloor(
             players = 12,
             qualified = 12
         )
     ) { rounds ->
-        val qcmState = (rounds.toMap()["QCM"] as? QCMViewModel)?.state?.value ?: return@TheFloorViewModel
-        val tfState = (rounds.toMap()["THE_FLOOR"] as? TheFloorViewModel)?.state?.value ?: return@TheFloorViewModel
-        val podiumVM = rounds.toMap()["PODIUM"] as? PodiumViewModel ?: return@TheFloorViewModel
+        val qcmState = (rounds.toMap()[RoundTag.QCM] as? QCMViewModel)?.state?.value ?: return@TheFloorViewModel
+        val tfState = (rounds.toMap()[RoundTag.THE_FLOOR] as? TheFloorViewModel)?.state?.value ?: return@TheFloorViewModel
+        val podiumVM = rounds.toMap()[RoundTag.PODIUM] as? PodiumViewModel ?: return@TheFloorViewModel
 
         val playerScores: List<TheFloorScore.PlayerTotal> = tfState.scores.getSortedPlayersTotal(tfState.players.map { it })
 
@@ -85,7 +97,7 @@ val ROUNDS: List<Pair<String, RoundViewModel<out Round, out RoundState>>> = list
         }
     },
 
-    "MINUTE" to MinuteViewModel(
+    RoundTag.MINUTE to MinuteViewModel(
         Round.Minute(
             players = 10,
             qualified = 4
@@ -93,8 +105,8 @@ val ROUNDS: List<Pair<String, RoundViewModel<out Round, out RoundState>>> = list
     ) { rounds ->
         //playersWinningPoints = players.compareWithSeeding(scoresThemeRush, seeding).take(RoundGameState.THEME_RUSH.qualified)
 
-        val state = (rounds.toMap()["MINUTE"] as? MinuteViewModel)?.state?.value ?: return@MinuteViewModel
-        val nextVM = rounds.toMap()["THEME_RUSH"] as? ThemeRushViewModel ?: return@MinuteViewModel
+        val state = (rounds.toMap()[RoundTag.MINUTE] as? MinuteViewModel)?.state?.value ?: return@MinuteViewModel
+        val nextVM = rounds.toMap()[RoundTag.THEME_RUSH] as? ThemeRushViewModel ?: return@MinuteViewModel
 
         nextVM.updateState {
             RoundState.ThemeRush(
@@ -103,7 +115,7 @@ val ROUNDS: List<Pair<String, RoundViewModel<out Round, out RoundState>>> = list
         }
     },
 
-    "THEME_RUSH" to ThemeRushViewModel(
+    RoundTag.THEME_RUSH to ThemeRushViewModel(
         Round.ThemeRush(
             players = 8,
             qualified = 4
@@ -128,5 +140,5 @@ val ROUNDS: List<Pair<String, RoundViewModel<out Round, out RoundState>>> = list
             sortedPlayers.takeLast((sortedPlayers.size - RoundGameState.THE_FLOOR.qualified).coerceAtLeast(0)).reversed()
             initMinutePlayersAndRound()*/
 
-    "PODIUM" to PodiumViewModel(Round.Podium) {}
+    RoundTag.PODIUM to PodiumViewModel(Round.Podium) {}
 )
