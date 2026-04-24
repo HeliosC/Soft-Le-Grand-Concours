@@ -27,6 +27,7 @@ import org.helios.quizlegrandconcours.component.AnswerEnum
 import org.helios.quizlegrandconcours.component.DeskState
 import org.helios.quizlegrandconcours.component.SmallButton
 import org.helios.quizlegrandconcours.component.ThemeStatus
+import org.helios.quizlegrandconcours.component.conditionalColors
 import org.helios.quizlegrandconcours.component.theFloor.TheFloorAddAndRemoveButtonPlayers
 import org.helios.quizlegrandconcours.model.*
 import org.helios.quizlegrandconcours.model.round.Round
@@ -48,6 +49,7 @@ import org.helios.quizlegrandconcours.viewmodel.QCMViewModel
 import org.helios.quizlegrandconcours.viewmodel.RoundViewModel
 import org.helios.quizlegrandconcours.viewmodel.TheFloorViewModel
 import org.helios.quizlegrandconcours.viewmodel.feature.ICanEliminate
+import org.helios.quizlegrandconcours.viewmodel.feature.IChangeQuestion
 import org.helios.quizlegrandconcours.viewmodel.feature.IThemeRound
 import org.helios.quizlegrandconcours.viewmodel.feature.IValidatePlayerAnswer
 import org.helios.quizlegrandconcours.viewmodel.feature.TimerManager
@@ -145,10 +147,7 @@ fun AdminPanel(
                             QCMQuestionState.CORRECT_ANSWER_DISPLAYED -> {}
                         }
                     },
-                    colors = ButtonDefaults.buttonColors(
-                        backgroundColor = if (roundWithTag.first == roundTag) Color.Green else Color.Blue,
-                        contentColor = Color.White
-                    )
+                    colors = ButtonDefaults.conditionalColors(roundWithTag.first == roundTag),
                 ) {
                     Text(roundTag)
                 }
@@ -208,7 +207,7 @@ fun AdminPanel(
             }
         }
 
-        if (roundVM !is QCMViewModel || gameState.tieBreakData.isTieBreakOn) {
+        if (roundVM is IChangeQuestion || gameState.tieBreakData.isTieBreakOn) {
             Row {
                 SmallButton(
                     modifier = adminButtonStyle.weight(1f),
@@ -274,10 +273,7 @@ fun AdminPanel(
                 SmallButton(
                     modifier = adminButtonStyle.weight(1f),
                     onClick = qcmVM::displayNextQuestion,
-                    colors = ButtonDefaults.buttonColors(
-                        backgroundColor = if (state.questionState == QCMQuestionState.SCORES && !state.isPreviousQuestionDisplayed) Color.Green else Color.Blue,
-                        contentColor = Color.White
-                    )
+                    colors = ButtonDefaults.conditionalColors(state.questionState == QCMQuestionState.SCORES && !state.isPreviousQuestionDisplayed)
                 ) {
                     Text("Next (${currentQuestion?.let {(it.n) + (state.questionState != QCMQuestionState.SCORES).toInt()} ?: "-"})")
                 }
@@ -285,10 +281,7 @@ fun AdminPanel(
                 SmallButton(
                     modifier = adminButtonStyle.weight(1f),
                     onClick = { coroutineScope.launch { qcmVM.sendQuestionToDiscordAndStartCountdown(apiClient, soundPlayer, iAdminPanel::saveDataToServer) } },
-                    colors = ButtonDefaults.buttonColors(
-                        backgroundColor = if (state.questionState == QCMQuestionState.QUESTION_DISPLAYED) Color.Green else Color.Blue,
-                        contentColor = Color.White
-                    )
+                    colors = ButtonDefaults.conditionalColors(state.questionState == QCMQuestionState.QUESTION_DISPLAYED)
                 ) {
                     Text("Start")
                 }
@@ -296,10 +289,7 @@ fun AdminPanel(
                 SmallButton(
                     modifier = adminButtonStyle.weight(1f),
                     onClick = qcmVM::displayAnswers,
-                    colors = ButtonDefaults.buttonColors(
-                        backgroundColor = if (state.questionState == QCMQuestionState.CORRECT_ANSWER_DISPLAYED) Color.Green else Color.Blue,
-                        contentColor = Color.White
-                    )
+                    colors = ButtonDefaults.conditionalColors(state.questionState == QCMQuestionState.CORRECT_ANSWER_DISPLAYED)
                 ) {
                     Text("Answers")
                 }
@@ -307,10 +297,7 @@ fun AdminPanel(
                 SmallButton(
                     modifier = adminButtonStyle.weight(1f),
                     onClick = { qcmVM.closeQCMQuestion(iAdminPanel::saveDataToServer) },
-                    colors = ButtonDefaults.buttonColors(
-                        backgroundColor = if (state.questionState == QCMQuestionState.PLAYER_ANSWERS_DISPLAYED && !state.isPreviousQuestionDisplayed) Color.Green else Color.Blue,
-                        contentColor = Color.White
-                    )
+                    colors = ButtonDefaults.conditionalColors(state.questionState == QCMQuestionState.PLAYER_ANSWERS_DISPLAYED && !state.isPreviousQuestionDisplayed)
                 ) {
                     Text("Close")
                 }
@@ -318,12 +305,9 @@ fun AdminPanel(
                 SmallButton(
                     modifier = adminButtonStyle.weight(1f),
                     onClick = qcmVM::displayQuestion,
-                    colors = ButtonDefaults.buttonColors(
-                        backgroundColor = if (state.questionState == QCMQuestionState.SCORES || state.questionState == QCMQuestionState.PLAYER_ANSWERS_DISPLAYED || qcmVM.state.value.isPreviousQuestionDisplayed) Color.Green else Color.Blue,
-                        contentColor = Color.White
-                    )
+                    colors = ButtonDefaults.conditionalColors(state.questionState == QCMQuestionState.SCORES || state.questionState == QCMQuestionState.PLAYER_ANSWERS_DISPLAYED || qcmVM.state.value.isPreviousQuestionDisplayed)
                 ) {
-                    Text("Display (${currentQuestion?.let {(it.n) - (state.questionState == QCMQuestionState.SCORES).toInt()} ?: "-"})")
+                    Text("Display (${(currentQuestion.n) - (state.questionState == QCMQuestionState.SCORES).toInt()}")
                 }
             }
 
@@ -332,11 +316,7 @@ fun AdminPanel(
                     SmallButton(
                         modifier = adminButtonStyle.weight(1f),
                         onClick = { qcmVM.onAnswerRevealed(answer.answer) },
-                        border = BorderStroke(5.dp, if (state.questionState == QCMQuestionState.ANSWER_CD_END || state.questionState == QCMQuestionState.CORRECT_ANSWER_DISPLAYED) Color.Green else Color.Blue),
-                        colors = ButtonDefaults.buttonColors(
-                            backgroundColor = Color.Blue,
-                            contentColor = Color.White
-                        )
+                        border = BorderStroke(5.dp, if (state.questionState == QCMQuestionState.ANSWER_CD_END || state.questionState == QCMQuestionState.CORRECT_ANSWER_DISPLAYED) Color.Green else Color.Blue)
                     ) {
                         Text(
                             """${answer.answer} (${state.answers.count { it.value == answer.answer }})${currentQuestion?.let { " - " + answer.getAnswerFromData(it) }}"""
