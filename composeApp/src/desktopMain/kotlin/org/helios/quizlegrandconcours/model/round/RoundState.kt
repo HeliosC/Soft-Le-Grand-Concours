@@ -97,6 +97,19 @@ sealed interface RoundState {
             get() = questions.getOrNull(currentQuestionIndex)
     }
 
+    data class LosingPoints(
+        override val desksState: Map<Int, DeskState> = emptyMap(),
+        override val players: List<Int> = emptyList(),
+        val hp: Map<Int, Int> = emptyMap(),
+        val scores: Map<Int, Int> = emptyMap(),
+        val seeding: Map<Int, Int> = emptyMap(),
+        val questions: List<QuestionClassicData> = emptyList(),
+        val currentQuestionIndex: Int = 0
+    ): RoundState {
+        val currentQuestion: QuestionClassicData?
+            get() = questions.getOrNull(currentQuestionIndex)
+    }
+
     data class Podium(
         override val desksState: Map<Int, DeskState> = emptyMap(),
         override val players: List<Int> = emptyList(),

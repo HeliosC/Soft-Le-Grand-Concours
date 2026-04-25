@@ -53,6 +53,7 @@ import org.helios.quizlegrandconcours.util.*
 import org.helios.quizlegrandconcours.viewmodel.WinningPointsViewModel
 import org.helios.quizlegrandconcours.viewmodel.GameViewModel
 import org.helios.quizlegrandconcours.viewmodel.HomeViewModel
+import org.helios.quizlegrandconcours.viewmodel.LosingPointsViewModel
 import org.helios.quizlegrandconcours.viewmodel.feature.IChangeQuestion
 import org.helios.quizlegrandconcours.viewmodel.ThemeRushViewModel
 import org.helios.quizlegrandconcours.viewmodel.MinuteViewModel
@@ -368,6 +369,7 @@ fun MainScreen(
                                 }
                                 is RoundStateDataServerSaved.ThemeRush -> roundsState.getVMByTag<ThemeRushViewModel>(roundWithTag)?.updateState { state.toState(this) }
                                 is RoundStateDataServerSaved.WinningPoints -> roundsState.getVMByTag<WinningPointsViewModel>(roundWithTag)?.updateState { state.toState(this) }
+                                is RoundStateDataServerSaved.LosingPoints -> roundsState.getVMByTag<LosingPointsViewModel>(roundWithTag)?.updateState { state.toState(this) }
                                 is RoundStateDataServerSaved.Podium -> roundsState.getVMByTag<PodiumViewModel>(roundWithTag)?.updateState { state.toState(this) }
                             }
                         }
@@ -386,17 +388,22 @@ fun MainScreen(
             transitioningOutRound = roundState
             val nextRound = roundsState.setRound(roundTag)
 
-            when (val nextRound = nextRound) {
+            isTransitioning = true
+        }
+
+        override fun initNextRound(nextRoundVM: RoundViewModel<out Round, out RoundState>) {
+            roundsState.currentRound.second.initNextRound(roundsState.roundsVM)
+
+            when (nextRoundVM) {
                 is HomeViewModel -> {}
                 is QCMViewModel -> {}
-                is TheFloorViewModel -> { nextRound.initStopWatches(soundPlayer) }
-                is MinuteViewModel -> { nextRound.initVM(soundPlayer) }
+                is TheFloorViewModel -> { nextRoundVM.initStopWatches(soundPlayer) }
+                is MinuteViewModel -> { nextRoundVM.initVM(soundPlayer) }
                 is ThemeRushViewModel -> { }
-                is WinningPointsViewModel -> { nextRound.setBuzzerManager(buzzerManager) }
+                is WinningPointsViewModel -> { nextRoundVM.setBuzzerManager(buzzerManager) }
                 is PodiumViewModel -> {}
+                is LosingPointsViewModel -> { nextRoundVM.initVM(buzzerManager) }
             }
-
-            isTransitioning = true
         }
 
         override fun nextQuestion() {

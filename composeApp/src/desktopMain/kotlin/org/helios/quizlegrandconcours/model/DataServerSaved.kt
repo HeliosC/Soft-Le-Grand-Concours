@@ -244,6 +244,36 @@ sealed interface RoundStateDataServerSaved<RS: RoundState> {
         )
     }
 
+    data class LosingPoints(
+        val desksState: HashMap<Int, DeskState>,
+        val players: List<Int>,
+        val hp: HashMap<Int, Int>,
+        val scores: HashMap<Int, Int>,
+        val seeding: HashMap<Int, Int>,
+        val questions: List<QuestionClassicData>,
+        val currentQuestionIndex: Int
+    ): RoundStateDataServerSaved<RoundState.LosingPoints> {
+        constructor(state: RoundState.LosingPoints): this(
+            HashMap(state.desksState),
+            state.players,
+            HashMap(state.hp),
+            HashMap(state.scores),
+            HashMap(state.seeding),
+            state.questions,
+            state.currentQuestionIndex,
+        )
+
+        override fun toState(currentState: RoundState.LosingPoints) = RoundState.LosingPoints(
+            desksState,
+            players,
+            hp,
+            scores,
+            seeding,
+            questions,
+            currentQuestionIndex
+        )
+    }
+
     @Serializable
     data class Podium(
         val desksState: HashMap<Int, DeskState>,
