@@ -386,17 +386,21 @@ fun MainScreen(
             transitioningOutRound = roundState
             val nextRound = roundsState.setRound(roundTag)
 
-            when (val nextRound = nextRound) {
+            isTransitioning = true
+        }
+
+        override fun initNextRound(nextRoundVM: RoundViewModel<out Round, out RoundState>) {
+            roundsState.currentRound.second.initNextRound(roundsState.roundsVM)
+
+            when (nextRoundVM) {
                 is HomeViewModel -> {}
                 is QCMViewModel -> {}
-                is TheFloorViewModel -> { nextRound.initStopWatches(soundPlayer) }
-                is MinuteViewModel -> { nextRound.initVM(soundPlayer) }
+                is TheFloorViewModel -> { nextRoundVM.initStopWatches(soundPlayer) }
+                is MinuteViewModel -> { nextRoundVM.initVM(soundPlayer) }
                 is ThemeRushViewModel -> { }
-                is WinningPointsViewModel -> { nextRound.setBuzzerManager(buzzerManager) }
+                is WinningPointsViewModel -> { nextRoundVM.setBuzzerManager(buzzerManager) }
                 is PodiumViewModel -> {}
             }
-
-            isTransitioning = true
         }
 
         override fun nextQuestion() {

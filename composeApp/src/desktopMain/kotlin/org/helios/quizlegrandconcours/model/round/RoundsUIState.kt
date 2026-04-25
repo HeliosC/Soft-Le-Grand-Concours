@@ -10,7 +10,7 @@ class RoundsUIState(
     private val _currentRoundIndex: MutableStateFlow<Int> = MutableStateFlow(0)
 ) {
     val currentRoundIndex: StateFlow<Int> = _currentRoundIndex.asStateFlow()
-    private val currentRound: Pair<String, RoundViewModel<out Round, out RoundState>> get() = roundsVM[currentRoundIndex.value]//.second
+    val currentRound: Pair<String, RoundViewModel<out Round, out RoundState>> get() = roundsVM[currentRoundIndex.value]
     val isLastRound: Boolean get() = currentRoundIndex.value == roundsVM.lastIndex
 
     @Suppress("UNCHECKED_CAST")
