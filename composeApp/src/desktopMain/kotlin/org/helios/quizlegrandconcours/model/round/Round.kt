@@ -70,6 +70,15 @@ sealed interface Round {
         override val legacyState: RoundGameState = RoundGameState.WINNING_POINTS
     }
 
+    data class LosingPoints(
+        override val fileSuffix: String = "LosingPoints",
+        override val players: Int,
+        override val qualified: Int,
+        override val titleResource: DrawableResource = Res.drawable.titre_manche_finale
+    ): Round {
+        override val legacyState: RoundGameState = RoundGameState.LOSING_POINTS
+    }
+
     object Podium : Round {
         override val legacyState: RoundGameState = RoundGameState.PODIUM
 

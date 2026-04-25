@@ -12,5 +12,6 @@ enum class RoundGameState(
     MINUTE("MINUTE", players = (QCM.players - QCM.qualified) + (THE_FLOOR.players - THE_FLOOR.qualified), qualified = 4, playerRows = intArrayOf(5, 4, 3)),
     THEME_RUSH("THEME RUSH", players = THE_FLOOR.qualified + MINUTE.qualified, qualified = 4, playerRows = intArrayOf(8)),
     WINNING_POINTS("WINNING POINTS", players = THEME_RUSH.qualified, qualified = 1, playerRows = intArrayOf(4)),
+    LOSING_POINTS("LOSING POINTS", players = THEME_RUSH.qualified, qualified = 1, playerRows = intArrayOf(4)),
     PODIUM("Podium")
 }

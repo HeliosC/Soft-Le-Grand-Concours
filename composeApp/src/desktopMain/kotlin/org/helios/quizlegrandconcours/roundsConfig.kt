@@ -7,12 +7,15 @@ import org.helios.quizlegrandconcours.rounds.theFloor.TheFloorScore
 import org.helios.quizlegrandconcours.rounds.theFloor.TheFloorScore.getSortedPlayersTotal
 import org.helios.quizlegrandconcours.util.ScoreUtil.compareWithSeeding
 import org.helios.quizlegrandconcours.viewmodel.HomeViewModel
+import org.helios.quizlegrandconcours.viewmodel.LosingPointsViewModel
 import org.helios.quizlegrandconcours.viewmodel.ThemeRushViewModel
 import org.helios.quizlegrandconcours.viewmodel.MinuteViewModel
 import org.helios.quizlegrandconcours.viewmodel.PodiumViewModel
 import org.helios.quizlegrandconcours.viewmodel.QCMViewModel
 import org.helios.quizlegrandconcours.viewmodel.RoundViewModel
 import org.helios.quizlegrandconcours.viewmodel.TheFloorViewModel
+import org.helios.quizlegrandconcours.viewmodel.WinningPointsViewModel
+import java.lang.ProcessBuilder.Redirect.to
 
 /** Used to refence a specific round of the format declared in [ROUNDS] */
 object RoundTag {
@@ -23,6 +26,7 @@ object RoundTag {
     const val MINUTE = "MINUTE"
     const val THEME_RUSH = "THEME_RUSH"
     const val WINNING_POINTS = "WINNING_POINTS"
+    const val LOSING_POINTS = "LOSING_POINTS"
     const val PODIUM = "PODIUM"
 }
 
@@ -47,12 +51,12 @@ val ROUNDS: List<Pair<String, RoundViewModel<out Round, out RoundState>>> = list
             )
         }
 
-        val nextVM2 = rounds.toMap()[RoundTag.MINUTE] as? MinuteViewModel ?: return@HomeViewModel
+        val nextVM2 = rounds.toMap()[RoundTag.LOSING_POINTS] as? LosingPointsViewModel ?: return@HomeViewModel
 
         nextVM2.updateState {
             copy(
-                players = homeState.players.take(12),
-                desksState = homeState.players.take(12).associateWith { DeskState.IDLE }
+                players = homeState.players.take(4),
+                desksState = homeState.players.take(4).associateWith { DeskState.IDLE }
             )
         }
     },
@@ -124,14 +128,14 @@ val ROUNDS: List<Pair<String, RoundViewModel<out Round, out RoundState>>> = list
         //playersWinningPoints = players.compareWithSeeding(scoresThemeRush, seeding).take(RoundGameState.THEME_RUSH.qualified)
     },
 
-    /*"WINNING POINTS" to WinningPointsViewModel(
-        Round.WinningPoints(
+    RoundTag.LOSING_POINTS to LosingPointsViewModel(
+        Round.LosingPoints(
             players = 4,
             qualified = 1
         )
     ) { rounds ->
 
-    },*/
+    },
 
     /*if (sortedPlayers.isEmpty()) return
 

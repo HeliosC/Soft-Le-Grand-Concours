@@ -58,7 +58,7 @@ fun Desk(
     id: Int,
     score: Int,
     answer: Char?,
-    onScoreChangedOnDesk: OnScoreChangeOnDesk,
+    onScoreChangedOnDesk: OnScoreChangeOnDesk?,
     //correctAnswer: Char, //TODO: remove 'handled as DeskState
     gameState: QCMQuestionState,
     player: PlayerInfoAPI?,
@@ -326,13 +326,13 @@ fun Desk(
                                         .onClick(
                                             matcher = PointerMatcher.mouse(PointerButton.Secondary),
                                             onClick = {
-                                                onScoreChangedOnDesk.onScoreDecrease(id)
+                                                onScoreChangedOnDesk?.onScoreDecrease(id)
                                             }
                                         ).padding(top = 0.dp),
                                     colors = ButtonDefaults.textButtonColors(Color.Transparent),
                                     elevation = null,
                                     onClick = {
-                                        onScoreChangedOnDesk.onScoreIncrease(id)
+                                        onScoreChangedOnDesk?.onScoreIncrease(id)
                                     }
                                 ) {
                                     Column(Modifier.onGloballyPositioned {
@@ -429,6 +429,7 @@ enum class DeskState(
     fun hasBuzzersRemaining(state: RoundGameState) =
         when(state) {
             RoundGameState.WINNING_POINTS -> (this == IDLE || (WinningPointsConst.MAX_BUZZER_PER_PLAYER > 1 && this in listOf(IDLE, FIRST_BUZZING, FIRST_BUZZ_USED)))
+            RoundGameState.LOSING_POINTS -> this == IDLE
 
             RoundGameState.Home,RoundGameState.QCM, RoundGameState.THE_FLOOR, RoundGameState.MINUTE, RoundGameState.THEME_RUSH, RoundGameState.PODIUM -> false
         }

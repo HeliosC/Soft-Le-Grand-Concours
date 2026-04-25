@@ -48,6 +48,7 @@ import org.helios.quizlegrandconcours.viewmodel.feature.IUpdatePlayerScore
 import org.helios.quizlegrandconcours.viewmodel.QCMViewModel
 import org.helios.quizlegrandconcours.viewmodel.RoundViewModel
 import org.helios.quizlegrandconcours.viewmodel.TheFloorViewModel
+import org.helios.quizlegrandconcours.viewmodel.feature.IBuzzerRound
 import org.helios.quizlegrandconcours.viewmodel.feature.ICanEliminate
 import org.helios.quizlegrandconcours.viewmodel.feature.IChangeQuestion
 import org.helios.quizlegrandconcours.viewmodel.feature.IThemeRound
@@ -99,6 +100,7 @@ fun AdminPanel(
             is RoundState.Minute -> uiState.currentQuestion
             is RoundState.ThemeRush -> uiState.currentQuestion
             is RoundState.WinningPoints -> uiState.currentQuestion
+            is RoundState.LosingPoints -> uiState.currentQuestion
         }
     }
 
@@ -403,14 +405,17 @@ fun AdminPanel(
         Row {
             //generate round
             if (!roundsState.isLastRound) {
+                val nextRound = roundsState.roundsVM[roundsState.currentRoundIndex.value + 1]
+
                 SmallButton(
                     modifier = adminButtonStyle,
                     onClick = {
-                        roundVM.initNextRound(roundsState.roundsVM)
+                        iAdminPanel.initNextRound(nextRound.second)
+                        //roundVM.initNextRound(roundsState.roundsVM)
                     }
                 ) {
                     Text(
-                        text = "Generate Round ${roundsState.roundsVM[roundsState.currentRoundIndex.value + 1].first}"
+                        text = "Generate Round ${nextRound.first}"
                     )
                 }
             }
@@ -430,7 +435,7 @@ fun AdminPanel(
         }
 
         //Buzzers
-        if (gameState.tieBreakData.isTieBreakOn || roundVM.roundData.legacyState == RoundGameState.WINNING_POINTS) {
+        if (gameState.tieBreakData.isTieBreakOn || roundVM is IBuzzerRound) {
             Column(Modifier.padding(4.dp).border(width = 2.dp, color = Color.Gray).padding(4.dp)) {
                 Row {
                     Text(
