@@ -46,10 +46,7 @@ import org.helios.quizlegrandconcours.component.answerModifier
 import org.helios.quizlegrandconcours.component.deskModifier
 import org.helios.quizlegrandconcours.icons.getQuestion
 import org.helios.quizlegrandconcours.model.*
-import org.helios.quizlegrandconcours.model.round.RoundGameState
-import org.helios.quizlegrandconcours.util.ListUtil.splitIndexed
-import org.helios.quizlegrandconcours.util.repeatElementHorizontally
-import org.helios.quizlegrandconcours.util.verticalGrid3Layers
+import org.helios.quizlegrandconcours.model.round.DesksLayout
 import org.helios.quizlegrandconcours.viewmodel.QCMViewModel
 import org.jetbrains.compose.resources.Font
 import org.jetbrains.compose.resources.painterResource
@@ -185,12 +182,8 @@ fun QCMRoundScreen(
                             }
                         }
 
-                        uiState.players.splitIndexed(*RoundGameState.QCM.playerRows).forEachIndexed { rowIndex, playersRow ->
-                            verticalGrid3Layers(rowIndex) {
-                                repeatElementHorizontally(playersRow.size, RoundGameState.QCM.playerRows.max()) { indexInRow ->
-                                    getDesk(playersRow[indexInRow].index)
-                                }
-                            }
+                        DesksLayout(viewModel.roundData.arrangement) {
+                            getDesk(it)
                         }
 
                         //Question Section

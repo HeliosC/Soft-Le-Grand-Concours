@@ -4,7 +4,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
@@ -37,7 +36,7 @@ fun verticalPercentageOffset(offset: Float, element: @Composable RowScope.() -> 
 }
 
 @Composable
-fun BoxScope.verticalGrid3Layers(position: Int, withBuzzer: Boolean = false, element: @Composable RowScope.() -> Unit) {
+fun verticalGrid3Layers(position: Int, withBuzzer: Boolean = false, element: @Composable RowScope.() -> Unit) {
     Box(Modifier.fillMaxSize()) {
         Column {
             val withBuzzerOffset = if (withBuzzer) 0.02f else 0f
@@ -60,7 +59,7 @@ fun BoxScope.verticalGrid3Layers(position: Int, withBuzzer: Boolean = false, ele
 }
 
 @Composable
-fun BoxScope.verticalGrid2Layers(
+fun verticalGrid2Layers(
     position: Int,
     withBuzzer: Boolean = false,
     elementWeight: Float = 0.45f,

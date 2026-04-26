@@ -14,6 +14,7 @@ sealed interface Round {
     val fileSuffix: String
     val titleResource: DrawableResource?
     val players: Int
+    val arrangement: DeskArrangement
     val qualified: Int
 
     object Home: Round {
@@ -23,12 +24,14 @@ sealed interface Round {
         override val titleResource: DrawableResource? = null
         override val players: Int = Int.MAX_VALUE
         override val qualified: Int = Int.MAX_VALUE
+        override val arrangement: DeskArrangement = DeskArrangement(0, listOf(listOf()))
     }
 
     data class QCM(
         override val fileSuffix: String = "QCM",
         override val players: Int,
         override val qualified: Int,
+        override val arrangement: DeskArrangement,
         override val titleResource: DrawableResource = Res.drawable.titre_manche_warmup
     ): Round {
         override val legacyState: RoundGameState = RoundGameState.QCM
@@ -38,6 +41,7 @@ sealed interface Round {
         override val fileSuffix: String = "TheFloor",
         override val players: Int,
         override val qualified: Int,
+        override val arrangement: DeskArrangement,
         override val titleResource: DrawableResource = Res.drawable.titre_manche_duels
     ): Round {
         override val legacyState: RoundGameState = RoundGameState.THE_FLOOR
@@ -47,6 +51,7 @@ sealed interface Round {
         override val fileSuffix: String = "Splash",
         override val players: Int,
         override val qualified: Int,
+        override val arrangement: DeskArrangement,
         override val titleResource: DrawableResource = Res.drawable.titre_manche_repechages
     ): Round {
         override val legacyState: RoundGameState = RoundGameState.SPLASH
@@ -57,6 +62,7 @@ sealed interface Round {
         override val fileSuffix: String = "Minute",
         override val players: Int,
         override val qualified: Int,
+        override val arrangement: DeskArrangement,
         override val titleResource: DrawableResource = Res.drawable.titre_manche_repechages
     ): Round {
         override val legacyState: RoundGameState = RoundGameState.MINUTE
@@ -66,6 +72,7 @@ sealed interface Round {
         override val fileSuffix: String = "ThemeRush",
         override val players: Int,
         override val qualified: Int,
+        override val arrangement: DeskArrangement,
         override val titleResource: DrawableResource = Res.drawable.titre_manche_demifinale
     ): Round {
         override val legacyState: RoundGameState = RoundGameState.THEME_RUSH
@@ -75,6 +82,7 @@ sealed interface Round {
         override val fileSuffix: String = "WinningPoints",
         override val players: Int,
         override val qualified: Int,
+        override val arrangement: DeskArrangement,
         override val titleResource: DrawableResource = Res.drawable.titre_manche_finale
     ): Round {
         override val legacyState: RoundGameState = RoundGameState.WINNING_POINTS
@@ -84,6 +92,7 @@ sealed interface Round {
         override val fileSuffix: String = "LosingPoints",
         override val players: Int,
         override val qualified: Int,
+        override val arrangement: DeskArrangement,
         override val titleResource: DrawableResource = Res.drawable.titre_manche_finale
     ): Round {
         override val legacyState: RoundGameState = RoundGameState.LOSING_POINTS
@@ -96,6 +105,7 @@ sealed interface Round {
         override val titleResource: DrawableResource? = null
         override val players: Int = Int.MAX_VALUE
         override val qualified: Int = Int.MAX_VALUE
+        override val arrangement: DeskArrangement = DeskArrangement(0, listOf(listOf()))
     }
 
 }

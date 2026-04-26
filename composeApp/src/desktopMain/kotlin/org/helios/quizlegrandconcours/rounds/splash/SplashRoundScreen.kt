@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.onClick
 import androidx.compose.material.Card
@@ -38,9 +37,8 @@ import org.helios.quizlegrandconcours.component.Desk
 import org.helios.quizlegrandconcours.component.DeskState
 import org.helios.quizlegrandconcours.component.deskModifier
 import org.helios.quizlegrandconcours.model.TieBreakData
+import org.helios.quizlegrandconcours.model.round.DesksLayout
 import org.helios.quizlegrandconcours.rounds.qcm.QCMQuestionState
-import org.helios.quizlegrandconcours.util.repeatElementHorizontally
-import org.helios.quizlegrandconcours.util.verticalGrid3Layers
 import org.helios.quizlegrandconcours.viewmodel.SplashViewModel
 
 @Composable
@@ -104,32 +102,12 @@ fun SplashRoundScreen(
                             )
                         }
 
-                        uiState.teams.forEachIndexed { rowIndex, team ->
-                            verticalGrid3Layers(rowIndex) {
-                                repeatElementHorizontally(elementsToDisplay = if (rowIndex == 1) 2 else 3, totalElement = 3) { indexInRow ->
+                        val playersByTeam = uiState.teams.map { team -> team.players.map { it to team.type } }.flatten()
+                        DesksLayout(viewModel.roundData.arrangement) { index ->
+                            val (id, team) = playersByTeam.getOrNull(index) ?: return@DesksLayout
+                            val player = playersData[id]
 
-                                    val playerIndexInTeam = when (rowIndex) {
-                                        0 -> if (indexInRow > 1) {
-                                            Box(Modifier.weight(1f))
-                                            return@repeatElementHorizontally
-                                        } else {
-                                            indexInRow
-                                        }
-
-                                        2 -> if (indexInRow == 0) {
-                                            Box(Modifier.weight(1f))
-                                            return@repeatElementHorizontally
-                                        } else {
-                                            indexInRow -1
-                                        }
-
-                                        else -> indexInRow
-                                    }
-
-                                    val player = team.players[playerIndexInTeam]
-                                    getDesk(player, playersData[player], team.type)
-                                }
-                            }
+                            getDesk(id, player, team)
                         }
                     }
                 }

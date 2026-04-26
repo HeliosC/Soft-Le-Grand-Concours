@@ -14,9 +14,8 @@ import org.helios.quizlegrandconcours.api.PlayerInfoAPI
 import org.helios.quizlegrandconcours.component.Desk
 import org.helios.quizlegrandconcours.component.DeskState
 import org.helios.quizlegrandconcours.component.deskModifier
+import org.helios.quizlegrandconcours.model.round.DesksLayout
 import org.helios.quizlegrandconcours.rounds.qcm.QCMQuestionState
-import org.helios.quizlegrandconcours.util.repeatElementHorizontally
-import org.helios.quizlegrandconcours.util.verticalGrid1Layer
 import org.helios.quizlegrandconcours.viewmodel.LosingPointsViewModel
 import org.jetbrains.compose.ui.tooling.preview.Preview
 
@@ -61,12 +60,8 @@ fun LosingPointsRoundScreen(
                     }
                 }
 
-                val deskOnLine1 = viewModel.roundData.players
-
-                verticalGrid1Layer {
-                    repeatElementHorizontally(deskOnLine1, deskOnLine1 + 1) { index ->
-                        getDesk(index)
-                    }
+                DesksLayout(viewModel.roundData.arrangement) {
+                    getDesk(it)
                 }
             }
             Box(Modifier.weight(0.5f))

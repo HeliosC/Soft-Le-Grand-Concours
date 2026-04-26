@@ -37,13 +37,10 @@ import org.helios.quizlegrandconcours.icons.TheFloorDuelLayout
 import org.helios.quizlegrandconcours.icons.getTheFloorDuelClueLayout
 import org.helios.quizlegrandconcours.icons.getTheFloorDuelLayout
 import org.helios.quizlegrandconcours.model.*
-import org.helios.quizlegrandconcours.model.round.RoundGameState
+import org.helios.quizlegrandconcours.model.round.DesksLayout
 import org.helios.quizlegrandconcours.rounds.qcm.QCMQuestionState
 import org.helios.quizlegrandconcours.rounds.theFloor.TheFloorScore.getPlayerTotal
 import org.helios.quizlegrandconcours.util.ColorUtil
-import org.helios.quizlegrandconcours.util.ListUtil.splitIndexed
-import org.helios.quizlegrandconcours.util.repeatElementHorizontally
-import org.helios.quizlegrandconcours.util.verticalGrid2Layers
 import org.helios.quizlegrandconcours.viewmodel.TheFloorViewModel
 import org.jetbrains.compose.resources.Font
 import org.jetbrains.compose.ui.tooling.preview.Preview
@@ -187,19 +184,12 @@ fun TheFloorRoundScreen(
                     val elementWeight = 0.55f
                     val offset = 0.449f
 
-                    uiState.players.splitIndexed(*RoundGameState.THE_FLOOR.playerRows).forEachIndexed { rowIndex, playersRow ->
-                        verticalGrid2Layers(rowIndex, elementWeight = elementWeight, offset = offset) {
-                            repeatElementHorizontally(playersRow.size + if (rowIndex == 1) 1 else 0, RoundGameState.THE_FLOOR.playerRows.max() + 1) { indexInRow ->
-                                //empty space in the middle of the bottom line
-                                if (rowIndex == 1 && indexInRow == (playersRow.size / 2)) {
-                                    Spacer(Modifier.weight(1f))
-                                }
-
-                                if (indexInRow < playersRow.size) {
-                                    getDesk(playersRow[indexInRow].index, deskModifier.weight(1f))
-                                }
-                            }
-                        }
+                    DesksLayout(
+                        layout = viewModel.roundData.arrangement,
+                        elementWeight = elementWeight,
+                        offset = offset
+                    ) {
+                        getDesk(it, deskModifier.weight(1f))
                     }
                 }
 
