@@ -274,6 +274,7 @@ sealed interface RoundStateDataServerSaved<RS: RoundState> {
         )
     }
 
+    @Serializable
     data class LosingPoints(
         val desksState: HashMap<Int, DeskState>,
         val players: List<Int>,
