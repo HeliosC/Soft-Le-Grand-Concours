@@ -61,7 +61,7 @@ val ROUNDS: List<Pair<String, RoundViewModel<out Round, out RoundState>>> = list
         val qcmState = (rounds.toMap()[RoundTag.QCM] as? QCMViewModel)?.state?.value ?: return@QCMViewModel
         val theFloorVM = rounds.toMap()[RoundTag.THE_FLOOR] as? TheFloorViewModel ?: return@QCMViewModel
 
-        val sortedPlayers = qcmState.players.compareWithSeeding(qcmState.scores, qcmState.seeding)
+        val sortedPlayers = qcmState.players.compareWithSeeding(qcmState.scores, qcmState.times)
 
         theFloorVM.updateState {
             copy(

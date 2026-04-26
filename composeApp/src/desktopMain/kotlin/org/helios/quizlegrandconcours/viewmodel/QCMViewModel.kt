@@ -21,6 +21,8 @@ import org.helios.quizlegrandconcours.model.round.RoundGameState
 import org.helios.quizlegrandconcours.model.round.RoundState
 import org.helios.quizlegrandconcours.model.RoundStateDataServerSaved
 import org.helios.quizlegrandconcours.rounds.qcm.ConstQCM
+import org.helios.quizlegrandconcours.rounds.qcm.QCMPlayerAnswer
+import org.helios.quizlegrandconcours.util.ApiClient
 import org.helios.quizlegrandconcours.util.DataFileManager
 import org.helios.quizlegrandconcours.util.SoundPlayer
 import org.helios.quizlegrandconcours.viewmodel.feature.IRoundSeeding
@@ -146,7 +148,9 @@ class QCMViewModel(
                     println("GET ANSWERS: " + response.data.answers)
                     _state.update {
                         it.copy(
-                            answers = response.data.answers.mapIndexed { id, player -> id to player }.toMap(),
+                            answers = response.data.answers.associate { answer ->
+                                ApiClient.clientIdToPlayerId(answer.playerId) to QCMPlayerAnswer(answer.answer, answer.time)
+                            },
                             questionState = QCMQuestionState.ANSWER_CD_END
                         )
                     }
@@ -175,7 +179,7 @@ class QCMViewModel(
 
             val desksState = state.value.desksState.toMutableMap()
             state.value.players.forEach { id ->
-                val playerAnswer = state.value.answers[id]
+                val playerAnswer = state.value.answers[id]?.answer
                 if (state.value.desksState[id] != DeskState.ELIMINATED) {
                     desksState[id] =
                         if (playerAnswer == state.value.correctAnswer) DeskState.CORRECT_ANSWER else DeskState.WRONG_ANSWER
@@ -192,7 +196,7 @@ class QCMViewModel(
         if (state.value.questionState == QCMQuestionState.PLAYER_ANSWERS_DISPLAYED && !state.value.isPreviousQuestionDisplayed) {
             val scores = state.value.scores.toMutableMap()
             state.value.answers.forEach { (id, answer) ->
-                if (answer == state.value.correctAnswer) {
+                if (answer.answer == state.value.correctAnswer) {
                     scores[id] = (scores[id] ?: 0) + 1
                 }
             }
@@ -206,7 +210,12 @@ class QCMViewModel(
                 questionState = QCMQuestionState.SCORES,
                 scores = scores,
                 desksState = desksState,
-                answers = mutableMapOf()
+                answers = mutableMapOf(),
+                times = it.times.toMutableMap().also { times ->
+                    it.answers.forEach { answer ->
+                        times[answer.key] = (times[answer.key] ?: 0) + answer.value.time
+                    }
+                }
             )}
 
             saveDataToServer()

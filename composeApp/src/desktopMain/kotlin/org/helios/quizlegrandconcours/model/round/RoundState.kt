@@ -8,6 +8,7 @@ import org.helios.quizlegrandconcours.model.QuestionTheFloorData
 import org.helios.quizlegrandconcours.model.ThemeTheFloor
 import org.helios.quizlegrandconcours.model.ThemeWithQuestionsData
 import org.helios.quizlegrandconcours.model.TimerState
+import org.helios.quizlegrandconcours.rounds.qcm.QCMPlayerAnswer
 import org.helios.quizlegrandconcours.rounds.themeRush.ThemeRushState
 import org.helios.quizlegrandconcours.rounds.qcm.QCMQuestionState
 import org.helios.quizlegrandconcours.rounds.splash.SplashQuestion
@@ -32,7 +33,8 @@ sealed interface RoundState {
         override val players: List<Int> = emptyList(),
         val scores: Map<Int, Int> = emptyMap(),
         val seeding: Map<Int, Int> = emptyMap(),
-        val answers: Map<Int, Char?> = emptyMap(),
+        val answers: Map<Int, QCMPlayerAnswer> = emptyMap(),
+        val times: Map<Int, Int> = emptyMap(),
         val correctAnswer: Char? = null,
         val questions: List<QuestionQCMData> = emptyList(),
         val currentQuestionIndex: Int = -1,

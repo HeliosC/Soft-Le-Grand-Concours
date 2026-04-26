@@ -7,6 +7,7 @@ import org.helios.quizlegrandconcours.component.ThemeStatus
 import org.helios.quizlegrandconcours.component.stopwatch.StopWatch
 import org.helios.quizlegrandconcours.model.RoundStateDataServerSaved.Home
 import org.helios.quizlegrandconcours.model.round.RoundState
+import org.helios.quizlegrandconcours.rounds.qcm.QCMPlayerAnswer
 import org.helios.quizlegrandconcours.rounds.themeRush.ThemeRushState
 import org.helios.quizlegrandconcours.rounds.qcm.QCMQuestionState
 import org.helios.quizlegrandconcours.rounds.splash.SplashQuestion
@@ -73,7 +74,8 @@ sealed interface RoundStateDataServerSaved<RS: RoundState> {
         val players: List<Int>,
         val scores: HashMap<Int, Int>,
         val seeding: HashMap<Int, Int>,
-        val answers: HashMap<Int, Char?>,
+        val answers: HashMap<Int, QCMPlayerAnswer>,
+        val times: HashMap<Int, Int>,
         val correctAnswer: Char?,
         val questions: List<QuestionQCMData>,
         val currentQuestionIndex: Int,
@@ -86,6 +88,7 @@ sealed interface RoundStateDataServerSaved<RS: RoundState> {
             HashMap(state.scores),
             HashMap(state.seeding),
             HashMap(state.answers),
+            HashMap(state.times),
             state.correctAnswer,
             state.questions,
             state.currentQuestionIndex,
@@ -99,6 +102,7 @@ sealed interface RoundStateDataServerSaved<RS: RoundState> {
             scores,
             seeding,
             answers,
+            times,
             correctAnswer,
             questions,
             currentQuestionIndex,

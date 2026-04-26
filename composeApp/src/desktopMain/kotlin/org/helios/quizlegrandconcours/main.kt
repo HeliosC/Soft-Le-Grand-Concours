@@ -31,6 +31,7 @@ import io.ktor.client.plugins.contentnegotiation.*
 import io.ktor.client.request.*
 import io.ktor.http.*
 import io.ktor.serialization.kotlinx.json.*
+import korlibs.io.lang.parseInt
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.Json
 import org.helios.quizlegrandconcours.adminactions.IAdminAction
@@ -70,7 +71,7 @@ import quizlegrandconcours.composeapp.generated.resources.*
 import java.awt.*
 import kotlin.collections.set
 
-const val TEST_DATA = true
+const val TEST_DATA = false
 const val ERROR_IN_DIALOG = false
 
 fun main() {
@@ -205,7 +206,7 @@ fun MainScreen(
                             gameViewModel.setPlayers(mockedPlayers.toMap())
                             roundsState.getVMByTag<HomeViewModel>(RoundTag.HOME)?.updateState { copy(players = mockedPlayers.map { it.first }) }
                         } else {
-                            val players = playersResponse.data.mapIndexed { id, player -> id to player }
+                            val players = playersResponse.data.map { player -> ApiClient.clientIdToPlayerId(player.discordId) to player }
                             gameViewModel.setPlayers(players.toMap())
 
                             roundsState.getVMByTag<HomeViewModel>(RoundTag.HOME)?.updateState {

@@ -22,6 +22,7 @@ import io.ktor.client.HttpClient
 import korlibs.io.async.launch
 import korlibs.math.roundDecimalPlaces
 import korlibs.memory.toInt
+import korlibs.time.milliseconds
 import org.helios.quizlegrandconcours.buzzer.BuzzerManager
 import org.helios.quizlegrandconcours.adminactions.IAdminAction
 import org.helios.quizlegrandconcours.component.AnswerEnum
@@ -32,7 +33,6 @@ import org.helios.quizlegrandconcours.component.conditionalColors
 import org.helios.quizlegrandconcours.component.theFloor.TheFloorAddAndRemoveButtonPlayers
 import org.helios.quizlegrandconcours.model.*
 import org.helios.quizlegrandconcours.model.round.Round
-import org.helios.quizlegrandconcours.model.round.RoundGameState
 import org.helios.quizlegrandconcours.model.round.RoundState
 import org.helios.quizlegrandconcours.model.round.RoundsUIState
 import org.helios.quizlegrandconcours.rounds.qcm.QCMQuestionState
@@ -281,7 +281,7 @@ fun AdminPanel(
                     onClick = qcmVM::displayNextQuestion,
                     colors = ButtonDefaults.conditionalColors(state.questionState == QCMQuestionState.SCORES && !state.isPreviousQuestionDisplayed)
                 ) {
-                    Text("Next (${currentQuestion?.let {(it.n) + (state.questionState != QCMQuestionState.SCORES).toInt()} ?: "-"})")
+                    Text("Next (${(currentQuestion.n) + (state.questionState != QCMQuestionState.SCORES).toInt()})")
                 }
 
                 SmallButton(
@@ -325,7 +325,7 @@ fun AdminPanel(
                         border = BorderStroke(5.dp, if (state.questionState == QCMQuestionState.ANSWER_CD_END || state.questionState == QCMQuestionState.CORRECT_ANSWER_DISPLAYED) Color.Green else Color.Blue)
                     ) {
                         Text(
-                            """${answer.answer} (${state.answers.count { it.value == answer.answer }})${currentQuestion?.let { " - " + answer.getAnswerFromData(it) }}"""
+                            """${answer.answer} (${state.answers.count { it.value.answer == answer.answer }})${" - " + answer.getAnswerFromData(currentQuestion)}"""
                         )
                     }
                 }
@@ -559,15 +559,31 @@ fun AdminPanel(
                 Row(Modifier.background(if (index % 2 == 1) Color.White else Color.LightGray)) {
                     AdminPlayerTableCell(weight1, modifier = Modifier.wrapContentHeight()) {
                         Text(
-                            text = playersData[id]?.nickname
-                                    + ((uiState as? RoundState.QCM)?.answers[id]?.let { " ($it)" } ?: ""),
-                            maxLines = 1,
+                            text = playersData[id]?.nickname +
+                                    ((uiState as? RoundState.QCM)?.let { qcmState ->
+                                        val answer = qcmState.answers[id]
+                                        " (${answer?.answer ?: '-'})" +
+                                                "\n(${answer?.time?.milliseconds?.seconds ?: '-'} / ${qcmState.times[id]?.milliseconds?.seconds ?: '-'})"
+                                    } ?: ""),
+                            maxLines = 2,
                             modifier = Modifier.weight(weight1).fillMaxHeight().align(Alignment.CenterVertically),
-                            color = if(buzzersState.playerBuzzerOrder.getOrNull(buzzersState.playerBuzzerCurrentPosition) == id ||
-                                (uiState as? RoundState.QCM)?.let { it.correctAnswer != null && it.answers[id] == it.correctAnswer } == true)
-                                Color.Green
-                            else
-                                Color.Black,
+                            color = when {
+                                buzzersState.playerBuzzerOrder.getOrNull(buzzersState.playerBuzzerCurrentPosition) == id -> Color.Green
+                                uiState is RoundState.QCM -> {
+                                    val qcmState = (uiState as RoundState.QCM)
+                                    val answer = qcmState.answers[id]
+                                    if(qcmState.correctAnswer != null && answer?.answer == qcmState.correctAnswer) {
+                                        if (answer.time == qcmState.answers.minOf { it.value.time }) {
+                                            Color.Blue
+                                        } else {
+                                            Color.Green
+                                        }
+                                    } else {
+                                        Color.Red
+                                    }
+                                }
+                                else -> Color.Black
+                            },
                             textAlign = TextAlign.Center
                         )
                     }
@@ -604,7 +620,7 @@ fun AdminPanel(
                         }
 
 
-                        (roundVM as? WinningPointsViewModel)?.withState { winningPointsVM, state ->
+                        (roundVM as? WinningPointsViewModel)?.withState { winningPointsVM, _ ->
                             SmallButton(
                                 modifier = adminButtonStyle.weight(1f),
                                 onClick = {

@@ -55,8 +55,6 @@ import quizlegrandconcours.composeapp.generated.resources.Raleway_Bold
 import quizlegrandconcours.composeapp.generated.resources.Res
 import quizlegrandconcours.composeapp.generated.resources.fond
 
-const val RATIO_TO_1080 = 1.33f
-
 @Composable
 @Preview
 fun QCMRoundScreen(
@@ -165,7 +163,7 @@ fun QCMRoundScreen(
                                     modifier = deskModifier.weight(1f).wrapContentHeight(),
                                     id = id,
                                     score = uiState.scores[id] ?: 0,
-                                    answer = uiState.answers[id],
+                                    answer = uiState.answers[id]?.answer,
                                     onScoreChangedOnDesk = onScoreChangeOnDesk,
                                     gameState = uiState.questionState,
                                     player = playersData[id],
