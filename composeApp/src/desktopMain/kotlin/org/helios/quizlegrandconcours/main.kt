@@ -19,6 +19,7 @@ import androidx.compose.ui.graphics.ClipOp
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.graphics.painter.BitmapPainter
 import androidx.compose.ui.input.key.*
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
@@ -641,6 +642,16 @@ fun displayManche(
                     model = it,
                     contentDescription = "Info image",
                     filterQuality = FilterQuality.High
+                )
+            }
+        }
+
+        gameState.displayedFileImage?.let { bitmap ->
+            Box(Modifier.zIndex(1f).padding(64.dp).fillMaxSize(0.78f).align(Alignment.BottomCenter)) {
+                Image(
+                    modifier = Modifier.fillMaxSize(),
+                    painter = BitmapPainter(bitmap),
+                    contentDescription = ""
                 )
             }
         }

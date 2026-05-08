@@ -4,11 +4,12 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.decodeToImageBitmap
 import kotlinx.serialization.Serializable
 import org.helios.quizlegrandconcours.component.ThemeStatus
-import quizlegrandconcours.composeapp.generated.resources.Res
+import org.helios.quizlegrandconcours.util.ImageUtil.findImageResourceWithoutExtension
 
 interface IQuestionData {
     val n: Int
     val question: String
+    val questionFile: String?
     val info: String?
     val answer: String
 
@@ -31,6 +32,8 @@ data class QuestionQCMData(
     override val info: String?,
     override val answer: String
 ): IQuestionData {
+    override val questionFile: String? = null
+
     companion object {
         fun from(data: QuestionQCMJsonData, nQuestion: Int): QuestionQCMData {
             val shuffledAnswers = data.answers.shuffled()
@@ -58,6 +61,7 @@ data class QuestionClassicData(
     override val info: String?,
     override val answer: String
 ): IQuestionData {
+    override val questionFile: String? = null
 
     constructor(n: Int, data: QuestionClassicJson): this(
         n = n,
@@ -81,7 +85,8 @@ data class QuestionClassicJson(
     val question: String,
     val answer: String,
     val info: String? = null,
-    val theme: String? = null
+    val theme: String? = null,
+    val questionFile: String? = null
 )
 
 interface ITheme {
@@ -156,19 +161,6 @@ data class ThemeTheFloor(
         private const val IMAGE_ANSWER_SUFFIX = "_rp"
         private const val IMAGE_FOLDER = "files/TheFloor/Images/"
 
-        private suspend fun findImageResourceWithoutExtension(pathWithoutExtension: String): ByteArray? {
-            val extensions = listOf("jpg", "png", "jpeg", "webp")
-
-            for (ext in extensions) {
-                val pathWithExtension = "$pathWithoutExtension.$ext"
-                try {
-                    return Res.readBytes(pathWithExtension)
-                } catch (_: Exception) { }
-            }
-
-            return null
-        }
-
         suspend fun fromJson(data: ThemeTheFloorJson) =
             ThemeTheFloor(
                 data.theme,
@@ -177,23 +169,36 @@ data class ThemeTheFloor(
                 data.info,
                 0,
                 data.images.sortedBy { it.difficulty }.mapIndexed { index, image ->
-                    QuestionTheFloorData(
-                        n = index + 1,
-                        imageQuestion = when (data.type){
-                            ThemeTheFloorType.Photos -> TheFloorQuestionType.Image(
-                                (findImageResourceWithoutExtension("${IMAGE_FOLDER}${data.folder}/${image.name}") ?: throw Exception("Cannot find resource for path: ${IMAGE_FOLDER}${data.folder}/${image.name}")).decodeToImageBitmap()
-                            )
-                            ThemeTheFloorType.Texte -> TheFloorQuestionType.Text(image.name)
-                        },
-                        imageAnswer = when (data.type){
-                            ThemeTheFloorType.Photos -> findImageResourceWithoutExtension("${IMAGE_FOLDER}${data.folder}/${image.name + IMAGE_ANSWER_SUFFIX}")?.let { TheFloorQuestionType.Image(it.decodeToImageBitmap()) }
-                            ThemeTheFloorType.Texte -> null
-                        },
-                        difficulty = image.difficulty,
-                        clue = image.clue,
-                        answer = image.answer ?: image.name
-                    )
-                }
+                    //println(image.name)
+                    try {
+                        QuestionTheFloorData(
+                            n = index + 1,
+                            imageQuestion = when (data.type) {
+                                ThemeTheFloorType.Photos -> TheFloorQuestionType.Image(
+                                    (findImageResourceWithoutExtension("${IMAGE_FOLDER}${data.folder}/${image.name}")
+                                        ?: throw Exception("Cannot find resource for path: ${IMAGE_FOLDER}${data.folder}/${image.name}")).decodeToImageBitmap()
+                                )
+
+                                ThemeTheFloorType.Texte -> TheFloorQuestionType.Text(image.name)
+                            },
+                            imageAnswer = when (data.type) {
+                                ThemeTheFloorType.Photos -> findImageResourceWithoutExtension("${IMAGE_FOLDER}${data.folder}/${image.name + IMAGE_ANSWER_SUFFIX}")?.let {
+                                    TheFloorQuestionType.Image(
+                                        it.decodeToImageBitmap()
+                                    )
+                                }
+
+                                ThemeTheFloorType.Texte -> null
+                            },
+                            difficulty = image.difficulty,
+                            clue = image.clue,
+                            answer = image.answer ?: image.name
+                        )
+                    } catch (e: Exception) {
+                        println("MARCHE PAS ${data.folder} ${image.name} $e")
+                        null
+                    }
+                }.filterNotNull()
             )
 
     }
@@ -215,6 +220,7 @@ data class QuestionTheFloorData (
     val clue: String?,
     override val answer: String
 ): IQuestionData {
+    override val questionFile: String? = null
     override val question: String
         get() = answer
 

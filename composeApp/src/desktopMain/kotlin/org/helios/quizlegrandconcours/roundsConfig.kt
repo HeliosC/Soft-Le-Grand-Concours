@@ -48,8 +48,8 @@ val ROUNDS: List<Pair<String, RoundViewModel<out Round, out RoundState>>> = list
 
         nextVM.updateState {
             copy(
-                players = homeState.players.take(16),
-                desksState = homeState.players.take(16).associateWith { DeskState.IDLE }
+                players = homeState.players.take(12),
+                desksState = homeState.players.take(12).associateWith { DeskState.IDLE }
             )
         }
 
@@ -71,7 +71,7 @@ val ROUNDS: List<Pair<String, RoundViewModel<out Round, out RoundState>>> = list
         }
     },
 
-    RoundTag.QCM to QCMViewModel(
+    /*RoundTag.QCM to QCMViewModel(
         Round.QCM(
             players = 12,
             qualified = 12
@@ -87,7 +87,7 @@ val ROUNDS: List<Pair<String, RoundViewModel<out Round, out RoundState>>> = list
                 players = sortedPlayers
             )
         }
-    },
+    },*/
 
     RoundTag.THE_FLOOR to TheFloorViewModel(
         Round.TheFloor(
@@ -95,7 +95,7 @@ val ROUNDS: List<Pair<String, RoundViewModel<out Round, out RoundState>>> = list
             qualified = 12
         )
     ) { rounds ->
-        val qcmState = (rounds.toMap()[RoundTag.QCM] as? QCMViewModel)?.state?.value ?: return@TheFloorViewModel
+        /*val qcmState = (rounds.toMap()[RoundTag.QCM] as? QCMViewModel)?.state?.value ?: return@TheFloorViewModel
         val tfState = (rounds.toMap()[RoundTag.THE_FLOOR] as? TheFloorViewModel)?.state?.value ?: return@TheFloorViewModel
         val podiumVM = rounds.toMap()[RoundTag.PODIUM] as? PodiumViewModel ?: return@TheFloorViewModel
 
@@ -108,7 +108,7 @@ val ROUNDS: List<Pair<String, RoundViewModel<out Round, out RoundState>>> = list
                 players = sortedPlayers,
                 scores = qcmState.scores + playerScores.associate { it.id to it.score } //PAS BON
             )
-        }
+        }*/
     },
 
     "SPLASH" to SplashViewModel(
@@ -129,14 +129,14 @@ val ROUNDS: List<Pair<String, RoundViewModel<out Round, out RoundState>>> = list
         }
     },
 
-    RoundTag.LOSING_POINTS to LosingPointsViewModel(
+    /*RoundTag.LOSING_POINTS to LosingPointsViewModel(
         Round.LosingPoints(
             players = 4,
             qualified = 1
         )
     ) { rounds ->
 
-    },
+    },*/
 
     /*if (sortedPlayers.isEmpty()) return
 

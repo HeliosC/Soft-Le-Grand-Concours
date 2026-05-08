@@ -1,5 +1,6 @@
 package org.helios.quizlegrandconcours.viewmodel
 
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.lifecycle.ViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -53,6 +54,12 @@ class GameViewModel: ViewModel() {
         )}
     }
 
+    fun setDisplayFile(bitmap: ImageBitmap?) {
+        _uiState.update { it.copy(
+            displayedFileImage = bitmap
+        )}
+    }
+
     fun changeBonusQuestion(diff: Int) {
         _uiState.update { it.copy(
             tieBreakData = it.tieBreakData.copy(currentQuestion = it.tieBreakData.currentQuestion + diff)
@@ -83,7 +90,7 @@ class GameViewModel: ViewModel() {
 
     suspend fun loadBonusQuestions(questionFileSuffix: String) {
         val questionsBonus = DataFileManager.loadList<QuestionClassicJson>(Res.readBytes("files/questions/questions-Bonus$questionFileSuffix.json")).mapIndexed { index, question ->
-            QuestionClassicData(index + 1, question)
+            QuestionClassicData(index + 1, question.copy(theme = question.theme + index))
         }
         _uiState.update { it.copy(
             questionsBonus = questionsBonus
@@ -100,6 +107,7 @@ class GameViewModel: ViewModel() {
         val playerVoiceState: Map<Int, Boolean> = emptyMap(),
         val questionsBonus: List<QuestionClassicData> = listOf(),
         val tieBreakData: TieBreakData = TieBreakData(),
-        var displayedInfoImage: String? = null
+        var displayedInfoImage: String? = null,
+        var displayedFileImage: ImageBitmap? = null
     )
 }

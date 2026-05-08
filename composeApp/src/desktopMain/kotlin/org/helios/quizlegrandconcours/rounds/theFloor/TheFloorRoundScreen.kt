@@ -133,17 +133,23 @@ fun TheFloorRoundScreen(
                     modifier = Modifier.weight(0.23f).fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceEvenly,
                     verticalArrangement = Arrangement.SpaceEvenly,
-                    rows = GridCells.Fixed(uiState.themes.size / 4)
+                    rows = GridCells.Fixed(3)//uiState.themes.size / 4)
                 ) {
-                    val themesMirrored = mutableListOf<ThemeTheFloor>().also {
-                        for (column in 0 until (uiState.themes.size/3)) {
-                            for (row in 0 until (uiState.themes.size/4)) {
-                                it.add(uiState.themes[column + row * uiState.themes.size/3])
+                    val themes: MutableList<ThemeTheFloor?> = uiState.themes.toMutableList().map { it }.toMutableList() //).also { it.add(8, null) }
+                    themes.add(8, null)
+                    val themesMirrored = mutableListOf<ThemeTheFloor?>().also {
+                        for (column in 0 until 4) {
+                            for (row in 0 until 3) {
+                                it.add(themes.getOrNull(column + row * 4))
                             }
                         }
                     }
                     themesMirrored.forEach { theme ->
                         item {
+                            if (theme == null) {
+                                Box(Modifier)
+                                return@item
+                            }
                             ThemeButton(
                                 theme = theme,
                                 widthRatio = 4.7f,

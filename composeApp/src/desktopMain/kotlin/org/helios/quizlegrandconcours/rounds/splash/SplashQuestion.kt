@@ -11,6 +11,7 @@ data class SplashQuestion(
     override val question: String,
     override val info: String?,
     override val answer: String,
+    override val questionFile: String?,
     val state: State
 ): IQuestionData {
     constructor(n: Int, fromJSON: QuestionClassicJson): this(
@@ -19,6 +20,7 @@ data class SplashQuestion(
         question = fromJSON.question,
         info = fromJSON.info,
         answer = fromJSON.answer,
+        questionFile = fromJSON.questionFile,
         state = State.Idle
     )
 

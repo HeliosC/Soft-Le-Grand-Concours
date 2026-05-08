@@ -32,7 +32,6 @@ import org.helios.quizlegrandconcours.component.conditionalColors
 import org.helios.quizlegrandconcours.component.theFloor.TheFloorAddAndRemoveButtonPlayers
 import org.helios.quizlegrandconcours.model.*
 import org.helios.quizlegrandconcours.model.round.Round
-import org.helios.quizlegrandconcours.model.round.RoundGameState
 import org.helios.quizlegrandconcours.model.round.RoundState
 import org.helios.quizlegrandconcours.model.round.RoundsUIState
 import org.helios.quizlegrandconcours.rounds.qcm.QCMQuestionState
@@ -236,6 +235,10 @@ fun AdminPanel(
         /** List<ImageName, Url> */
         val urlDisplayable: MutableList<Pair<String, String>> = mutableListOf()
 
+        /*currentQuestion?.questionFile?.let {
+            urlDisplayable.add("Question image" to it)
+        }*/
+
         Regex(GlobalConst.QUESTION_INFO_URL_REGEX).findAll(questionDisplayed).forEach { matchResult ->
             if (matchResult.groupValues.size == 3) {
                 val (match, name, url) = matchResult.groupValues
@@ -254,6 +257,19 @@ fun AdminPanel(
         )
 
         Row {
+            (roundVM as? SplashViewModel)?.let { splashVM ->
+                currentQuestion?.questionFile?.let { file ->
+                    SmallButton(
+                        modifier = adminButtonStyle.weight(1f),
+                        onClick = {
+                            gameViewModel.setDisplayFile(if (gameState.displayedFileImage != null) null else splashVM.images[file])
+                        }
+                    ) {
+                        Text("IMAGE")
+                    }
+                }
+            }
+
             urlDisplayable.forEach { urlData ->
                 SmallButton(
                     modifier = adminButtonStyle.weight(1f).onClick(

@@ -1,6 +1,10 @@
 package org.helios.quizlegrandconcours.viewmodel
 
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.decodeToImageBitmap
+import androidx.lifecycle.viewModelScope
 import com.sun.tools.javac.tree.TreeInfo.types
+import korlibs.io.async.launch
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -15,6 +19,7 @@ import org.helios.quizlegrandconcours.rounds.splash.SplashQuestion
 import org.helios.quizlegrandconcours.rounds.splash.SplashQuestion.Companion.getSelectedQuestionIndex
 import org.helios.quizlegrandconcours.rounds.splash.SplashTeam
 import org.helios.quizlegrandconcours.util.DataFileManager
+import org.helios.quizlegrandconcours.util.ImageUtil.findImageResourceWithoutExtension
 import org.helios.quizlegrandconcours.util.SoundPlayer
 import org.helios.quizlegrandconcours.viewmodel.feature.IRoundSeeding
 import org.helios.quizlegrandconcours.viewmodel.feature.IValidatePlayerAnswer
@@ -30,9 +35,20 @@ class SplashViewModel(
     IRoundSeeding
 {
     override suspend fun loadQuestions(questionFileSuffix: String) {
-        val questions = DataFileManager.loadList<QuestionClassicJson>(Res.readBytes("files/questions/questions-${roundData.fileSuffix}$questionFileSuffix.json")).mapIndexed { index, question ->
+        val question = DataFileManager.loadList<QuestionClassicJson>(Res.readBytes("files/questions/questions-${roundData.fileSuffix}$questionFileSuffix.json")).mapIndexed { index, question ->
             SplashQuestion(index + 1, question)
-        }.also {
+        }
+
+        val questions = List(18) { index ->
+            question.mapIndexed { qIndex, question ->
+                question.copy(n = qIndex + 1 + 2*index, theme = question.theme + index)
+            }
+        }.flatten()
+
+        /*val questions = DataFileManager.loadList<QuestionClassicJson>(Res.readBytes("files/questions/questions-${roundData.fileSuffix}$questionFileSuffix.json")).mapIndexed { index, question ->
+            SplashQuestion(index + 1, question)
+        }*/
+            .also {
             if (it.size != SplashConst.GRID_SIZE * SplashConst.GRID_SIZE) {
                 throw Exception("[SPLASH]: expected ${SplashConst.GRID_SIZE * SplashConst.GRID_SIZE} questions but ${it.size} loaded")
             }
@@ -64,6 +80,10 @@ class SplashViewModel(
         )}
     }
 
+    //private val images: MutableMap<String, ImageBitmap> = mutableMapOf()
+    /*fun getImage(file: String) =
+        images[file]*/
+
     fun selectTeam(selectedTeam: SplashTeam?) {
         _state.update { it.copy(
             currentTeam = selectedTeam?.type,
@@ -90,7 +110,7 @@ class SplashViewModel(
 
     fun selectQuestion(indexSelected: Int) {
         val currentTeam = state.value.currentTeam ?: return
-        if (state.value.questions[indexSelected].state != SplashQuestion.State.Idle ) return
+        if (state.value.questions[indexSelected].state != SplashQuestion.State.Idle) return
 
         _state.update { it.copy(
             questions = it.questions.mapIndexed { index, question ->
@@ -101,6 +121,16 @@ class SplashViewModel(
                 })
             }
         ) }
+
+        images.clear()
+
+        state.value.currentQuestion?.questionFile?.let { file ->
+            viewModelScope.launch {
+                images.getOrPut(file) {
+                    (findImageResourceWithoutExtension("files/${roundData.imageFolder}/${file}") ?: throw Exception("Cannot find resource for path: ${roundData.imageFolder}/${file}")).decodeToImageBitmap()
+                }
+            }
+        }
     }
 
     override suspend fun onCorrectAnswer(soundPlayer: SoundPlayer, saveDataToServer: () -> Unit) {

@@ -2,6 +2,7 @@ package org.helios.quizlegrandconcours.viewmodel
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.flow.StateFlow
@@ -22,6 +23,8 @@ sealed class RoundViewModel<R: Round, RS: RoundState>: ViewModel() {
     abstract fun updateState(update: RS.() -> RS)
 
     abstract fun updateDeskState(update: (Map<Int, DeskState>) -> Map<Int, DeskState>)
+
+    val images: MutableMap<String, ImageBitmap> = mutableMapOf()
 }
 
 @Composable

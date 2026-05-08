@@ -16,6 +16,8 @@ sealed interface Round {
     val players: Int
     val qualified: Int
 
+    val imageFolder: String get() = fileSuffix
+
     object Home: Round {
         override val legacyState: RoundGameState = RoundGameState.Home
 

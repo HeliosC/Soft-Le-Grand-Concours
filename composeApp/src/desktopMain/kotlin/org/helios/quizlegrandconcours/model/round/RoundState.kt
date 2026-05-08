@@ -1,5 +1,6 @@
 package org.helios.quizlegrandconcours.model.round
 
+import androidx.compose.ui.graphics.ImageBitmap
 import org.helios.quizlegrandconcours.component.DeskState
 import org.helios.quizlegrandconcours.component.ThemeStatus
 import org.helios.quizlegrandconcours.model.QuestionClassicData
