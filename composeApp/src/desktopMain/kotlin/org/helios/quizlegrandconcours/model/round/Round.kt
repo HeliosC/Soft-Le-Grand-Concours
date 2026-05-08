@@ -1,5 +1,6 @@
 package org.helios.quizlegrandconcours.model.round
 
+import org.helios.quizlegrandconcours.rounds.theFloor.ThemeArrangement
 import org.jetbrains.compose.resources.DrawableResource
 import quizlegrandconcours.composeapp.generated.resources.Res
 import quizlegrandconcours.composeapp.generated.resources.titre_manche_demifinale
@@ -44,6 +45,7 @@ sealed interface Round {
         override val players: Int,
         override val qualified: Int,
         override val arrangement: DeskArrangement,
+        val themeArrangement: ThemeArrangement,
         override val titleResource: DrawableResource = Res.drawable.titre_manche_duels
     ): Round {
         override val legacyState: RoundGameState = RoundGameState.THE_FLOOR

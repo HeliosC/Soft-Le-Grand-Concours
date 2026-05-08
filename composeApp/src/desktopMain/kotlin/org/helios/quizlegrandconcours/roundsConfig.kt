@@ -6,6 +6,7 @@ import org.helios.quizlegrandconcours.model.round.Round
 import org.helios.quizlegrandconcours.model.round.RoundState
 import org.helios.quizlegrandconcours.rounds.podium.PodiumUtil
 import org.helios.quizlegrandconcours.rounds.splash.SplashTeam
+import org.helios.quizlegrandconcours.rounds.theFloor.ThemeArrangement
 import org.helios.quizlegrandconcours.util.ScoreUtil.compareWithSeeding
 import org.helios.quizlegrandconcours.viewmodel.HomeViewModel
 import org.helios.quizlegrandconcours.viewmodel.LosingPointsViewModel
@@ -81,7 +82,8 @@ val ROUNDS: List<Pair<String, RoundViewModel<out Round, out RoundState>>> = list
                     listOf(DeskArrangement.Desk(6)),
                     listOf(DeskArrangement.Desk(3), DeskArrangement.Space(1), DeskArrangement.Desk(3))
                 )
-            )
+            ),
+            themeArrangement = ThemeArrangement(rows = 3, columns = 4, emptySlots = listOf(8))
         )
     ) { rounds ->
         val theFloorVM = (rounds.toMap()[RoundTag.THE_FLOOR] as? TheFloorViewModel) ?: return@TheFloorViewModel
@@ -152,7 +154,8 @@ val ROUNDS: List<Pair<String, RoundViewModel<out Round, out RoundState>>> = list
                     listOf(DeskArrangement.Desk(4)),
                     listOf(DeskArrangement.Desk(2), DeskArrangement.Space(1), DeskArrangement.Desk(2))
                 )
-            )
+            ),
+            themeArrangement = ThemeArrangement(rows = 3, columns = 4, emptySlots = listOf(8))
         )
     ) { rounds ->
         val theFloor2VM = (rounds.toMap()[RoundTag.THE_FLOOR_2] as? TheFloorViewModel) ?: return@TheFloorViewModel
