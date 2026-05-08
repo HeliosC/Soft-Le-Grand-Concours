@@ -17,6 +17,8 @@ sealed interface Round {
     val arrangement: DeskArrangement
     val qualified: Int
 
+    val imageFolder: String get() = fileSuffix
+
     object Home: Round {
         override val legacyState: RoundGameState = RoundGameState.Home
 
@@ -45,6 +47,7 @@ sealed interface Round {
         override val titleResource: DrawableResource = Res.drawable.titre_manche_duels
     ): Round {
         override val legacyState: RoundGameState = RoundGameState.THE_FLOOR
+        override val imageFolder: String = "$fileSuffix/Images"
     }
 
     data class Splash(

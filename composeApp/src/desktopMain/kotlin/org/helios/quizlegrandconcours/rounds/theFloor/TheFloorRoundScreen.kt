@@ -293,11 +293,7 @@ fun TheFloorRoundScreen(
                             imageToDisplay?.let {
                                 when (imageToDisplay) {
                                     is TheFloorQuestionType.Image -> {
-                                        Image(
-                                            modifier = Modifier.fillMaxSize(),
-                                            painter = BitmapPainter(imageToDisplay.bitmap),
-                                            contentDescription = ""
-                                        )
+                                        ImageFromResource(Modifier.fillMaxSize(), QuestionResourceType.File(imageToDisplay.file))
                                     }
 
                                     is TheFloorQuestionType.Text -> {

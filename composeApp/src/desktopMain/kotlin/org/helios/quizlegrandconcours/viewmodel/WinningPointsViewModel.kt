@@ -33,7 +33,7 @@ class WinningPointsViewModel(
 {
     override suspend fun loadQuestions(questionFileSuffix: String) {
         val questions = DataFileManager.loadList<QuestionClassicJson>(Res.readBytes("files/questions/questions-${roundData.fileSuffix}$questionFileSuffix.json")).mapIndexed { index, question ->
-            QuestionClassicData(index + 1, question)
+            QuestionClassicData(index + 1, question, roundData.fileSuffix)
         }
         _state.update { it.copy(questions = questions) }
     }

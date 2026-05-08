@@ -9,7 +9,7 @@ import org.helios.quizlegrandconcours.api.PlayerInfoAPI
 import org.helios.quizlegrandconcours.model.GameStateDataServerSaved
 import org.helios.quizlegrandconcours.model.QuestionClassicData
 import org.helios.quizlegrandconcours.model.QuestionClassicJson
-import org.helios.quizlegrandconcours.model.RoundStateDataServerSaved
+import org.helios.quizlegrandconcours.model.QuestionResourceType
 import org.helios.quizlegrandconcours.model.TieBreakData
 import org.helios.quizlegrandconcours.util.DataFileManager
 import quizlegrandconcours.composeapp.generated.resources.Res
@@ -43,12 +43,12 @@ class GameViewModel: ViewModel() {
         )}
     }
 
-    fun setDisplayImage(url: String) {
+    fun setDisplayFile(resource: QuestionResourceType?) {
         _uiState.update { it.copy(
-            displayedInfoImage = if (url == uiState.value.displayedInfoImage) {
+            displayResource = if (it.displayResource != null) {
                 null
             } else {
-                url
+                resource
             }
         )}
     }
@@ -83,7 +83,7 @@ class GameViewModel: ViewModel() {
 
     suspend fun loadBonusQuestions(questionFileSuffix: String) {
         val questionsBonus = DataFileManager.loadList<QuestionClassicJson>(Res.readBytes("files/questions/questions-Bonus$questionFileSuffix.json")).mapIndexed { index, question ->
-            QuestionClassicData(index + 1, question)
+            QuestionClassicData(index + 1, question.copy(theme = question.theme + index), basePath = "Bonus")
         }
         _uiState.update { it.copy(
             questionsBonus = questionsBonus
@@ -100,6 +100,6 @@ class GameViewModel: ViewModel() {
         val playerVoiceState: Map<Int, Boolean> = emptyMap(),
         val questionsBonus: List<QuestionClassicData> = listOf(),
         val tieBreakData: TieBreakData = TieBreakData(),
-        var displayedInfoImage: String? = null
+        val displayResource: QuestionResourceType? = null
     )
 }

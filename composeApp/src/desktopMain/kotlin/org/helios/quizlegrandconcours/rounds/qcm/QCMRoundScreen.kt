@@ -41,6 +41,7 @@ import org.helios.quizlegrandconcours.component.AnswerIdPositionEnum
 import org.helios.quizlegrandconcours.component.CircularCountdown
 import org.helios.quizlegrandconcours.component.Desk
 import org.helios.quizlegrandconcours.component.DeskState
+import org.helios.quizlegrandconcours.component.ImageFromResource
 import org.helios.quizlegrandconcours.component.OnScoreChangeOnDesk
 import org.helios.quizlegrandconcours.component.answerModifier
 import org.helios.quizlegrandconcours.component.deskModifier
@@ -370,12 +371,9 @@ fun QCMRoundScreen(
                 }
 
                 val imageComponent: @Composable (modifier: Modifier) -> Unit = @Composable { modifier ->
-                    AsyncImage(
-                        modifier = modifier,
-                        model = currentQuestion.url,
-                        contentDescription = "Question illustration",
-                        filterQuality = FilterQuality.High
-                    )
+                    currentQuestion.questionRes?.let { questionRes ->
+                        ImageFromResource(modifier, questionRes)
+                    }
                 }
 
                 Row(Modifier.fillMaxSize().padding(16.dp)) {

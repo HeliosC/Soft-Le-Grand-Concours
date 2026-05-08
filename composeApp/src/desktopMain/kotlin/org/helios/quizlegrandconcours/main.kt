@@ -16,7 +16,6 @@ import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.ClipOp
-import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.input.key.*
@@ -24,14 +23,12 @@ import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.*
 import androidx.compose.ui.zIndex
-import coil3.compose.AsyncImage
 import io.ktor.client.*
 import io.ktor.client.engine.cio.*
 import io.ktor.client.plugins.contentnegotiation.*
 import io.ktor.client.request.*
 import io.ktor.http.*
 import io.ktor.serialization.kotlinx.json.*
-import korlibs.io.lang.parseInt
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.Json
 import org.helios.quizlegrandconcours.adminactions.IAdminAction
@@ -43,6 +40,7 @@ import org.helios.quizlegrandconcours.api.server.*
 import org.helios.quizlegrandconcours.api.toResource
 import org.helios.quizlegrandconcours.buzzer.BuzzerManager
 import org.helios.quizlegrandconcours.component.DeskState
+import org.helios.quizlegrandconcours.component.ImageFromResource
 import org.helios.quizlegrandconcours.component.admin.AdminPanel
 import org.helios.quizlegrandconcours.model.*
 import org.helios.quizlegrandconcours.model.round.Round
@@ -382,7 +380,7 @@ fun MainScreen(
         }
 
         override fun displayInfoImage(url: String) {
-            gameViewModel.setDisplayImage(url)
+            gameViewModel.setDisplayFile(QuestionResourceType.Url(url))
         }
 
         override fun changeRound(roundTag: String) {
@@ -635,14 +633,9 @@ fun displayManche(
             )
         }
 
-        gameState.displayedInfoImage?.let {
+        gameState.displayResource?.let { resource ->
             Box(Modifier.zIndex(1f).padding(64.dp).fillMaxSize(0.78f).align(Alignment.BottomCenter)) {
-                AsyncImage(
-                    modifier = Modifier.fillMaxSize().align(Alignment.Center),
-                    model = it,
-                    contentDescription = "Info image",
-                    filterQuality = FilterQuality.High
-                )
+                ImageFromResource(Modifier.fillMaxSize().align(Alignment.Center), resource)
             }
         }
 

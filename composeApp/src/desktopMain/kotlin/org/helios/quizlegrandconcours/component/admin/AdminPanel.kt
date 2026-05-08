@@ -254,6 +254,17 @@ fun AdminPanel(
         )
 
         Row {
+            currentQuestion?.questionRes?.let { file ->
+                SmallButton(
+                    modifier = adminButtonStyle.weight(1f),
+                    onClick = {
+                        gameViewModel.setDisplayFile(file)
+                    }
+                ) {
+                    Text("IMAGE")
+                }
+            }
+
             urlDisplayable.forEach { urlData ->
                 SmallButton(
                     modifier = adminButtonStyle.weight(1f).onClick(

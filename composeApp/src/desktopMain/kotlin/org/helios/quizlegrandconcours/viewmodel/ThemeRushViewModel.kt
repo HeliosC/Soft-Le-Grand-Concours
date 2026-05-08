@@ -39,9 +39,9 @@ class ThemeRushViewModel(
 {
     override suspend fun loadQuestions(questionFileSuffix: String) {
         val themes = DataFileManager.loadList<ThemeWithQuestionsJson>(Res.readBytes("files/questions/questions-${roundData.fileSuffix}$questionFileSuffix.json")).map {
-            ThemeWithQuestionsData(it)
+            ThemeWithQuestionsData(it, "${roundData.imageFolder}/${it.theme}")
         }
-        _state.update { it.copy(themes = themes,) }
+        _state.update { it.copy(themes = themes) }
     }
 
     private val _state = MutableStateFlow(initialState)

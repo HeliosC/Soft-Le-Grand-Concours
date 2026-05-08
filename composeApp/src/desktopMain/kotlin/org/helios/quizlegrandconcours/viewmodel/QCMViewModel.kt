@@ -40,7 +40,7 @@ class QCMViewModel(
     override suspend fun loadQuestions(questionFileSuffix: String) {
         val questions = DataFileManager.loadList<QuestionQCMJsonData>(Res.readBytes("files/questions/questions-${roundData.fileSuffix}$questionFileSuffix.json"))
             .mapIndexed { index, questionJsonData ->
-                QuestionQCMData.from(questionJsonData, index + 1)
+                QuestionQCMData.from(questionJsonData, index + 1, roundData.imageFolder)
             }
         _state.update { it.copy(
             questions = questions,

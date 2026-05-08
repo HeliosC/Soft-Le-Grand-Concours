@@ -1,6 +1,5 @@
 package org.helios.quizlegrandconcours.viewmodel
 
-import com.sun.tools.javac.tree.TreeInfo.types
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -31,7 +30,7 @@ class SplashViewModel(
 {
     override suspend fun loadQuestions(questionFileSuffix: String) {
         val questions = DataFileManager.loadList<QuestionClassicJson>(Res.readBytes("files/questions/questions-${roundData.fileSuffix}$questionFileSuffix.json")).mapIndexed { index, question ->
-            SplashQuestion(index + 1, question)
+            SplashQuestion(index + 1, question, roundData.imageFolder)
         }.also {
             if (it.size != SplashConst.GRID_SIZE * SplashConst.GRID_SIZE) {
                 throw Exception("[SPLASH]: expected ${SplashConst.GRID_SIZE * SplashConst.GRID_SIZE} questions but ${it.size} loaded")
@@ -90,7 +89,7 @@ class SplashViewModel(
 
     fun selectQuestion(indexSelected: Int) {
         val currentTeam = state.value.currentTeam ?: return
-        if (state.value.questions[indexSelected].state != SplashQuestion.State.Idle ) return
+        if (state.value.questions[indexSelected].state != SplashQuestion.State.Idle) return
 
         _state.update { it.copy(
             questions = it.questions.mapIndexed { index, question ->

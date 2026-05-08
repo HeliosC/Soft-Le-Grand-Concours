@@ -47,9 +47,9 @@ class TheFloorViewModel(
 {
     override suspend fun loadQuestions(questionFileSuffix: String) {
         val themes = DataFileManager.loadList<ThemeTheFloorJson>(Res.readBytes("files/TheFloor/${roundData.fileSuffix}$questionFileSuffix.json")).mapIndexed { index, theme ->
-            ThemeTheFloor.fromJson(theme)
+            ThemeTheFloor.fromJson(theme, roundData.imageFolder)
         }
-        _state.update { it.copy(themes = themes,) }
+        _state.update { it.copy(themes = themes) }
     }
 
     private val _state = MutableStateFlow(initialState)

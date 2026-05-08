@@ -29,14 +29,14 @@ data class GameStateDataServerSaved(
     val playerVoiceState: HashMap<Int, Boolean>,
     val questionsBonus: List<QuestionClassicData>,
     val tieBreakData: TieBreakData,
-    var displayedInfoImage: String?
+    var displayedInfoImage: QuestionResourceType?
 ) {
     constructor(state: GameViewModel.GameUIState): this(
         HashMap(state.playersData),
         HashMap(state.playerVoiceState),
         state.questionsBonus,
         state.tieBreakData,
-        state.displayedInfoImage
+        state.displayResource
     )
 
     fun toState() = GameViewModel.GameUIState(

@@ -7,10 +7,11 @@ data class QuestionQCMJsonData(
     val question: String,
     val answers: List<String>,
     val answer: String,
-    val url: String? = null,
+    override val url: String? = null,
+    override val file: String? = null,
     val imageType: QuestionQCMImageType? = null,
     val info: String? = null
-)
+): IQuestionResourceJson
 
 enum class QuestionQCMImageType {
     NONE,
