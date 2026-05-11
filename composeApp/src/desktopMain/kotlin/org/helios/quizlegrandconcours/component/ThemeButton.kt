@@ -38,6 +38,7 @@ fun ThemeButton(
     widthRatio: Float? = null,
     textUnit: TextUnit? = null,
     onClick: (ITheme) -> Unit,
+    displayText: Boolean = true,
     modifier: Modifier = Modifier,
     content: @Composable (BoxScope.() -> Unit)? = null
 ) {
@@ -65,6 +66,8 @@ fun ThemeButton(
                     elevation = null,
                     onClick = { onClick.invoke(theme) }
                 ) {
+                    if (!displayText) return@Button
+
                     Text(
                         theme.theme,
                         modifier = Modifier.border(1.dp, Color.Transparent),

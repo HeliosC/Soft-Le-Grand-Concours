@@ -183,8 +183,8 @@ fun AdminPanel(
             }
         }
 
-        (roundVM as? IThemeRound)?.let {
-            val themesToDisplay: List<ITheme> = it.getThemes()
+        (roundVM as? IThemeRound)?.let { roundVM ->
+            val themesToDisplay: List<ITheme> = roundVM.getThemes()
 
             LazyVerticalGrid(
                 columns = GridCells.Fixed(4)
@@ -193,7 +193,7 @@ fun AdminPanel(
                     item {
                         SmallButton(
                             modifier = adminButtonStyle.weight(1f),
-                            onClick = { it.selectTheme(themesToDisplay.indexOf(theme)) },
+                            onClick = { roundVM.selectTheme(themesToDisplay.indexOf(theme)) },
                             colors = ButtonDefaults.buttonColors(
                                 backgroundColor = when(theme.status) {
                                     ThemeStatus.IDLE -> Color.Blue
@@ -210,6 +210,16 @@ fun AdminPanel(
                         }
                     }
                 }
+            }
+
+            SmallButton(
+                modifier = adminButtonStyle,
+                colors = ButtonDefaults.buttonColors(
+                    backgroundColor = if (roundVM.areThemesRevealed) Color.Gray else Color.Green
+                ),
+                onClick = { roundVM.revealThemes() }
+            ) {
+                Text("Show themes")
             }
         }
 
@@ -468,6 +478,26 @@ fun AdminPanel(
                     onClick = { splashResetModeOn = !splashResetModeOn }
                 ) {
                     Text("Reset")
+                }
+
+                SmallButton(
+                    modifier = adminButtonStyle.weight(1f),
+                    colors = ButtonDefaults.buttonColors(
+                        backgroundColor = if (state.areTeamsRevealed) Color.Gray else Color.Green
+                    ),
+                    onClick = { splashVM.revealTeams() }
+                ) {
+                    Text("Show teams")
+                }
+
+                SmallButton(
+                    modifier = adminButtonStyle.weight(1f),
+                    colors = ButtonDefaults.buttonColors(
+                        backgroundColor = if (state.areThemesRevealed) Color.Gray else Color.Green
+                    ),
+                    onClick = { splashVM.revealThemes() }
+                ) {
+                    Text("Show themes")
                 }
             }
         }

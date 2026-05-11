@@ -74,7 +74,8 @@ sealed interface RoundState {
         val themes: List<ThemeTheFloor> = listOf(),
         val isPreselectingThemes: Boolean = false,
         val state: StateTheFloor = StateTheFloor.OVERVIEW,
-        val timerState: TimerState = TimerState.IDLE
+        val timerState: TimerState = TimerState.IDLE,
+        val areThemesRevealed: Boolean = false
     ): RoundState {
         val currentQuestion: QuestionTheFloorData?
             get() = themes.singleOrNull { it.status == ThemeStatus.SELECTED }?.currentQuestion
@@ -103,7 +104,8 @@ sealed interface RoundState {
         val scores: Map<Int, Int> = emptyMap(),
         val seeding: Map<Int, Int> = emptyMap(),
         val themes: List<ThemeWithQuestionsData> = listOf(),
-        val timerState: TimerState = TimerState.IDLE
+        val timerState: TimerState = TimerState.IDLE,
+        val areThemesRevealed: Boolean = true
     ): RoundState {
         val currentQuestion: QuestionClassicData?
             get() = themes.singleOrNull { it.status == ThemeStatus.SELECTED }?.currentQuestion

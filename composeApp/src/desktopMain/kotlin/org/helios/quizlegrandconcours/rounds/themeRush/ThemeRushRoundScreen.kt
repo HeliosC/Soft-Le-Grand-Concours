@@ -244,6 +244,7 @@ fun ThemeRushRoundScreen(
                         ThemeButton(
                             theme = theme,
                             onClick = { viewModel.selectTheme(uiState.themes.indexOf(theme)) },
+                            displayText = uiState.areThemesRevealed,
                             modifier = Modifier
                                 .weight(1f)
                                 .align(Alignment.CenterVertically).border(1.dp, Color.Transparent)

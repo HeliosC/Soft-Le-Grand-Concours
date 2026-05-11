@@ -158,6 +158,7 @@ fun TheFloorRoundScreen(
                                 widthRatio = 4.7f,
                                 textUnit = 18.sp,
                                 onClick = { viewModel.selectTheme(uiState.themes.indexOf(theme)) },
+                                displayText = uiState.areThemesRevealed,
                                 modifier = Modifier
                             ) {
                                 val fontPlayers = FontFamily(Font(Res.font.Raleway_Bold))

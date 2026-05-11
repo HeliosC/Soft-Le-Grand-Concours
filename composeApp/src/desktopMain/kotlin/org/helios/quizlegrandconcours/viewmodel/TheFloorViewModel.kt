@@ -447,4 +447,13 @@ class TheFloorViewModel(
             }
         }
     }
+
+    override val areThemesRevealed: Boolean
+        get() = _state.value.areThemesRevealed
+
+    override fun revealThemes() {
+        _state.update { it.copy(
+            areThemesRevealed = !it.areThemesRevealed
+        ) }
+    }
 }
