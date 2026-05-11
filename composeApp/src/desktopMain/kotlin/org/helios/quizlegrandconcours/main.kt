@@ -398,7 +398,7 @@ fun MainScreen(
             when (nextRoundVM) {
                 is HomeViewModel -> {}
                 is QCMViewModel -> {}
-                is TheFloorViewModel -> { nextRoundVM.initStopWatches(soundPlayer) }
+                is TheFloorViewModel -> { nextRoundVM.initVM(soundPlayer) }
                 is SplashViewModel -> {}
                 is MinuteViewModel -> { nextRoundVM.initVM(soundPlayer) }
                 is ThemeRushViewModel -> { }

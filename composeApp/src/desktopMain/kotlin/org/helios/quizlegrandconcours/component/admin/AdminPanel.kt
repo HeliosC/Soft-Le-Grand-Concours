@@ -854,7 +854,6 @@ fun AdminPanel(
                                     theFloorVM.onTheFloorAddScore(
                                         state.playerStates.player1,
                                         state.playerStates.player2,
-                                        soundPlayer,
                                         iAdminPanel::saveDataToServer
                                     )
                                 }

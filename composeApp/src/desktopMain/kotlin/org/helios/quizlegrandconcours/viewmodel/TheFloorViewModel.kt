@@ -24,6 +24,7 @@ import org.helios.quizlegrandconcours.rounds.theFloor.TheFloorPlayerState
 import org.helios.quizlegrandconcours.rounds.theFloor.TheFloorScore
 import org.helios.quizlegrandconcours.rounds.theFloor.TheFloorScore.isLocked
 import org.helios.quizlegrandconcours.util.DataFileManager
+import org.helios.quizlegrandconcours.util.ISoundPlayer
 import org.helios.quizlegrandconcours.util.SoundPlayer
 import org.helios.quizlegrandconcours.viewmodel.feature.ICanEliminate
 import org.helios.quizlegrandconcours.viewmodel.feature.IChangeQuestion
@@ -104,29 +105,36 @@ class TheFloorViewModel(
         }
     }
 
+    private var soundPlayer: ISoundPlayer? = null
+
+    fun initVM(soundPlayer: ISoundPlayer) {
+        this.soundPlayer = soundPlayer
+        initStopWatches()
+    }
+
     private var _stopWatches: Pair<StopWatch, StopWatch>? = null // StopWatch {} to StopWatch {}
     val stopWatches : Pair<StopWatch, StopWatch>
         get() = _stopWatches ?: (StopWatch {} to StopWatch {})
 
-    fun initStopWatches(soundPlayer: SoundPlayer) {
+    private fun initStopWatches() {
         if (_stopWatches != null) return
 
         _stopWatches = StopWatch(
             maxTime = if (TEST_DATA) 5_000 else 45_000,
             format = { seconds, ns -> StopWatch.formatNumber(seconds + if (ns > 0) 1 else 0, 2, 2) },
             onTimerEnd = {
-                onStopWatchTimerEnd(stopWatchOutOfTime = 0, soundPlayer)
+                onStopWatchTimerEnd(stopWatchOutOfTime = 0)
             }
         ) to StopWatch(
             maxTime = if (TEST_DATA) 5_000 else 45_000,
             format = { seconds, ns -> StopWatch.formatNumber(seconds + if (ns > 0) 1 else 0, 2, 2) },
             onTimerEnd = {
-                onStopWatchTimerEnd(stopWatchOutOfTime = 1, soundPlayer)
+                onStopWatchTimerEnd(stopWatchOutOfTime = 1)
             }
         )
     }
 
-    private fun onStopWatchTimerEnd(stopWatchOutOfTime: Int, soundPlayer: SoundPlayer) {
+    private fun onStopWatchTimerEnd(stopWatchOutOfTime: Int) {
         _state.update { it.copy(
             playerStates = it.playerStates.copy(
                 states = if (stopWatchOutOfTime == 0) {
@@ -140,7 +148,7 @@ class TheFloorViewModel(
         timerState = TimerState.END
 
         viewModelScope.launch {
-            soundPlayer.playSound(
+            soundPlayer?.playSound(
                 TheFloorConst.Sound.TIMEOUT,
                 stopAmbientSound = true
             ) { start() }
@@ -323,17 +331,12 @@ class TheFloorViewModel(
 
             //Si plus d'images dispo
             if (themes[index].n >= themes[index].questions.size) {
-                timerState = TimerState.END
+                onStopWatchTimerEnd(
+                    stopWatchOutOfTime = if (stopWatches.first.timeMillis > stopWatches.second.timeMillis) 1 else 0
+                )
 
                 _state.update { it.copy(
-                    themes = themes,
-                    playerStates = it.playerStates.copy(
-                        states = if (stopWatches.first.timeMillis > stopWatches.second.timeMillis) {
-                            listOf(TheFloorPlayerState.ANSWERED, TheFloorPlayerState.BLOCKED)
-                        } else {
-                            listOf(TheFloorPlayerState.BLOCKED, TheFloorPlayerState.ANSWERED)
-                        }
-                    )
+                    themes = themes
                 ) }
             } else {
                 _state.update { it.copy(
@@ -359,8 +362,8 @@ class TheFloorViewModel(
         )}
     }
 
-    fun onTheFloorAddScore(player1: Int, player2: Int, soundPlayer: SoundPlayer, saveDataToServer: () -> Unit) {
-        soundPlayer.stopAmbientSound()
+    fun onTheFloorAddScore(player1: Int, player2: Int, saveDataToServer: () -> Unit) {
+        soundPlayer?.stopAmbientSound()
 
         state.value.themes.indexOfFirst { it.status == ThemeStatus.SELECTED }.takeIf { it != -1 }?.let { theme ->
             //to override a score
@@ -420,7 +423,7 @@ class TheFloorViewModel(
                 )
             )}
 
-            resetTimer(soundPlayer)
+            (soundPlayer as? SoundPlayer)?.let { resetTimer(it) }
         }, TheFloorConst.ANIM_DURATION.toLong())
     }
 
