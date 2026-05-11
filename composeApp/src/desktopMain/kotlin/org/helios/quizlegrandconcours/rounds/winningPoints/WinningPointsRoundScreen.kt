@@ -72,7 +72,7 @@ fun WinningPointsRoundScreen(
                             withBuzzer = true,
                             isOnePlayerBuzzing = uiState.desksState.any { it.value.isBuzzing() },
                             hasBuzzersRemaining = uiState.desksState[id]?.hasBuzzersRemaining(RoundGameState.WINNING_POINTS) ?: false,
-                            isSpeaking = playerVoiceState[nDesk] ?: false
+                            isSpeaking = playerVoiceState[id] ?: false
                         )
                     }
                 }

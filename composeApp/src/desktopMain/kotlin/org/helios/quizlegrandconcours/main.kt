@@ -139,7 +139,7 @@ fun MainScreen(
         mutableStateOf(
             Server.getServer(object : IServer {
                 override fun onPostVoiceState(data: PlayerVoiceStateAPI) {
-                    val playerUiId = gameState.playersData.entries.indexOfFirst { it.value.discordId == data.id }.takeIf { it != -1 } ?: return
+                    val playerUiId = gameState.playersData.entries.firstOrNull { it.value.discordId == data.id }?.key ?: return
                     gameViewModel.onPlayerSpeakUpdate(playerUiId, data.isSpeaking)
                 }
             }).start(wait = false)

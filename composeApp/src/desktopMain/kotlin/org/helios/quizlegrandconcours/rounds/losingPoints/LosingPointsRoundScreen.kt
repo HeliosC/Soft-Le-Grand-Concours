@@ -55,7 +55,7 @@ fun LosingPointsRoundScreen(
                             withBuzzer = true,
                             isOnePlayerBuzzing = uiState.desksState.any { it.value.isBuzzing() },
                             hasBuzzersRemaining = uiState.desksState[id]?.hasBuzzersRemaining(viewModel.roundData.legacyState) ?: false,
-                            isSpeaking = playerVoiceState[nDesk] ?: false
+                            isSpeaking = playerVoiceState[id] ?: false
                         )
                     }
                 }

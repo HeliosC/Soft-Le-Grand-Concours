@@ -312,7 +312,7 @@ fun ThemeRushRoundScreen(
                                 withBuzzer = tieBreakData.isTieBreakOn && id in tieBreakData.players,
                                 isOnePlayerBuzzing = uiState.desksState.any { it.value.isBuzzing() },
                                 hasBuzzersRemaining = uiState.desksState[nDesk]?.hasBuzzersRemaining(RoundGameState.THEME_RUSH, tieBreakData, id) ?: true,
-                                isSpeaking = playerVoiceState[nDesk] ?: false
+                                isSpeaking = playerVoiceState[id] ?: false
                             )
                         }
                     }

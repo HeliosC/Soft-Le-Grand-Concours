@@ -98,7 +98,7 @@ fun TheFloorRoundScreen(
                 deskButtonHeight = deskButtonHeight,
                 deskButtonHeightChange = deskButtonHeightChange,
                 deskHeightUpdate = deskHeightUpdate,
-                isSpeaking = playerVoiceState[nDesk] ?: false
+                isSpeaking = playerVoiceState[id] ?: false
             )
         }
     }
