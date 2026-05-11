@@ -357,7 +357,8 @@ fun TheFloorRoundScreen(
                                     text = playersData[uiState.playerStates.player1]?.nickname ?: "",
                                     color = playerTextColor(uiState.playerStates.player1state),
                                     style = textStyle,
-                                    fontSize = 30.sp
+                                    fontSize = 30.sp,
+                                    maxLines = 1
                                 )
                             }
 
@@ -378,7 +379,8 @@ fun TheFloorRoundScreen(
                                     text = playersData[uiState.playerStates.player2]?.nickname ?: "",
                                     color = playerTextColor(uiState.playerStates.player2state),
                                     style = textStyle,
-                                    fontSize = 30.sp
+                                    fontSize = 30.sp,
+                                    maxLines = 1
                                 )
                             }
                         }

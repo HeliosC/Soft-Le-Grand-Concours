@@ -139,7 +139,8 @@ val ROUNDS: List<Pair<String, RoundViewModel<out Round, out RoundState>>> = list
             copy(
                 players = qualified,
                 desksState = qualified.associateWith { DeskState.IDLE },
-                themes = theFloorState.themes
+                themes = theFloorState.themes,
+                areThemesRevealed = true
             )
         }
     },
