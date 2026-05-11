@@ -131,7 +131,7 @@ val ROUNDS: List<Pair<String, RoundViewModel<out Round, out RoundState>>> = list
         val theFloor2VM = (rounds.toMap()[RoundTag.THE_FLOOR_2] as? TheFloorViewModel) ?: return@SplashViewModel
 
         val sortedTheFloorPlayers = theFloorState.playerScores.map { it.id }
-        val winningSplashPlayers = splashState.teams.firstOrNull { it.type == splashState.scores.maxBy { it.value }.key }?.players
+        val winningSplashPlayers = splashState.teams.firstOrNull { it.type == splashState.scores.maxByOrNull { it.value }?.key }?.players
             ?.sortedBy { id -> sortedTheFloorPlayers.indexOfFirst { it == id } }?: return@SplashViewModel
 
         val qualified = sortedTheFloorPlayers.take(theFloorVM.roundData.qualified) + winningSplashPlayers.take(splashVM.roundData.qualified)

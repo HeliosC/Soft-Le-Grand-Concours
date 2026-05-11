@@ -74,13 +74,13 @@ fun SplashRoundScreen(
                             .align(Alignment.CenterVertically)
                     ) {
                         itemsIndexed(uiState.questions) { index, question ->
-                            SplashQuestionCard(question) { viewModel.selectQuestion(index) }
+                            SplashQuestionCard(question, uiState.areThemesRevealed) { viewModel.selectQuestion(index) }
                         }
                     }
 
                     //Desks
                     Box(Modifier.weight(0.5f).fillMaxHeight(0.95f).align(Alignment.CenterVertically)) {
-                        val getDesk: @Composable RowScope.(playerId: Int, playerAPI: PlayerInfoAPI?, team: SplashTeam.Type) -> Unit = { id, player, team  ->
+                        val getDesk: @Composable RowScope.(playerId: Int, playerAPI: PlayerInfoAPI?, team: SplashTeam.Type?) -> Unit = { id, player, team  ->
                             Desk(
                                 modifier = deskModifier.weight(1f),
                                 id = id,
@@ -90,7 +90,7 @@ fun SplashRoundScreen(
                                 gameState = QCMQuestionState.SCORES,
                                 player = player,
                                 deskState = uiState.desksState[id] ?: DeskState.IDLE,
-                                teamColor = team.color,
+                                teamColor = team?.color,
                                 withBuzzer = tieBreakData.isTieBreakOn && id in tieBreakData.players,
                                 isOnePlayerBuzzing = uiState.desksState.any { it.value.isBuzzing() },
                                 hasBuzzersRemaining = uiState.desksState[id]?.hasBuzzersRemaining(viewModel.roundData.legacyState, tieBreakData, id) ?: false,
@@ -102,12 +102,18 @@ fun SplashRoundScreen(
                             )
                         }
 
+
                         val playersByTeam = uiState.teams.map { team -> team.players.map { it to team.type } }.flatten()
                         DesksLayout(viewModel.roundData.arrangement) { index ->
-                            val (id, team) = playersByTeam.getOrNull(index) ?: return@DesksLayout
-                            val player = playersData[id]
-
-                            getDesk(id, player, team)
+                            if (uiState.areTeamsRevealed) {
+                                val (id, team) = playersByTeam.getOrNull(index) ?: return@DesksLayout
+                                val player = playersData[id]
+                                getDesk(id, player, team)
+                            } else {
+                                val id = uiState.players.getOrNull(index) ?: return@DesksLayout
+                                val player = playersData[id]
+                                getDesk(id, player, null)
+                            }
                         }
                     }
                 }
@@ -120,6 +126,7 @@ fun SplashRoundScreen(
 @Composable
 fun SplashQuestionCard(
     question: SplashQuestion,
+    areTeamsRevealed: Boolean,
     selectQuestion: () -> Unit
 ) {
     Card(
@@ -146,6 +153,8 @@ fun SplashQuestionCard(
             question.state is SplashQuestion.State.Idle ||
             question.state is SplashQuestion.State.Claimed
         ) {
+            if (!areTeamsRevealed) return@Card
+
             Text(
                 modifier = Modifier.wrapContentSize(),
                 text = question.theme,

@@ -53,6 +53,8 @@ sealed interface RoundState {
         val teams: List<SplashTeam> = emptyList(),
         val currentTeam: SplashTeam.Type? = null,
         val questions: List<SplashQuestion> = emptyList(),
+        val areTeamsRevealed: Boolean = false,
+        val areThemesRevealed: Boolean = false
     ): RoundState {
         val currentQuestion: SplashQuestion?
             get() = questions.getSelectedQuestionIndex()?.let { questions.getOrNull(it) }

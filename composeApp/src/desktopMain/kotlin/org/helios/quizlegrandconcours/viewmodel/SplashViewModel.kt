@@ -151,4 +151,16 @@ class SplashViewModel(
             }
         ) }
     }
+
+    fun revealTeams() {
+        _state.update { it.copy(
+            areTeamsRevealed = !it.areTeamsRevealed
+        ) }
+    }
+
+    fun revealThemes() {
+        _state.update { it.copy(
+            areThemesRevealed = !it.areThemesRevealed
+        ) }
+    }
 }
